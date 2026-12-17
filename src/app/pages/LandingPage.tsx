@@ -1,8 +1,8 @@
 import React from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import {
   Search, ArrowRight, Store,
-  CheckCircle, Package, ArrowUpRight,
+  CheckCircle, Package,
   Building2, MapPin, UserCheck, CreditCard, BadgeCheck,
   Lock, Clock,
 } from 'lucide-react';
@@ -12,9 +12,20 @@ import { LandingHero } from '../components/LandingHero';
 import { ProductCard } from '../components/ProductCard';
 
 // ── Images ────────────────────────────────────────────────────────────────────
-const CAMPAIGN_FASHION = 'https://images.unsplash.com/photo-1536960495701-78905c1f6c41?w=800&q=80&fit=crop';
-const CAMPAIGN_BEAUTY  = 'https://images.unsplash.com/photo-1613876215075-276fd62c89a4?w=800&q=80&fit=crop';
-const CAMPAIGN_CRAFTS  = 'https://images.unsplash.com/photo-1596626417050-39c7f6ddd2c9?w=800&q=80&fit=crop';
+const CATEGORY_CRAFTS = 'https://images.unsplash.com/photo-1596626417050-39c7f6ddd2c9?w=1000&q=80&fit=crop';
+const CATEGORY_HOME   = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80&fit=crop';
+const CATEGORY_TECH   = 'https://images.unsplash.com/photo-1568746980529-9061a45c8c88?w=800&q=80&fit=crop';
+const CATEGORY_THRIFT = 'https://images.unsplash.com/photo-1770012117468-9b1ee7aba977?w=800&q=80&fit=crop';
+
+// ── Browse by category ────────────────────────────────────────────────────────
+// Deliberately different from the categories in LandingHero. `cat` must match a
+// category sellers can list under (see `categories` in mockData).
+const BROWSE_CATEGORIES = [
+  { label: 'Crafts', cat: 'Handmade & Crafts',    img: CATEGORY_CRAFTS, span: 'col-span-2 h-72 md:col-span-5 md:row-span-2 md:h-auto' },
+  { label: 'Home',   cat: 'Home & Furniture',     img: CATEGORY_HOME,   span: 'col-span-2 h-52 md:col-span-7 md:h-auto' },
+  { label: 'Tech',   cat: 'Phones & Computers',   img: CATEGORY_TECH,   span: 'col-span-1 h-52 md:col-span-4 md:h-auto' },
+  { label: 'Thrift', cat: 'Thrift / Second Hand', img: CATEGORY_THRIFT, span: 'col-span-1 h-52 md:col-span-3 md:h-auto' },
+];
 
 // ── Marquee ticker items ──────────────────────────────────────────────────────
 const TICKER_ITEMS = [
@@ -133,33 +144,22 @@ export const LandingPage = () => {
             View all <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { img: CAMPAIGN_FASHION, label: 'Fashion', sub: '120+ Items', cat: 'Fashion & Clothing' },
-            { img: CAMPAIGN_BEAUTY,  label: 'Beauty',  sub: '85+ Items',  cat: 'Cosmetics & Beauty' },
-            { img: CAMPAIGN_CRAFTS,  label: 'Crafts',  sub: '30+ Items',  cat: 'Handmade & Crafts'  },
-          ].map(panel => (
-            <div key={panel.label} className="w-full" style={{ aspectRatio: '3 / 4', position: 'relative' }}>
-              <button
-                onClick={() => navigate(`/categories?cat=${encodeURIComponent(panel.cat)}`)}
-                className="absolute inset-0 w-full h-full overflow-hidden rounded-2xl text-left group cursor-pointer focus:outline-none"
-                style={{ border: 'none', padding: 0, display: 'block' }}
-                aria-label={`Browse ${panel.label}`}
+        <div className="grid grid-cols-2 md:grid-cols-12 md:grid-rows-[280px_280px] gap-3">
+          {BROWSE_CATEGORIES.map(c => (
+            <Link
+              key={c.label}
+              to={`/categories?cat=${encodeURIComponent(c.cat)}`}
+              className={`group relative overflow-hidden rounded-2xl bg-gray-100 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black ${c.span}`}
+            >
+              <img src={c.img} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+              <span
+                className="absolute left-3 bottom-3 inline-flex items-center gap-2.5 min-h-11 px-3.5 rounded-[10px] bg-white text-gray-900 transition-colors group-hover:bg-[#009739] group-hover:text-white group-focus-visible:bg-[#009739] group-focus-visible:text-white"
+                style={{ fontSize: '15px', fontWeight: 700 }}
               >
-                <img src={panel.img} alt={panel.label} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.93) 0%, rgba(0,0,0,0.72) 30%, rgba(0,0,0,0.18) 58%, rgba(0,0,0,0.04) 76%)' }} />
-                <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 flex flex-col items-start">
-                  <p className="text-white/55 mb-1" style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em' }}>{panel.sub}</p>
-                  <p className="text-white mb-4" style={{ ...DISPLAY_FONT, fontSize: 'clamp(2rem, 3.5vw, 3rem)', fontWeight: 900, lineHeight: 1 }}>{panel.label}</p>
-                  <span
-                    className="inline-flex items-center gap-1.5 text-white transition-all duration-300 group-hover:bg-[#009739] group-hover:border-[#009739]"
-                    style={{ fontSize: '0.8rem', fontWeight: 700, background: 'rgba(20,20,20,0.75)', border: '1px solid rgba(255,255,255,0.22)', backdropFilter: 'blur(8px)', borderRadius: '10px', padding: '8px 16px', whiteSpace: 'nowrap' }}
-                  >
-                    Shop Now <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </button>
-            </div>
+                {c.label}
+                <ArrowRight strokeWidth={2.4} aria-hidden="true" className="w-[18px] h-[18px] text-[#009739] transition-all group-hover:translate-x-1 group-hover:text-white group-focus-visible:text-white" />
+              </span>
+            </Link>
           ))}
         </div>
       </section>
