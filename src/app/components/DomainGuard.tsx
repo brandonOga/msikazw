@@ -70,7 +70,7 @@ export const DomainGuard: React.FC<DomainGuardProps> = ({ children }) => {
   if (isAuthorized === null) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#009739]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand-green"></div>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export const DomainGuard: React.FC<DomainGuardProps> = ({ children }) => {
   return (
     <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
       {/* Background ambient glow */}
-      <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-[#009739]/10 blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-brand-green/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-blue-900/10 blur-[120px] pointer-events-none" />
 
       {/* Main glassmorphism card */}
@@ -119,7 +119,7 @@ export const DomainGuard: React.FC<DomainGuardProps> = ({ children }) => {
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 placeholder="Enter authorization code"
-                className="w-full bg-gray-950/85 border border-gray-800 focus:border-[#009739] text-white rounded-xl py-3 pl-10 pr-4 text-sm outline-none transition-all duration-200 placeholder-gray-600 focus:ring-1 focus:ring-[#009739]"
+                className="w-full bg-gray-950/85 border border-gray-800 focus:border-brand-green text-white rounded-xl py-3 pl-10 pr-4 text-sm outline-none transition-all duration-200 placeholder-gray-600 focus:ring-1 focus:ring-brand-green"
                 required
               />
             </div>
@@ -133,7 +133,7 @@ export const DomainGuard: React.FC<DomainGuardProps> = ({ children }) => {
 
           <button
             type="submit"
-            className="w-full bg-[#009739] hover:bg-[#007f30] text-white font-semibold py-3 px-4 rounded-xl text-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center space-x-2 cursor-pointer shadow-lg shadow-[#009739]/10"
+            className="w-full bg-brand-green hover:bg-brand-green-dark text-white font-semibold py-3 px-4 rounded-xl text-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center space-x-2 cursor-pointer shadow-lg shadow-brand-green/10"
           >
             <span>Verify Access</span>
             <ArrowRight size={16} />

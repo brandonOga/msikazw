@@ -50,7 +50,7 @@ export function AuthConfirm() {
     <div className="min-h-[70vh] flex flex-col items-center justify-center px-6 text-center">
       {status === 'loading' && (
         <>
-          <Loader2 className="w-10 h-10 animate-spin text-[#009739] mb-4" />
+          <Loader2 className="w-10 h-10 animate-spin text-brand-green mb-4" />
           <h2 className="pg-h2 mb-2">Confirming your email…</h2>
           <p className="text-sm text-gray-600">Please wait a moment.</p>
         </>
@@ -58,8 +58,8 @@ export function AuthConfirm() {
 
       {status === 'success' && (
         <>
-          <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-5" style={{ border: '3px solid #009739' }}>
-            <CheckCircle2 className="w-8 h-8 text-[#009739]" />
+          <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-5" style={{ border: '3px solid var(--color-brand-green)' }}>
+            <CheckCircle2 className="w-8 h-8 text-brand-green" />
           </div>
           <h2 className="pg-h2 mb-2">Email confirmed!</h2>
           <p className="text-sm text-gray-600">You're all set. Redirecting you to the shop…</p>

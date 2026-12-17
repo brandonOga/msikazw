@@ -17,7 +17,7 @@ export function SellerLogo({
       style={{
         ...style,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: '#009739', color: '#fff', fontWeight: 800,
+        background: 'var(--color-brand-green)', color: '#fff', fontWeight: 800,
       }}
       role="img"
       aria-label={name}

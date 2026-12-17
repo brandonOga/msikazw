@@ -63,7 +63,7 @@ export const ProductPage = () => {
   if (productLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 gap-4">
-        <div className="w-10 h-10 border-4 border-[#009739] border-t-transparent rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-brand-green border-t-transparent rounded-full animate-spin" />
         <p className="text-sm text-gray-600">Loading product…</p>
       </div>
     );
@@ -197,7 +197,7 @@ export const ProductPage = () => {
                                 width: i === activeImage ? '20px' : '6px',
                                 height: '6px',
                                 borderRadius: '9999px',
-                                background: i === activeImage ? '#FFD100' : '#fff',
+                                background: i === activeImage ? 'var(--color-brand-yellow)' : '#fff',
                                 border: 'none',
                                 padding: 0,
                               }}
@@ -217,7 +217,7 @@ export const ProductPage = () => {
                           aria-label={`Show photo ${idx + 1}`}
                           onClick={() => setActiveImage(idx)}
                           className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-gray-100 p-0 transition-all"
-                          style={{ border: `2px solid ${activeImage === idx ? '#0a0a0a' : 'transparent'}`, outline: 'none' }}
+                          style={{ border: `2px solid ${activeImage === idx ? 'var(--color-brand-black)' : 'transparent'}`, outline: 'none' }}
                         >
                           <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
                         </button>
@@ -231,7 +231,7 @@ export const ProductPage = () => {
 
           {/* ─── Product Info ─── */}
           <div>
-            <Link to={`/store/${product.sellerId}`} className="inline-block mb-4 font-semibold text-[#007f30] hover:underline underline-offset-4">{product.sellerName}</Link>
+            <Link to={`/store/${product.sellerId}`} className="inline-block mb-4 font-semibold text-brand-green-dark hover:underline underline-offset-4">{product.sellerName}</Link>
             <h1 className="pg-h1 pg-product-name mb-6">{product.name}</h1>
 
             {/* Rating */}
@@ -242,7 +242,7 @@ export const ProductPage = () => {
               <span className="text-sm text-gray-600">{product.reviewCount} reviews</span>
               </> : <span className="text-sm text-gray-600">No reviews yet</span>}
               <span className="w-px h-3 bg-gray-200" />
-              <span className="text-sm" style={{ fontWeight: 600, color: product.inStock ? '#009739' : '#dc2626' }}>
+              <span className="text-sm" style={{ fontWeight: 600, color: product.inStock ? 'var(--color-brand-green)' : '#dc2626' }}>
                 {product.inStock ? 'In stock' : 'Out of stock'}
               </span>
             </div>
@@ -253,7 +253,7 @@ export const ProductPage = () => {
               {product.originalPrice && (
                 <>
                   <span className="text-lg text-gray-600 line-through">{formatPrice(product.originalPrice)}</span>
-                  <span className="text-sm text-[#009739]" style={{ fontWeight: 700 }}>Save {formatPrice(product.originalPrice - product.price)}</span>
+                  <span className="text-sm text-brand-green" style={{ fontWeight: 700 }}>Save {formatPrice(product.originalPrice - product.price)}</span>
                 </>
               )}
             </div>
@@ -278,7 +278,7 @@ export const ProductPage = () => {
                   {variants.sizes && (
                     <div>
                       <p className="text-sm text-gray-700 mb-2" style={{ fontWeight: 600 }}>
-                        Size {selectedSize && <span className="text-[#009739]">— {selectedSize}</span>}
+                        Size {selectedSize && <span className="text-brand-green">— {selectedSize}</span>}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {variants.sizes.map(size => (
@@ -288,9 +288,9 @@ export const ProductPage = () => {
                             className="min-w-[40px] h-10 px-3 rounded-lg text-sm cursor-pointer transition-all"
                             style={{
                               fontWeight: 600,
-                              border: selectedSize === size ? '2px solid #0a0a0a' : '2px solid #e5e7eb',
-                              background: selectedSize === size ? '#FFD100' : '#fff',
-                              color: '#0a0a0a',
+                              border: selectedSize === size ? '2px solid var(--color-brand-black)' : '2px solid var(--color-gray-200)',
+                              background: selectedSize === size ? 'var(--color-brand-yellow)' : '#fff',
+                              color: 'var(--color-brand-black)',
                             }}
                           >
                             {size}
@@ -302,7 +302,7 @@ export const ProductPage = () => {
                   {variants.colors && (
                     <div>
                       <p className="text-sm text-gray-700 mb-2" style={{ fontWeight: 600 }}>
-                        Color {selectedColor && <span className="text-[#009739]">— {selectedColor}</span>}
+                        Color {selectedColor && <span className="text-brand-green">— {selectedColor}</span>}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {variants.colors.map(color => (
@@ -312,9 +312,9 @@ export const ProductPage = () => {
                             className="flex items-center gap-2 px-3 h-10 rounded-lg text-sm cursor-pointer transition-all"
                             style={{
                               fontWeight: 600,
-                              border: selectedColor === color.name ? '2px solid #0a0a0a' : '2px solid #e5e7eb',
-                              background: selectedColor === color.name ? '#FFD100' : '#fff',
-                              color: '#0a0a0a',
+                              border: selectedColor === color.name ? '2px solid var(--color-brand-black)' : '2px solid var(--color-gray-200)',
+                              background: selectedColor === color.name ? 'var(--color-brand-yellow)' : '#fff',
+                              color: 'var(--color-brand-black)',
                             }}
                           >
                             <span
@@ -334,7 +334,7 @@ export const ProductPage = () => {
             {/* Quantity */}
             <div className="flex items-center gap-4 mb-5">
               <span className="text-sm text-gray-600" style={{ fontWeight: 600 }}>Quantity</span>
-              <div className="flex items-center border-2 border-[#0a0a0a] rounded-xl overflow-hidden">
+              <div className="flex items-center border-2 border-brand-black rounded-xl overflow-hidden">
                 <button onClick={() => setQuantity(q => Math.max(1, q - 1))} aria-label="One less" className="w-11 h-11 flex items-center justify-center bg-white hover:bg-gray-100 transition-colors border-none cursor-pointer">
                   <Minus className="w-4 h-4 text-gray-600" />
                 </button>
@@ -376,9 +376,9 @@ export const ProductPage = () => {
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm mb-3 cursor-pointer transition-colors"
                 style={{
                   fontWeight: 700,
-                  background: isBackInStockNotified(product.id) ? 'rgba(0,151,57,0.08)' : '#FFD100',
-                  color: isBackInStockNotified(product.id) ? '#009739' : '#0a0a0a',
-                  border: isBackInStockNotified(product.id) ? '1px solid rgba(0,151,57,0.2)' : 'none',
+                  background: isBackInStockNotified(product.id) ? 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)' : 'var(--color-brand-yellow)',
+                  color: isBackInStockNotified(product.id) ? 'var(--color-brand-green)' : 'var(--color-brand-black)',
+                  border: isBackInStockNotified(product.id) ? '1px solid color-mix(in srgb, var(--color-brand-green) 20%, transparent)' : 'none',
                 }}
               >
                 <Bell className="w-4 h-4" />
@@ -391,7 +391,7 @@ export const ProductPage = () => {
                 onClick={() => { toggleWishlist(product.id); toast(wishlisted ? 'Removed from wishlist' : 'Saved!'); }}
                 className="pg-btn pg-btn-line flex-1"
               >
-                <Heart className="w-4 h-4" fill={wishlisted ? '#CE1126' : 'none'} color={wishlisted ? '#CE1126' : 'currentColor'} /> {wishlisted ? 'Saved' : 'Save for Later'}
+                <Heart className="w-4 h-4" fill={wishlisted ? 'var(--color-brand-red)' : 'none'} color={wishlisted ? 'var(--color-brand-red)' : 'currentColor'} /> {wishlisted ? 'Saved' : 'Save for Later'}
               </button>
               <button
                 onClick={handleShare}
@@ -430,12 +430,12 @@ export const ProductPage = () => {
                   { icon: Package, label: 'Free Delivery',       time: 'Tomorrow',           price: 'Free', highlight: product.deliveryBadge === 'Free Delivery' },
                 ].map((opt, i) => (
                   <div key={i} className="flex items-center gap-3" style={{ opacity: opt.highlight ? 1 : 0.8 }}>
-                    <opt.icon className="w-4 h-4 shrink-0" style={{ color: opt.highlight ? '#009739' : '#9ca3af' }} />
+                    <opt.icon className="w-4 h-4 shrink-0" style={{ color: opt.highlight ? 'var(--color-brand-green)' : 'var(--color-gray-400)' }} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{opt.label}</p>
                       <p className="text-sm text-gray-600">{opt.time}</p>
                     </div>
-                    <span className="text-sm shrink-0" style={{ fontWeight: 700, color: opt.price === 'Free' ? '#009739' : '#374151' }}>{opt.price}</span>
+                    <span className="text-sm shrink-0" style={{ fontWeight: 700, color: opt.price === 'Free' ? 'var(--color-brand-green)' : 'var(--color-gray-700)' }}>{opt.price}</span>
                   </div>
                 ))}
               </div>
@@ -446,21 +446,21 @@ export const ProductPage = () => {
               <h2 className="pg-h3 mb-4">Payment & Protection</h2>
               <div className="space-y-2.5">
                 <div className="flex items-center gap-3">
-                  <CreditCard className="w-4 h-4 text-[#009739] shrink-0" />
+                  <CreditCard className="w-4 h-4 text-brand-green shrink-0" />
                   <div>
                     <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{product.paymentMethods.join(' · ')}</p>
                     <p className="text-sm text-gray-600">Secure payments via Msika</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Shield className="w-4 h-4 text-[#009739] shrink-0" />
+                  <Shield className="w-4 h-4 text-brand-green shrink-0" />
                   <div>
                     <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Buyer Protection</p>
                     <p className="text-sm text-gray-600">EcoCash escrow — funds released on delivery</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Clock className="w-4 h-4 text-[#009739] shrink-0" />
+                  <Clock className="w-4 h-4 text-brand-green shrink-0" />
                   <div>
                     <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Estimated Delivery</p>
                     <p className="text-sm text-gray-600">
@@ -512,9 +512,9 @@ export const ProductPage = () => {
                   return (
                     <div key={star} className="flex items-center gap-2 mb-1">
                       <span className="text-sm text-gray-600 shrink-0" style={{ width: '12px', textAlign: 'right' }}>{star}</span>
-                      <Star className="w-3 h-3 shrink-0" fill="#f5a623" color="#f5a623" strokeWidth={0} />
+                      <Star className="w-3 h-3 shrink-0" fill="var(--color-star)" color="var(--color-star)" strokeWidth={0} />
                       <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#f5a623] rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="h-full bg-star rounded-full" style={{ width: `${pct}%` }} />
                       </div>
                       <span className="text-sm text-gray-600 shrink-0" style={{ width: '20px' }}>{count}</span>
                     </div>
@@ -528,7 +528,7 @@ export const ProductPage = () => {
                     <div key={review.id} className="pb-3 border-b border-gray-100 last:border-b-0">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-[#009739] flex items-center justify-center text-white text-sm" style={{ fontWeight: 700 }}>
+                          <div className="w-7 h-7 rounded-full bg-brand-green flex items-center justify-center text-white text-sm" style={{ fontWeight: 700 }}>
                             {review.user.charAt(0)}
                           </div>
                           <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{review.user}</p>
@@ -558,15 +558,15 @@ export const ProductPage = () => {
                     <div key={`user-${idx}`} className="pb-3 border-b border-gray-100 last:border-b-0">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-[#009739] flex items-center justify-center text-white text-sm" style={{ fontWeight: 700 }}>
+                          <div className="w-7 h-7 rounded-full bg-brand-green flex items-center justify-center text-white text-sm" style={{ fontWeight: 700 }}>
                             {review.user.charAt(0)}
                           </div>
                           <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{review.user}</p>
-                          <span className="text-[13px] text-[#009739] bg-green-50 px-1.5 py-0.5 rounded" style={{ fontWeight: 600 }}>Verified Buyer</span>
+                          <span className="text-[13px] text-brand-green bg-green-50 px-1.5 py-0.5 rounded" style={{ fontWeight: 600 }}>Verified Buyer</span>
                         </div>
                         <div className="flex items-center gap-1">
                           {[1,2,3,4,5].map(s => (
-                            <Star key={s} className="w-3 h-3" fill={s <= review.rating ? '#f5a623' : 'none'} color={s <= review.rating ? '#f5a623' : '#d1d5db'} strokeWidth={s <= review.rating ? 0 : 1.5} />
+                            <Star key={s} className="w-3 h-3" fill={s <= review.rating ? 'var(--color-star)' : 'none'} color={s <= review.rating ? 'var(--color-star)' : 'var(--color-gray-300)'} strokeWidth={s <= review.rating ? 0 : 1.5} />
                           ))}
                         </div>
                       </div>
@@ -587,9 +587,9 @@ export const ProductPage = () => {
                     Sign in to write a review
                   </button>
                 ) : hasUserReviewed(product.id) ? (
-                  <div className="flex items-center gap-2 p-3 rounded-lg" style={{ background: 'rgba(0,151,57,0.06)' }}>
-                    <CheckCircle className="w-4 h-4 text-[#009739]" />
-                    <p className="text-sm text-[#009739]" style={{ fontWeight: 600 }}>You've reviewed this product</p>
+                  <div className="flex items-center gap-2 p-3 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' }}>
+                    <CheckCircle className="w-4 h-4 text-brand-green" />
+                    <p className="text-sm text-brand-green" style={{ fontWeight: 600 }}>You've reviewed this product</p>
                   </div>
                 ) : !showReviewForm ? (
                   <button
@@ -615,8 +615,8 @@ export const ProductPage = () => {
                           >
                             <Star
                               className="w-6 h-6 transition-colors"
-                              fill={s <= (reviewHoverRating || reviewRating) ? '#f5a623' : 'none'}
-                              color={s <= (reviewHoverRating || reviewRating) ? '#f5a623' : '#d1d5db'}
+                              fill={s <= (reviewHoverRating || reviewRating) ? 'var(--color-star)' : 'none'}
+                              color={s <= (reviewHoverRating || reviewRating) ? 'var(--color-star)' : 'var(--color-gray-300)'}
                               strokeWidth={s <= (reviewHoverRating || reviewRating) ? 0 : 1.5}
                             />
                           </button>
@@ -636,7 +636,7 @@ export const ProductPage = () => {
                         onChange={e => setReviewText(e.target.value)}
                         rows={3}
                         placeholder="Share your experience with this product..."
-                        className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
+                        className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-brand-black transition-colors bg-white"
                       />
                     </div>
                     {/* Submit */}
@@ -688,10 +688,10 @@ export const ProductPage = () => {
             <img src={product.image} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
             <div className="min-w-0">
               <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 700 }}>{product.name}</p>
-              <p style={{ fontSize: '0.9rem', fontWeight: 800, color: '#009739' }}>{formatPrice(product.price)}</p>
+              <p style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
             </div>
           </div>
-          <p className="sm:hidden flex-1 text-sm truncate" style={{ fontWeight: 800, color: '#009739' }}>{formatPrice(product.price)}</p>
+          <p className="sm:hidden flex-1 text-sm truncate" style={{ fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
           <button
             onClick={handleAddToCart}
             disabled={!product.inStock}
@@ -789,7 +789,7 @@ function QuotationModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-green-50 flex items-center justify-center">
-              <FileText className="w-4 h-4 text-[#009739]" />
+              <FileText className="w-4 h-4 text-brand-green" />
             </div>
             <p className="text-gray-900" style={{ fontWeight: 700 }}>Request Quotation</p>
           </div>
@@ -810,7 +810,7 @@ function QuotationModal({
             value={message}
             onChange={e => setMessage(e.target.value)}
             rows={3}
-            className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
+            className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-brand-black transition-colors bg-white"
           />
           <button
             onClick={handleSubmit}
@@ -854,7 +854,7 @@ function PreOrderModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.48)', backdropFilter: 'blur(2px)' }}>
       <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
-        <div className="px-6 py-5 text-center" style={{ background: '#FFD100' }}>
+        <div className="px-6 py-5 text-center" style={{ background: 'var(--color-brand-yellow)' }}>
           <DollarSign className="w-8 h-8 mx-auto mb-2" style={{ color: '#856404' }} />
           <p style={{ fontWeight: 800, fontSize: '1rem', color: '#856404' }}>Pre-order with Deposit</p>
           <p style={{ fontSize: '0.8rem', color: '#856404' }}>Reserve this product with 30% down</p>
@@ -875,7 +875,7 @@ function PreOrderModal({
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Deposit (30%)</span>
-              <span style={{ fontWeight: 800, color: '#009739', fontSize: '0.9rem' }}>{formatPrice(deposit)}</span>
+              <span style={{ fontWeight: 800, color: 'var(--color-brand-green)', fontSize: '0.9rem' }}>{formatPrice(deposit)}</span>
             </div>
             <div className="border-t border-gray-200 pt-2 flex justify-between text-sm">
               <span className="text-gray-600">Remaining on delivery</span>
@@ -883,9 +883,9 @@ function PreOrderModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 p-3 rounded-lg mb-4" style={{ background: 'rgba(0,151,57,0.06)', border: '1px solid rgba(0,151,57,0.15)' }}>
-            <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: '#009739' }} />
-            <p style={{ fontSize: '0.72rem', color: '#007f30', fontWeight: 600 }}>
+          <div className="flex items-center gap-2 p-3 rounded-lg mb-4" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
+            <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
+            <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
               Your deposit is held in EcoCash escrow. Refundable if seller can't fulfill.
             </p>
           </div>

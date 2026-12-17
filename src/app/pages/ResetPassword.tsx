@@ -47,7 +47,7 @@ export const ResetPassword = () => {
     return (
       <AuthShell title="Almost there">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#009739] mx-auto mb-4" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-green mx-auto mb-4" />
           <p className="text-sm text-gray-600">Verifying reset link…</p>
         </div>
       </AuthShell>
@@ -64,7 +64,7 @@ export const ResetPassword = () => {
         {done ? (
           <div>
             <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-7 h-7 text-[#009739]" />
+              <CheckCircle2 className="w-7 h-7 text-brand-green" />
             </div>
             <h1 className="pg-h2 mb-3">Password updated</h1>
             <p className="text-sm text-gray-600 mb-5">You can now log in with your new password.</p>
@@ -83,8 +83,8 @@ export const ResetPassword = () => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
                 <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>New password</label>
-                <div className="flex items-center gap-2 px-3 py-2.5 border-2 rounded-xl bg-white focus-within:border-[#0a0a0a] transition-colors"
-                  style={{ borderColor: errors.password ? '#CE1126' : '#e5e5e5' }}>
+                <div className="flex items-center gap-2 px-3 py-2.5 border-2 rounded-xl bg-white focus-within:border-brand-black transition-colors"
+                  style={{ borderColor: errors.password ? 'var(--color-brand-red)' : '#e5e5e5' }}>
                   <Lock className="w-4 h-4 text-gray-500 shrink-0" />
                   <input
                     type="password"
@@ -99,8 +99,8 @@ export const ResetPassword = () => {
 
               <div>
                 <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Confirm password</label>
-                <div className="flex items-center gap-2 px-3 py-2.5 border-2 rounded-xl bg-white focus-within:border-[#0a0a0a] transition-colors"
-                  style={{ borderColor: errors.confirm ? '#CE1126' : '#e5e5e5' }}>
+                <div className="flex items-center gap-2 px-3 py-2.5 border-2 rounded-xl bg-white focus-within:border-brand-black transition-colors"
+                  style={{ borderColor: errors.confirm ? 'var(--color-brand-red)' : '#e5e5e5' }}>
                   <Lock className="w-4 h-4 text-gray-500 shrink-0" />
                   <input
                     type="password"

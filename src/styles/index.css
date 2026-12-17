@@ -1,4 +1,6 @@
-@import './fonts.css';
-@import './tailwind.css';
-@import './theme.css';
-@import './page.css';
+/* Styles for the whole site, loaded once in main.tsx. Start with theme.css. */
+@import './fonts.css';       /* loads the fonts */
+@import './tailwind.css';    /* Tailwind setup */
+@import './theme.css';       /* fonts, colours, sizes, shadows */
+@import './components.css';  /* buttons, search, sort, cards, titles */
+@import './page.css';        /* page layouts */

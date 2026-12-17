@@ -42,7 +42,7 @@ export const PrivacyPage = () => (
       </Section>
 
       <Section title="7. Your Rights">
-        <p>You have the right to access, correct, or delete your personal data. To exercise these rights, log in to your account settings or contact us at <a href="mailto:privacy@msika.co.zw" className="text-[#009739]">privacy@msika.co.zw</a>.</p>
+        <p>You have the right to access, correct, or delete your personal data. To exercise these rights, log in to your account settings or contact us at <a href="mailto:privacy@msika.co.zw" className="text-brand-green">privacy@msika.co.zw</a>.</p>
       </Section>
 
       <Section title="8. Changes to This Policy">
@@ -50,7 +50,7 @@ export const PrivacyPage = () => (
       </Section>
 
       <Section title="9. Contact">
-        <p>Questions? Email <a href="mailto:privacy@msika.co.zw" className="text-[#009739]">privacy@msika.co.zw</a>.</p>
+        <p>Questions? Email <a href="mailto:privacy@msika.co.zw" className="text-brand-green">privacy@msika.co.zw</a>.</p>
       </Section>
     </div>
   </div>

@@ -156,10 +156,10 @@ export const Navbar = () => {
                   {showNotifs && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowNotifs(false)} />
-                      <div className="fixed left-5 right-5 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-white rounded-2xl border-2 border-[#0a0a0a] z-50 overflow-hidden">
+                      <div className="fixed left-5 right-5 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-white rounded-2xl border-2 border-brand-black z-50 overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                           <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Notifications</p>
-                          <button onClick={markAllRead} className="text-xs text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 600 }}>
+                          <button onClick={markAllRead} className="text-xs text-brand-green bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 600 }}>
                             Mark all read
                           </button>
                         </div>
@@ -176,9 +176,9 @@ export const Navbar = () => {
                                 navigate(params ? `${path}?${new URLSearchParams(params)}` : path);
                               }}
                               className="w-full flex items-start gap-2 px-4 py-3 border-0 border-b border-gray-50 last:border-b-0 text-left cursor-pointer bg-transparent hover:bg-gray-50 transition-colors"
-                              style={{ background: n.read ? '#fff' : 'rgba(0,151,57,0.04)' }}
+                              style={{ background: n.read ? '#fff' : 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' }}
                             >
-                              <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: n.read ? '#d1d5db' : '#009739' }} />
+                              <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: n.read ? 'var(--color-gray-300)' : 'var(--color-brand-green)' }} />
                               <div>
                                 <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{n.title}</p>
                                 <p className="text-xs text-gray-500 mt-0.5">{n.body}</p>
@@ -202,7 +202,7 @@ export const Navbar = () => {
                   >
                     {user.avatar
                       ? <img src={user.avatar} alt={user.name} className="w-9 h-9 rounded-[10px] object-cover shrink-0" />
-                      : <div className="w-9 h-9 rounded-[10px] bg-[#007f30] flex items-center justify-center text-white shrink-0" style={{ fontSize: '13px', fontWeight: 700 }}>
+                      : <div className="w-9 h-9 rounded-[10px] bg-brand-green-dark flex items-center justify-center text-white shrink-0" style={{ fontSize: '13px', fontWeight: 700 }}>
                           {user.name.charAt(0)}
                         </div>
                     }
@@ -212,7 +212,7 @@ export const Navbar = () => {
                   {showProfileMenu && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowProfileMenu(false)} />
-                      <div className="absolute right-0 w-56 mt-2 py-2 bg-white rounded-2xl border-2 border-[#0a0a0a] z-50">
+                      <div className="absolute right-0 w-56 mt-2 py-2 bg-white rounded-2xl border-2 border-brand-black z-50">
                         <div className="px-4 py-2.5 border-b border-gray-50 mb-1">
                           <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{user.name}</p>
                           <p className="text-xs text-gray-500 capitalize">{user.role}</p>

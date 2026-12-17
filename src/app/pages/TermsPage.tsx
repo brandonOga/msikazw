@@ -56,7 +56,7 @@ export const TermsPage = () => (
       </Section>
 
       <Section title="11. Contact">
-        <p>For questions about these terms, contact us at <a href="mailto:legal@msika.co.zw" className="text-[#009739]">legal@msika.co.zw</a>.</p>
+        <p>For questions about these terms, contact us at <a href="mailto:legal@msika.co.zw" className="text-brand-green">legal@msika.co.zw</a>.</p>
       </Section>
     </div>
   </div>

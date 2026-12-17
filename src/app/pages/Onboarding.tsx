@@ -53,7 +53,7 @@ function InputField({
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-3 border-2 transition-all ${
-        error ? 'border-red-400 bg-red-50/30' : 'border-gray-200 focus-within:border-[#0a0a0a] focus-within:bg-white'
+        error ? 'border-red-400 bg-red-50/30' : 'border-gray-200 focus-within:border-brand-black focus-within:bg-white'
       }`}>
         {Icon && <Icon className="w-4 h-4 text-gray-500 shrink-0" />}
         <input
@@ -73,7 +73,7 @@ function PasswordField({
   return (
     <div>
       <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label} *</label>
-      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-3 border-2 transition-all ${error ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-3 border-2 transition-all ${error ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
         <Lock className="w-4 h-4 text-gray-500 shrink-0" />
         <input type="password" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900" />
       </div>
@@ -96,7 +96,7 @@ function SelectField({
       <select
         value={value} onChange={e => onChange(e.target.value)}
         className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none transition-all appearance-none bg-white cursor-pointer ${
-          error ? 'border-red-400' : 'border-gray-200 focus:border-[#0a0a0a]'
+          error ? 'border-red-400' : 'border-gray-200 focus:border-brand-black'
         } ${value ? 'text-gray-900' : 'text-gray-500'}`}
       >
         <option value="">{placeholder || 'Select…'}</option>
@@ -118,12 +118,12 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 function StepHeader({ onBack, activeDot, totalDots }: { onBack: () => void; activeDot: number; totalDots: number }) {
   return (
     <div className="flex items-center gap-4 mb-6">
-      <button onClick={onBack} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-[#0a0a0a] bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
+      <button onClick={onBack} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-brand-black bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
         <ChevronLeft className="w-4 h-4 text-gray-900" />
       </button>
       <div className="flex gap-1.5">
         {Array.from({ length: totalDots }, (_, i) => (
-          <div key={i} className="h-1 rounded-full" style={{ width: 28, background: i <= activeDot ? '#009739' : '#e5e7eb' }} />
+          <div key={i} className="h-1 rounded-full" style={{ width: 28, background: i <= activeDot ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
         ))}
       </div>
     </div>
@@ -151,11 +151,11 @@ function BrandingUploadBox({
     <div>
       <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label}</label>
       {url ? (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[#009739] bg-green-50">
-          <div className="w-8 h-8 rounded-lg bg-[#009739] flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-brand-green bg-green-50">
+          <div className="w-8 h-8 rounded-lg bg-brand-green flex items-center justify-center shrink-0">
             <Check className="w-4 h-4 text-white" />
           </div>
-          <p className="flex-1 text-sm text-[#009739] truncate" style={{ fontWeight: 600 }}>Added — tap to remove</p>
+          <p className="flex-1 text-sm text-brand-green truncate" style={{ fontWeight: 600 }}>Added — tap to remove</p>
           <button onClick={() => onUpload(null as unknown as File)} className="p-1 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer">
             <X className="w-4 h-4" />
           </button>
@@ -172,7 +172,7 @@ function BrandingUploadBox({
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
           className="flex flex-col items-center justify-center gap-2 px-4 py-6 rounded-xl border-2 border-dashed cursor-pointer transition-all"
-          style={{ borderColor: dragging ? '#009739' : '#e5e7eb', background: dragging ? 'rgba(0,151,57,0.04)' : '#fafafa' }}
+          style={{ borderColor: dragging ? 'var(--color-brand-green)' : 'var(--color-gray-200)', background: dragging ? 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' : '#fafafa' }}
         >
           <Upload className="w-5 h-5 text-gray-500" />
           <p className="text-sm text-gray-600">{hint}</p>
@@ -412,8 +412,8 @@ export function Onboarding() {
     return (
       <Shell>
         <div className="text-center">
-          <div className="mx-auto w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-4" style={{ border: '3px solid #009739' }}>
-            <Store className="w-7 h-7 text-[#009739]" />
+          <div className="mx-auto w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-4" style={{ border: '3px solid var(--color-brand-green)' }}>
+            <Store className="w-7 h-7 text-brand-green" />
           </div>
           <h2 className="pg-h2 mb-2">
             {onboardingStatus === 'approved' ? "You're already a seller!" : 'Application already submitted'}
@@ -447,7 +447,7 @@ export function Onboarding() {
             Get started
           </button>
           <p className="text-sm text-gray-600 mt-4">
-            Already have an account? <Link to="/login" className="text-[#009739]" style={{ fontWeight: 600 }}>Log in</Link>
+            Already have an account? <Link to="/login" className="text-brand-green" style={{ fontWeight: 600 }}>Log in</Link>
           </p>
         </div>
       </Shell>
@@ -464,9 +464,9 @@ export function Onboarding() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button
             onClick={() => { setRole('buyer'); goTo('form'); }}
-            className="pg-card text-left border-2 border-transparent hover:border-[#0a0a0a] p-7 flex flex-col gap-5 cursor-pointer transition-colors"
+            className="pg-card text-left border-2 border-transparent hover:border-brand-black p-7 flex flex-col gap-5 cursor-pointer transition-colors"
           >
-            <ShoppingBag className="w-8 h-8 text-[#007f30]" aria-hidden="true" />
+            <ShoppingBag className="w-8 h-8 text-brand-green-dark" aria-hidden="true" />
             <div>
               <p className="pg-h3">I'm a buyer</p>
               <p className="text-gray-600 text-sm mt-1">Browse and buy from local sellers</p>
@@ -474,9 +474,9 @@ export function Onboarding() {
           </button>
           <button
             onClick={() => { setRole('seller'); goTo('form'); }}
-            className="pg-card text-left border-2 border-transparent hover:border-[#0a0a0a] p-7 flex flex-col gap-5 cursor-pointer transition-colors"
+            className="pg-card text-left border-2 border-transparent hover:border-brand-black p-7 flex flex-col gap-5 cursor-pointer transition-colors"
           >
-            <Store className="w-8 h-8 text-[#007f30]" aria-hidden="true" />
+            <Store className="w-8 h-8 text-brand-green-dark" aria-hidden="true" />
             <div>
               <p className="pg-h3">I'm a seller</p>
               <p className="text-gray-600 text-sm mt-1">List products and reach buyers nearby</p>
@@ -520,7 +520,7 @@ export function Onboarding() {
         <StepHeader onBack={backFromForm} activeDot={dots.form} totalDots={totalDots} />
         <h2 className="pg-h2 mb-3">Set up your store</h2>
         <p className="text-sm text-gray-600">We verify every seller to keep Msika trustworthy.</p>
-        <p className="text-sm text-[#009739] mt-1 mb-7" style={{ fontWeight: 700 }}>Free store setup · Payout in 24h</p>
+        <p className="text-sm text-brand-green mt-1 mb-7" style={{ fontWeight: 700 }}>Free store setup · Payout in 24h</p>
 
         <div className="flex flex-col gap-12 mb-10">
 
@@ -545,7 +545,7 @@ export function Onboarding() {
               <div className="sm:col-span-2">
                 <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Business description *</label>
                 <textarea value={sellerForm.description} onChange={e => setSellerForm(f => ({ ...f, description: e.target.value }))} placeholder="What do you sell, and what makes your store stand out?" rows={3} maxLength={300}
-                  className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none resize-none bg-white transition-all placeholder-gray-400 ${errors.description ? 'border-red-400' : 'border-gray-200 focus:border-[#0a0a0a]'}`} />
+                  className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none resize-none bg-white transition-all placeholder-gray-400 ${errors.description ? 'border-red-400' : 'border-gray-200 focus:border-brand-black'}`} />
                 <div className="flex items-center justify-between mt-0.5">
                   <FieldError msg={errors.description} />
                   <span className="text-[13px] text-gray-600 ml-auto">{sellerForm.description.length}/300</span>
@@ -638,12 +638,12 @@ export function Onboarding() {
           ].map(({ id, checked, set, text, link }) => (
             <label key={id} className="flex items-start gap-3 cursor-pointer group">
               <div onClick={() => set(!checked)} className="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all cursor-pointer"
-                style={{ borderColor: checked ? '#009739' : '#d1d5db', background: checked ? '#009739' : '#fff' }}>
+                style={{ borderColor: checked ? 'var(--color-brand-green)' : 'var(--color-gray-300)', background: checked ? 'var(--color-brand-green)' : '#fff' }}>
                 {checked && <Check className="w-3 h-3 text-white" />}
               </div>
               <p className="text-sm text-gray-600 leading-relaxed" style={{ fontWeight: 500 }}>
                 {text}
-                {link && <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-[#009739] ml-1 underline text-sm">View Terms</Link>}
+                {link && <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-brand-green ml-1 underline text-sm">View Terms</Link>}
               </p>
             </label>
           ))}
@@ -667,21 +667,21 @@ export function Onboarding() {
       <Shell>
         <div className="text-center">
           <div className="flex items-center gap-4 mb-2">
-            <button onClick={backFromOtp} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-[#0a0a0a] bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
+            <button onClick={backFromOtp} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-brand-black bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
               <ChevronLeft className="w-4 h-4 text-gray-900" />
             </button>
             <div className="flex gap-1.5">
               {Array.from({ length: totalDots }, (_, i) => (
-                <div key={i} className="h-1 rounded-full" style={{ width: 28, background: i <= dots.otp ? '#009739' : '#e5e7eb' }} />
+                <div key={i} className="h-1 rounded-full" style={{ width: 28, background: i <= dots.otp ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
               ))}
             </div>
           </div>
-          <div className="mx-auto w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-5 mt-6" style={{ border: '3px solid #009739' }}>
-            <MailCheck className="w-8 h-8 text-[#009739]" />
+          <div className="mx-auto w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-5 mt-6" style={{ border: '3px solid var(--color-brand-green)' }}>
+            <MailCheck className="w-8 h-8 text-brand-green" />
           </div>
           <h2 className="pg-h2 mb-2">Verify your email</h2>
           <p className="text-sm text-gray-600 mb-1">We sent a 6-digit code to</p>
-          <p className="text-sm text-[#009739] mb-6" style={{ fontWeight: 700 }}>{pendingEmail}</p>
+          <p className="text-sm text-brand-green mb-6" style={{ fontWeight: 700 }}>{pendingEmail}</p>
 
           <div className="flex items-center justify-center gap-2 mb-3">
             {Array.from({ length: 6 }, (_, i) => (
@@ -705,7 +705,7 @@ export function Onboarding() {
                   e.preventDefault();
                 }}
                 className="w-11 h-12 text-center text-xl border-2 rounded-xl outline-none transition-all"
-                style={{ fontWeight: 800, borderColor: otpError ? '#CE1126' : otp[i] ? '#009739' : '#e5e7eb', background: otp[i] ? 'rgba(0,151,57,0.04)' : '#fafafa' }}
+                style={{ fontWeight: 800, borderColor: otpError ? 'var(--color-brand-red)' : otp[i] ? 'var(--color-brand-green)' : 'var(--color-gray-200)', background: otp[i] ? 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' : '#fafafa' }}
               />
             ))}
           </div>
@@ -729,7 +729,7 @@ export function Onboarding() {
   return (
     <Shell>
       <div className="text-center">
-        <div className="mx-auto w-16 h-16 rounded-full bg-[#009739] flex items-center justify-center mb-6">
+        <div className="mx-auto w-16 h-16 rounded-full bg-brand-green flex items-center justify-center mb-6">
           <Check className="w-8 h-8 text-white" />
         </div>
         <h2 className="pg-h2 mb-2">

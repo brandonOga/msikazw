@@ -42,7 +42,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
   return (
     <header
       className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 bg-white"
-      style={{ height: HEADER_H, borderBottom: '1px solid #e5e7eb' }}
+      style={{ height: HEADER_H, borderBottom: '1px solid var(--color-gray-200)' }}
     >
       {/* Logo */}
       <MsikaLogo size="md" />
@@ -60,7 +60,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
           <Bell className="w-5 h-5" />
           {unreadCount > 0 && (
             <span
-              className="absolute top-0 right-0 bg-[#CE1126] text-white rounded-full min-w-[16px] h-[16px] flex items-center justify-center"
+              className="absolute top-0 right-0 bg-brand-red text-white rounded-full min-w-[16px] h-[16px] flex items-center justify-center"
               style={{ fontSize: '9px', fontWeight: 700, padding: '0 3px' }}
             >
               {unreadCount}
@@ -74,7 +74,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
             <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
               <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                 <p className="pg-h3">Notifications</p>
-                <button onClick={markAllRead} className="text-xs text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 600 }}>
+                <button onClick={markAllRead} className="text-xs text-brand-green bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 600 }}>
                   Mark all read
                 </button>
               </div>
@@ -91,9 +91,9 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
                       navigate(params ? `${path}?${new URLSearchParams(params)}` : path);
                     }}
                     className="w-full flex items-start gap-2 px-4 py-3 border-0 border-b border-gray-50 last:border-b-0 text-left cursor-pointer bg-transparent hover:bg-gray-50 transition-colors"
-                    style={{ background: n.read ? '#fff' : 'rgba(0,151,57,0.04)' }}
+                    style={{ background: n.read ? '#fff' : 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' }}
                   >
-                    <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: n.read ? '#d1d5db' : '#009739' }} />
+                    <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: n.read ? 'var(--color-gray-300)' : 'var(--color-brand-green)' }} />
                     <div>
                       <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{n.title}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{n.body}</p>
@@ -119,7 +119,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
           <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
           {user?.avatar
             ? <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full object-cover shrink-0" />
-            : <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#007f30' }}>
+            : <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'var(--color-brand-green-dark)' }}>
                 <span className="text-white text-xs" style={{ fontWeight: 700 }}>{initials}</span>
               </div>
           }
@@ -128,13 +128,13 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
         {open && (
           <div
             className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg py-1 z-50"
-            style={{ border: '1px solid #e5e7eb', top: '100%' }}
+            style={{ border: '1px solid var(--color-gray-200)', top: '100%' }}
           >
             {/* User info */}
             <div className="px-4 py-3 border-b border-gray-50 flex items-center gap-3">
               {user?.avatar
                 ? <img src={user.avatar} alt={user.name} className="w-9 h-9 rounded-full object-cover shrink-0" />
-                : <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#007f30' }}>
+                : <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'var(--color-brand-green-dark)' }}>
                     <span className="text-white text-xs" style={{ fontWeight: 700 }}>{initials}</span>
                   </div>
               }

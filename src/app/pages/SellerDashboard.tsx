@@ -36,12 +36,12 @@ type Order = SellerOrderItem;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const ESCROW_META: Record<string, { bg: string; text: string; label: string; step: number }> = {
-  awaiting_payment:  { bg: '#FFF3CD', text: '#0a0a0a', label: 'Awaiting Payment', step: 0 },
+  awaiting_payment:  { bg: '#FFF3CD', text: 'var(--color-brand-black)', label: 'Awaiting Payment', step: 0 },
   payment_confirmed: { bg: '#CCE5FF', text: '#004085', label: 'Payment Confirmed', step: 1 },
-  funds_held:        { bg: 'rgba(255,209,0,0.15)', text: '#0a0a0a', label: 'Pack & Ship', step: 2 },
+  funds_held:        { bg: 'color-mix(in srgb, var(--color-brand-yellow) 15%, transparent)', text: 'var(--color-brand-black)', label: 'Pack & Ship', step: 2 },
   in_transit:        { bg: '#CCE5FF', text: '#004085', label: 'In Transit', step: 3 },
-  delivery_confirmed:{ bg: 'rgba(0,151,57,0.12)', text: '#009739', label: 'Delivered', step: 4 },
-  released:          { bg: 'rgba(0,151,57,0.15)', text: '#007f30', label: 'Paid Out', step: 5 },
+  delivery_confirmed:{ bg: 'color-mix(in srgb, var(--color-brand-green) 12%, transparent)', text: 'var(--color-brand-green)', label: 'Delivered', step: 4 },
+  released:          { bg: 'color-mix(in srgb, var(--color-brand-green) 15%, transparent)', text: 'var(--color-brand-green-dark)', label: 'Paid Out', step: 5 },
   disputed:          { bg: '#F8D7DA', text: '#842029', label: 'Disputed', step: -1 },
 };
 
@@ -82,19 +82,19 @@ function MediaUploader({
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
       className="rounded-xl border-2 border-dashed transition-colors overflow-hidden"
-      style={{ borderColor: dragOver ? '#009739' : '#D1D5DB', background: dragOver ? 'rgba(0,151,57,0.03)' : '#FAFAFA' }}
+      style={{ borderColor: dragOver ? 'var(--color-brand-green)' : 'var(--color-gray-300)', background: dragOver ? 'color-mix(in srgb, var(--color-brand-green) 3%, transparent)' : '#FAFAFA' }}
     >
       {images.length === 0 ? (
         <label className="flex flex-col items-center justify-center gap-3 py-10 cursor-pointer">
           <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-            {galleryUploading ? <Loader2 className="w-6 h-6 text-[#009739] animate-spin" /> : <ImageIcon className="w-6 h-6 text-gray-500" />}
+            {galleryUploading ? <Loader2 className="w-6 h-6 text-brand-green animate-spin" /> : <ImageIcon className="w-6 h-6 text-gray-500" />}
           </div>
           <div className="text-center">
             <p className="text-sm font-semibold text-gray-700">{galleryUploading ? 'Uploading…' : 'Add media'}</p>
             <p className="text-[13px] text-gray-600 mt-0.5">or drop files to upload</p>
           </div>
           {!galleryUploading && (
-            <span className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-[13px] font-semibold text-gray-700 hover:border-[#009739] hover:text-[#009739] transition-colors">
+            <span className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-[13px] font-semibold text-gray-700 hover:border-brand-green hover:text-brand-green transition-colors">
               Add files
             </span>
           )}
@@ -134,7 +134,7 @@ function Toggle({ checked, label, onToggle }: { checked: boolean; label: string;
       onClick={onToggle}
     >
       <span className="text-sm text-gray-700">{label}</span>
-      <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: checked ? '#009739' : '#d1d5db' }}>
+      <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: checked ? 'var(--color-brand-green)' : 'var(--color-gray-300)' }}>
         <div className="w-4 h-4 rounded-full bg-white absolute top-0.5 shadow-sm transition-all duration-200" style={{ left: checked ? '22px' : '2px' }} />
       </div>
     </div>
@@ -272,7 +272,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     value={form.name}
                     onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setErrors(er => ({ ...er, name: '' })); }}
                     placeholder="e.g. Wireless Earbuds Pro"
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] transition-colors bg-white ${errors.name ? 'border-red-400' : 'border-gray-200'}`}
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green transition-colors bg-white ${errors.name ? 'border-red-400' : 'border-gray-200'}`}
                   />
                   {errors.name && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.name}</p>}
                 </div>
@@ -285,7 +285,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     onChange={e => { setForm(f => ({ ...f, description: e.target.value })); setErrors(er => ({ ...er, description: '' })); }}
                     placeholder="Describe your product…"
                     rows={4}
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-200'}`}
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-200'}`}
                   />
                   {errors.description && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
                 </div>
@@ -316,7 +316,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                       <input type="number" value={form.price} min="0" step="0.01"
                         onChange={e => { setForm(f => ({ ...f, price: e.target.value })); setErrors(er => ({ ...er, price: '' })); }}
                         placeholder="0.00"
-                        className={`w-full pl-7 pr-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-200'}`}
+                        className={`w-full pl-7 pr-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-200'}`}
                       />
                     </div>
                     {errors.price && <p className="text-[13px] text-red-500 mt-1">{errors.price}</p>}
@@ -328,7 +328,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                       <input type="number" value={form.originalPrice} min="0" step="0.01"
                         onChange={e => setForm(f => ({ ...f, originalPrice: e.target.value }))}
                         placeholder="0.00"
-                        className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
+                        className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                       />
                     </div>
                     <p className="text-[13px] text-gray-600 mt-1">Shows a strikethrough original price</p>
@@ -342,7 +342,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                 <div>
                   <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">Delivery option</label>
                   <select value={form.deliveryBadge} onChange={e => setForm(f => ({ ...f, deliveryBadge: e.target.value }))}
-                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white">
+                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white">
                     {['Same-Day Delivery', 'Free Delivery', 'Home Delivery', 'Standard Delivery'].map(d => <option key={d}>{d}</option>)}
                   </select>
                 </div>
@@ -360,10 +360,10 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     className="flex items-center gap-2 cursor-pointer"
                     onClick={() => setForm(f => ({ ...f, inStock: !f.inStock }))}
                   >
-                    <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: form.inStock ? '#009739' : '#d1d5db' }}>
+                    <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: form.inStock ? 'var(--color-brand-green)' : 'var(--color-gray-300)' }}>
                       <div className="w-4 h-4 rounded-full bg-white absolute top-0.5 shadow-sm transition-all duration-200" style={{ left: form.inStock ? '22px' : '2px' }} />
                     </div>
-                    <span className="text-sm font-medium" style={{ color: form.inStock ? '#fff' : '#4b5563' }}>
+                    <span className="text-sm font-medium" style={{ color: form.inStock ? '#fff' : 'var(--color-gray-600)' }}>
                       {form.inStock ? 'Active' : 'Draft'}
                     </span>
                   </div>
@@ -380,7 +380,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                   <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">Category<span className="text-red-500 ml-0.5">*</span></label>
                   <select value={form.category}
                     onChange={e => { setForm(f => ({ ...f, category: e.target.value })); setErrors(er => ({ ...er, category: '' })); }}
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white ${errors.category ? 'border-red-400' : 'border-gray-200'}`}>
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green bg-white ${errors.category ? 'border-red-400' : 'border-gray-200'}`}>
                     <option value="">Select category…</option>
                     {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                   </select>
@@ -391,7 +391,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                   <input type="text" value={form.tags}
                     onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
                     placeholder="wireless, electronics…"
-                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
+                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                   />
                   <p className="text-[13px] text-gray-600 mt-1">Comma-separated</p>
                 </div>
@@ -468,16 +468,16 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
               <button key={step.value} onClick={() => setStatus(step.value)}
                 className="w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left cursor-pointer border"
                 style={{
-                  borderColor: isSelected ? '#009739' : '#e5e7eb',
+                  borderColor: isSelected ? 'var(--color-brand-green)' : 'var(--color-gray-200)',
                   background: isSelected ? '#f0faf4' : isPast ? '#fafafa' : '#fff',
                 }}>
                 <div className="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all"
-                  style={{ borderColor: isSelected ? '#009739' : isPast ? '#009739' : '#d1d5db', background: isPast ? '#009739' : 'transparent' }}>
+                  style={{ borderColor: isSelected ? 'var(--color-brand-green)' : isPast ? 'var(--color-brand-green)' : 'var(--color-gray-300)', background: isPast ? 'var(--color-brand-green)' : 'transparent' }}>
                   {isPast ? <Check className="w-3 h-3 text-white" />
-                    : isSelected ? <div className="w-2 h-2 rounded-full bg-[#009739]" /> : null}
+                    : isSelected ? <div className="w-2 h-2 rounded-full bg-brand-green" /> : null}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm" style={{ fontWeight: isSelected || isCurrent ? 700 : 500, color: isPast ? '#6b7280' : '#0a0a0a' }}>
+                  <p className="text-sm" style={{ fontWeight: isSelected || isCurrent ? 700 : 500, color: isPast ? 'var(--color-gray-500)' : 'var(--color-brand-black)' }}>
                     {step.label}
                   </p>
                   <p className="text-[11px] text-gray-600">{step.sub}</p>
@@ -527,7 +527,7 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
           {step === 'done' ? (
             <div className="text-center py-4">
               <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 className="w-7 h-7 text-[#009739]" />
+                <CheckCircle2 className="w-7 h-7 text-brand-green" />
               </div>
               <h3 className="pg-h3 mb-1">Withdrawal sent!</h3>
               <p className="text-sm text-gray-600 mb-4">Funds arrive in your EcoCash within 2 minutes.</p>
@@ -536,7 +536,7 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
           ) : step === 'confirm' ? (
             <div className="space-y-4">
               <div className="bg-green-50 border border-green-200 rounded-xl p-4 space-y-2">
-                {[['Amount', formatPrice(+amount), '#009739'], ['To', '+263 77x xxx xxx', '#0a0a0a'], ['Via', 'EcoCash Mobile Money', '#0a0a0a'], ['Arrives', 'Within 2 minutes', '#0a0a0a']].map(([k, v, c]) => (
+                {[['Amount', formatPrice(+amount), 'var(--color-brand-green)'], ['To', '+263 77x xxx xxx', 'var(--color-brand-black)'], ['Via', 'EcoCash Mobile Money', 'var(--color-brand-black)'], ['Arrives', 'Within 2 minutes', 'var(--color-brand-black)']].map(([k, v, c]) => (
                   <div key={k} className="flex justify-between text-[13px]">
                     <span className="text-gray-600">{k}</span>
                     <span style={{ fontWeight: 600, color: c }}>{v}</span>
@@ -555,12 +555,12 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
             <div className="space-y-4">
               <div className="bg-gray-50 rounded-xl p-4 text-center">
                 <p className="text-[13px] text-gray-600 mb-1">Available balance</p>
-                <p style={{ fontSize: '2rem', fontWeight: 900, color: '#009739' }}>{formatPrice(balance)}</p>
+                <p style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--color-brand-green)' }}>{formatPrice(balance)}</p>
               </div>
               <div>
                 <label className="block text-[13px] text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Amount to withdraw (USD)</label>
                 <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" max={balance}
-                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white" />
+                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white" />
                 <div className="flex gap-2 mt-2">
                   {[25, 50, 100].map(v => (
                     <button key={v} onClick={() => setAmount(String(Math.min(v, balance)))}
@@ -855,12 +855,12 @@ export function SellerDashboard() {
 
   const NAV: { id: Tab; icon: React.ElementType; label: string; badge?: number; badgeColor?: string }[] = [
     { id: 'overview',  icon: LayoutDashboard, label: 'Overview' },
-    { id: 'products',  icon: Package,         label: 'Products', badge: outOfStockCount > 0 ? outOfStockCount : undefined, badgeColor: '#0a0a0a' },
-    { id: 'orders',    icon: ShoppingBag,     label: 'Orders',   badge: needsActionCount > 0 ? needsActionCount : undefined, badgeColor: '#CE1126' },
-    { id: 'quotations', icon: MessageCircle,  label: 'Quotations', badge: pendingQuotationsCount > 0 ? pendingQuotationsCount : undefined, badgeColor: '#007f30' },
-    { id: 'payments',  icon: Wallet,          label: 'Payments', badge: paymentsBadge > 0 ? paymentsBadge : undefined, badgeColor: '#009739' },
+    { id: 'products',  icon: Package,         label: 'Products', badge: outOfStockCount > 0 ? outOfStockCount : undefined, badgeColor: 'var(--color-brand-black)' },
+    { id: 'orders',    icon: ShoppingBag,     label: 'Orders',   badge: needsActionCount > 0 ? needsActionCount : undefined, badgeColor: 'var(--color-brand-red)' },
+    { id: 'quotations', icon: MessageCircle,  label: 'Quotations', badge: pendingQuotationsCount > 0 ? pendingQuotationsCount : undefined, badgeColor: 'var(--color-brand-green-dark)' },
+    { id: 'payments',  icon: Wallet,          label: 'Payments', badge: paymentsBadge > 0 ? paymentsBadge : undefined, badgeColor: 'var(--color-brand-green)' },
     { id: 'analytics',     icon: TrendingUp,      label: 'Analytics' },
-    { id: 'notifications', icon: Bell,            label: 'Notifications', badge: unreadCount > 0 ? unreadCount : undefined, badgeColor: '#CE1126' },
+    { id: 'notifications', icon: Bell,            label: 'Notifications', badge: unreadCount > 0 ? unreadCount : undefined, badgeColor: 'var(--color-brand-red)' },
   ];
 
   const TAB_LABELS: Record<Tab, string> = {
@@ -872,7 +872,7 @@ export function SellerDashboard() {
   // consistency between the two dashboards' tab content.
   const filterTabCls = (active: boolean) =>
     `px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-      active ? 'bg-[#0a0a0a] text-white' : 'text-gray-600 hover:text-[#0a0a0a]'
+      active ? 'bg-brand-black text-white' : 'text-gray-600 hover:text-brand-black'
     }`;
 
   return (
@@ -927,7 +927,7 @@ export function SellerDashboard() {
         {/* Seller profile */}
         <div className="px-5 py-5 border-b border-gray-200">
           <p className="text-gray-900 truncate" style={{ fontSize: '0.9rem', fontWeight: 800 }}>{user?.name ?? 'My Store'}</p>
-          <p style={{ fontSize: '0.8rem', color: '#009739', fontWeight: 600 }} className="mt-0.5">Seller</p>
+          <p style={{ fontSize: '0.8rem', color: 'var(--color-brand-green)', fontWeight: 600 }} className="mt-0.5">Seller</p>
         </div>
 
         {/* Nav items */}
@@ -938,8 +938,8 @@ export function SellerDashboard() {
               <button key={id} onClick={() => { setTab(id); setShowMobileSidebar(false); }}
                 className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
                 style={{
-                  background: active ? '#0a0a0a' : 'transparent',
-                  color: active ? '#fff' : '#4b5563',
+                  background: active ? 'var(--color-brand-black)' : 'transparent',
+                  color: active ? '#fff' : 'var(--color-gray-600)',
                   fontWeight: active ? 700 : 500,
                 }}>
                 <Icon style={{ width: 16, height: 16 }} className="shrink-0" />
@@ -958,8 +958,8 @@ export function SellerDashboard() {
             <button onClick={() => setTab('profile')}
               className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
               style={{
-                background: tab === 'profile' ? '#0a0a0a' : 'transparent',
-                color: tab === 'profile' ? '#fff' : '#4b5563',
+                background: tab === 'profile' ? 'var(--color-brand-black)' : 'transparent',
+                color: tab === 'profile' ? '#fff' : 'var(--color-gray-600)',
                 fontWeight: tab === 'profile' ? 700 : 500,
               }}>
               <UserCircle style={{ width: 16, height: 16 }} className="shrink-0" />
@@ -967,7 +967,7 @@ export function SellerDashboard() {
             </button>
             <button onClick={() => navigate(sellerDbId ? `/store/${sellerDbId}` : '/shop')}
               className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
-              style={{ color: '#9ca3af', fontWeight: 500 }}>
+              style={{ color: 'var(--color-gray-400)', fontWeight: 500 }}>
               <ExternalLink style={{ width: 16, height: 16 }} className="shrink-0" />
               Visit storefront
             </button>
@@ -978,9 +978,9 @@ export function SellerDashboard() {
         <div className="px-4 py-4 border-t border-gray-200">
           <button onClick={toggleCurrency}
             className="w-full flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer border-none transition-all"
-            style={{ background: '#f9fafb', border: '1px solid #e5e7eb' }}>
-            <span style={{ fontSize: '0.8rem', color: '#9ca3af', fontWeight: 500 }}>Currency</span>
-            <span className="flex items-center gap-1.5" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#009739' }}>
+            style={{ background: 'var(--color-gray-50)', border: '1px solid var(--color-gray-200)' }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-gray-400)', fontWeight: 500 }}>Currency</span>
+            <span className="flex items-center gap-1.5" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-brand-green)' }}>
               {currency} <RefreshCw className="w-3 h-3" />
             </span>
           </button>
@@ -1046,7 +1046,7 @@ export function SellerDashboard() {
                       <h3 className="pg-h3">Revenue Trend</h3>
                       <p className="text-gray-600 text-[13px] mt-0.5">Last 6 months</p>
                     </div>
-                    <button onClick={() => setTab('analytics')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                    <button onClick={() => setTab('analytics')} className="flex items-center gap-1 text-brand-green bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                       Full report <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1054,15 +1054,15 @@ export function SellerDashboard() {
                     <AreaChart data={REVENUE_DATA} margin={{ top: 0, right: 0, bottom: 0, left: -30 }}>
                       <defs>
                         <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#009739" stopOpacity={0.15} />
-                          <stop offset="95%" stopColor="#009739" stopOpacity={0} />
+                          <stop offset="5%" stopColor="var(--color-brand-green)" stopOpacity={0.15} />
+                          <stop offset="95%" stopColor="var(--color-brand-green)" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
-                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--color-gray-100)" vertical={false} />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} />
                       <Tooltip content={<ChartTooltip />} />
-                      <Area type="monotone" dataKey="revenue" stroke="#009739" strokeWidth={2.5} fill="url(#revGrad)" dot={{ fill: '#009739', r: 3, strokeWidth: 0 }} />
+                      <Area type="monotone" dataKey="revenue" stroke="var(--color-brand-green)" strokeWidth={2.5} fill="url(#revGrad)" dot={{ fill: 'var(--color-brand-green)', r: 3, strokeWidth: 0 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -1098,7 +1098,7 @@ export function SellerDashboard() {
               <div className="pg-card overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
                   <h3 className="pg-h3">Recent Orders</h3>
-                  <button onClick={() => setTab('orders')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                  <button onClick={() => setTab('orders')} className="flex items-center gap-1 text-brand-green bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                     View all <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1144,10 +1144,10 @@ export function SellerDashboard() {
               {/* Stats strip */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-w-0 max-w-full">
                 {[
-                  { label: 'Total', value: sellerProducts.length, color: '#0a0a0a' },
-                  { label: 'In Stock', value: inStockCount, color: '#009739' },
-                  { label: 'Out of Stock', value: outOfStockCount, color: '#CE1126' },
-                  { label: 'Active Deals', value: sellerProducts.filter(p => p.isDeal).length, color: '#0a0a0a' },
+                  { label: 'Total', value: sellerProducts.length, color: 'var(--color-brand-black)' },
+                  { label: 'In Stock', value: inStockCount, color: 'var(--color-brand-green)' },
+                  { label: 'Out of Stock', value: outOfStockCount, color: 'var(--color-brand-red)' },
+                  { label: 'Active Deals', value: sellerProducts.filter(p => p.isDeal).length, color: 'var(--color-brand-black)' },
                 ].map(s => (
                   <div key={s.label} className="pg-card px-5 py-4 flex items-center gap-3 min-w-0">
                     <div className="flex-1">
@@ -1177,7 +1177,7 @@ export function SellerDashboard() {
                     {(['list', 'grid'] as const).map(v => (
                       <button key={v} onClick={() => setProductView(v)}
                         className="p-2 transition-colors cursor-pointer border-none"
-                        style={{ background: productView === v ? '#f3f4f6' : '#fff', color: productView === v ? '#0a0a0a' : '#9ca3af' }}>
+                        style={{ background: productView === v ? 'var(--color-gray-100)' : '#fff', color: productView === v ? 'var(--color-brand-black)' : 'var(--color-gray-400)' }}>
                         {v === 'list' ? <List className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
                       </button>
                     ))}
@@ -1215,7 +1215,7 @@ export function SellerDashboard() {
                           <p className="text-gray-900 truncate" style={{ fontSize: '0.82rem', fontWeight: 700 }}>{p.name}</p>
                           <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>{p.category}</p>
                           <div className="flex items-center justify-between mt-2">
-                            <span style={{ color: '#009739', fontWeight: 800, fontSize: '0.9rem' }}>{formatPrice(p.price)}</span>
+                            <span style={{ color: 'var(--color-brand-green)', fontWeight: 800, fontSize: '0.9rem' }}>{formatPrice(p.price)}</span>
                             <div className="flex gap-1">
                               <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer border-none bg-transparent"><Edit2 className="w-3.5 h-3.5" /></button>
                               <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 cursor-pointer border-none bg-transparent"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -1240,11 +1240,11 @@ export function SellerDashboard() {
                         </div>
                         <button onClick={() => { toggleProductStock(p.id); toast.success(`${p.name} marked ${p.inStock ? 'out of stock' : 'in stock'}`); }}
                           className="flex items-center gap-1.5 px-2.5 py-1 rounded-full cursor-pointer border-none transition-colors"
-                          style={{ background: p.inStock ? 'rgba(0,151,57,0.08)' : '#f3f4f6', color: p.inStock ? '#fff' : '#4b5563', fontSize: '0.8rem', fontWeight: 600 }}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? 'bg-[#009739]' : 'bg-gray-400'}`} />
+                          style={{ background: p.inStock ? 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)' : 'var(--color-gray-100)', color: p.inStock ? '#fff' : 'var(--color-gray-600)', fontSize: '0.8rem', fontWeight: 600 }}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? 'bg-brand-green' : 'bg-gray-400'}`} />
                           {p.inStock ? 'In stock' : 'Out of stock'}
                         </button>
-                        <span style={{ fontWeight: 800, color: '#009739', fontSize: '0.9rem', minWidth: 72, textAlign: 'right' }}>{formatPrice(p.price)}</span>
+                        <span style={{ fontWeight: 800, color: 'var(--color-brand-green)', fontSize: '0.9rem', minWidth: 72, textAlign: 'right' }}>{formatPrice(p.price)}</span>
                         <div className="flex items-center gap-1 shrink-0">
                           <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors cursor-pointer border-none bg-transparent"><Edit2 className="w-4 h-4" /></button>
                           <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition-colors cursor-pointer border-none bg-transparent"><Trash2 className="w-4 h-4" /></button>
@@ -1310,7 +1310,7 @@ export function SellerDashboard() {
                                     #{order.orderId} &nbsp;·&nbsp; Qty {order.quantity} &nbsp;·&nbsp; {order.deliveryMethod} &nbsp;·&nbsp; {order.date}
                                   </p>
                                   {order.trackingNumber && (
-                                    <p className="mt-1 flex items-center gap-1" style={{ fontSize: '0.8rem', color: '#009739', fontWeight: 600 }}>
+                                    <p className="mt-1 flex items-center gap-1" style={{ fontSize: '0.8rem', color: 'var(--color-brand-green)', fontWeight: 600 }}>
                                       <Truck className="w-3 h-3" /> {order.trackingNumber}
                                     </p>
                                   )}
@@ -1328,9 +1328,9 @@ export function SellerDashboard() {
                                   const filled = idx <= currentIdx;
                                   return (
                                     <React.Fragment key={s}>
-                                      <div className="w-2 h-2 rounded-full shrink-0 transition-all" style={{ background: filled ? '#009739' : '#e5e7eb' }} />
+                                      <div className="w-2 h-2 rounded-full shrink-0 transition-all" style={{ background: filled ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
                                       {idx < STATUS_FLOW.length - 1 && (
-                                        <div className="h-0.5 flex-1 transition-all" style={{ background: idx < currentIdx ? '#009739' : '#e5e7eb' }} />
+                                        <div className="h-0.5 flex-1 transition-all" style={{ background: idx < currentIdx ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
                                       )}
                                     </React.Fragment>
                                   );
@@ -1348,13 +1348,13 @@ export function SellerDashboard() {
                             {qa && (
                               <button onClick={() => { updateOrderStatus(order.orderId, qa.next); }}
                                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-[13px] border-none cursor-pointer transition-colors"
-                                style={{ background: '#009739', fontWeight: 700 }}>
+                                style={{ background: 'var(--color-brand-green)', fontWeight: 700 }}>
                                 <ArrowRight className="w-3 h-3" /> {qa.label}
                               </button>
                             )}
                             <button onClick={() => openFulfillment(order)}
                               className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-[13px] border-none cursor-pointer transition-colors"
-                              style={{ background: 'rgba(0,151,57,0.08)', color: '#009739', fontWeight: 700 }}>
+                              style={{ background: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)', color: 'var(--color-brand-green)', fontWeight: 700 }}>
                               <Eye className="w-3 h-3" /> Fulfillment
                             </button>
                             <button onClick={() => setUpdatingOrder(order)}
@@ -1363,7 +1363,7 @@ export function SellerDashboard() {
                               <MoreVertical className="w-3 h-3" /> Update Status
                             </button>
                             {status === 'released' && (
-                              <span className="flex items-center gap-1 text-[13px] text-[#009739]" style={{ fontWeight: 600 }}>
+                              <span className="flex items-center gap-1 text-[13px] text-brand-green" style={{ fontWeight: 600 }}>
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Funds paid to your EcoCash
                               </span>
                             )}
@@ -1384,7 +1384,7 @@ export function SellerDashboard() {
             <div className="flex flex-col gap-5">
               <h2 className="pg-h2">{TAB_LABELS.payments}</h2>
               {/* Wallet card */}
-              <div className="rounded-[20px] p-7 text-white overflow-hidden relative bg-[#007f30]">
+              <div className="rounded-[20px] p-7 text-white overflow-hidden relative bg-brand-green-dark">
                 <div className="relative z-10">
                   <p className="text-white mb-2" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Available Balance</p>
                   <p className="pg-h1 mb-2">{formatPrice(releasedNet)}</p>
@@ -1401,9 +1401,9 @@ export function SellerDashboard() {
               {/* Earnings breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
                 {[
-                  { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after platform fee', color: '#0a0a0a' },
-                  { label: 'Pending payout', value: formatPrice(pendingPayoutNet), sub: 'Still held in escrow', color: '#0a0a0a' },
-                  { label: 'Available balance', value: formatPrice(releasedNet), sub: 'Ready to withdraw', color: '#009739' },
+                  { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after platform fee', color: 'var(--color-brand-black)' },
+                  { label: 'Pending payout', value: formatPrice(pendingPayoutNet), sub: 'Still held in escrow', color: 'var(--color-brand-black)' },
+                  { label: 'Available balance', value: formatPrice(releasedNet), sub: 'Ready to withdraw', color: 'var(--color-brand-green)' },
                 ].map(s => (
                   <div key={s.label} className="pg-card p-5">
                     <p className="pg-num" style={{ color: s.color }}>{s.value}</p>
@@ -1432,7 +1432,7 @@ export function SellerDashboard() {
                       <div key={order.id} className="grid grid-cols-3 px-6 py-3.5 items-center">
                         <p className="text-gray-600" style={{ fontSize: '0.82rem' }}>{order.date}</p>
                         <p className="text-gray-900" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{formatPrice(order.price * order.quantity * 0.98)}</p>
-                        <p style={{ fontSize: '0.82rem', fontWeight: 600, color: '#009739' }}>Paid</p>
+                        <p style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--color-brand-green)' }}>Paid</p>
                       </div>
                     ))}
                   </div>
@@ -1450,8 +1450,8 @@ export function SellerDashboard() {
               {/* KPI row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
                 {[
-                  { label: 'Total sales', value: String(allOrders.length), icon: ShoppingBag, color: '#009739', bg: 'rgba(0,151,57,0.08)' },
-                  { label: 'Orders completed', value: String(allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released').length), icon: CheckCircle2, color: '#009739', bg: 'rgba(0,151,57,0.08)' },
+                  { label: 'Total sales', value: String(allOrders.length), icon: ShoppingBag, color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)' },
+                  { label: 'Orders completed', value: String(allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released').length), icon: CheckCircle2, color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)' },
                   { label: 'Avg. order value', value: formatPrice(totalSales / Math.max(allOrders.length, 1)), icon: DollarSign, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)' },
                 ].map(({ label, value, icon: Icon, color, bg }) => (
                   <div key={label} className="pg-card p-5 min-w-0">
@@ -1470,10 +1470,10 @@ export function SellerDashboard() {
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={WEEKLY_SALES_DATA} margin={{ top: 5, right: 5, bottom: 0, left: -25 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} allowDecimals={false} />
                     <Tooltip content={<ChartTooltip />} />
-                    <Bar dataKey="sales" radius={[6, 6, 0, 0]} fill="#009739" maxBarSize={36} />
+                    <Bar dataKey="sales" radius={[6, 6, 0, 0]} fill="var(--color-brand-green)" maxBarSize={36} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1490,12 +1490,12 @@ export function SellerDashboard() {
               {/* ── Cover + Avatar card ── */}
               <div className="pg-card overflow-hidden">
                 {/* Cover image */}
-                <div className="relative h-44 bg-gradient-to-br from-[#009739]/20 to-[#009739]/5 overflow-hidden group">
+                <div className="relative h-44 bg-gradient-to-br from-brand-green/20 to-brand-green/5 overflow-hidden group">
                   {settingsBanner ? (
                     <img src={settingsBanner} alt="Cover" className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <Store className="w-12 h-12 text-[#009739]/20" />
+                      <Store className="w-12 h-12 text-brand-green/20" />
                     </div>
                   )}
                   <label className="absolute inset-0 flex items-center justify-center gap-2 bg-black/0 group-hover:bg-black/30 transition-all cursor-pointer">
@@ -1519,7 +1519,7 @@ export function SellerDashboard() {
                 <div className="px-6 pb-6">
                   <div className="flex items-end justify-between -mt-10 mb-4">
                     <div className="relative group">
-                      <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-md overflow-hidden bg-[#009739] flex items-center justify-center shrink-0">
+                      <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-md overflow-hidden bg-brand-green flex items-center justify-center shrink-0">
                         {settingsLogo ? (
                           <img src={settingsLogo} alt="Logo" className="w-full h-full object-cover" />
                         ) : (
@@ -1547,7 +1547,7 @@ export function SellerDashboard() {
                       href={`/store/${sellerDbId}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 px-4 py-2 border border-[#009739] text-[#009739] rounded-xl text-[13px] no-underline hover:bg-[#009739] hover:text-white transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 border border-brand-green text-brand-green rounded-xl text-[13px] no-underline hover:bg-brand-green hover:text-white transition-colors"
                       style={{ fontWeight: 600 }}
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> View store
@@ -1559,7 +1559,7 @@ export function SellerDashboard() {
                     <div>
                       <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{settingsName || user?.name}</p>
                       <p className="text-gray-600 flex items-center gap-1" style={{ fontSize: '0.8rem' }}>
-                        <BadgeCheck className="w-3.5 h-3.5 text-[#009739]" /> Verified seller
+                        <BadgeCheck className="w-3.5 h-3.5 text-brand-green" /> Verified seller
                       </p>
                     </div>
                     <div className="ml-auto flex items-center gap-4 text-center">
@@ -1592,7 +1592,7 @@ export function SellerDashboard() {
                       <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                       <input type="text" value={settingsName} onChange={e => setSettingsName(e.target.value)}
                         placeholder="e.g. TechHaven ZW"
-                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
+                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
@@ -1622,9 +1622,9 @@ export function SellerDashboard() {
                                   onChange={() => setSettingsCategory(prev =>
                                     selected ? prev.filter(x => x !== c.name) : [...prev, c.name]
                                   )}
-                                  className="w-4 h-4 rounded accent-[#009739] cursor-pointer"
+                                  className="w-4 h-4 rounded accent-brand-green cursor-pointer"
                                 />
-                                <span className="flex items-center gap-1.5" style={{ fontSize: '0.85rem', color: '#374151' }}>
+                                <span className="flex items-center gap-1.5" style={{ fontSize: '0.85rem', color: 'var(--color-gray-700)' }}>
                                   <c.icon className="w-3.5 h-3.5 text-gray-500" /> {c.name}
                                 </span>
                               </label>
@@ -1640,7 +1640,7 @@ export function SellerDashboard() {
                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                       <input type="text" value={settingsLocation} onChange={e => setSettingsLocation(e.target.value)}
                         placeholder="e.g. Harare CBD, Zimbabwe"
-                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
+                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
@@ -1649,7 +1649,7 @@ export function SellerDashboard() {
                     <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)}
                       rows={3}
                       placeholder="Tell buyers what makes your store unique…"
-                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white resize-none"
+                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white resize-none"
                       style={{ fontSize: '0.85rem' }} />
                   </div>
                 </div>
@@ -1663,13 +1663,13 @@ export function SellerDashboard() {
                     <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>EcoCash Number</label>
                     <div className="flex gap-2">
                       <select value={ecocashCode} onChange={e => setEcocashCode(e.target.value)}
-                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors px-2"
+                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-brand-black transition-colors px-2"
                         style={{ fontSize: '0.85rem', width: 90, flexShrink: 0 }}>
                         {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
                       </select>
                       <input type="tel" value={settingsEcocash} onChange={e => setSettingsEcocash(e.target.value)}
                         placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
+                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
@@ -1677,13 +1677,13 @@ export function SellerDashboard() {
                     <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>WhatsApp Number</label>
                     <div className="flex gap-2">
                       <select value={whatsappCode} onChange={e => setWhatsappCode(e.target.value)}
-                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors px-2"
+                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-brand-black transition-colors px-2"
                         style={{ fontSize: '0.85rem', width: 90, flexShrink: 0 }}>
                         {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
                       </select>
                       <input type="tel" value={settingsWhatsapp} onChange={e => setSettingsWhatsapp(e.target.value)}
                         placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
+                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
@@ -1713,11 +1713,11 @@ export function SellerDashboard() {
             });
             const typeBadge = (type: string) => {
               switch (type) {
-                case 'order':     return { bg: 'rgba(0,151,57,0.1)',  color: '#009739', label: 'Order' };
+                case 'order':     return { bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)',  color: 'var(--color-brand-green)', label: 'Order' };
                 case 'system':    return { bg: 'rgba(59,130,246,0.1)', color: '#2563eb', label: 'System' };
                 case 'promo':     return { bg: 'rgba(245,158,11,0.1)', color: '#d97706', label: 'Promo' };
-                case 'quotation': return { bg: 'rgba(147,51,234,0.1)', color: '#007f30', label: 'Quotation' };
-                default:          return { bg: '#f3f4f6', color: '#6b7280', label: type };
+                case 'quotation': return { bg: 'rgba(147,51,234,0.1)', color: 'var(--color-brand-green-dark)', label: 'Quotation' };
+                default:          return { bg: 'var(--color-gray-100)', color: 'var(--color-gray-500)', label: type };
               }
             };
             return (
@@ -1741,7 +1741,7 @@ export function SellerDashboard() {
                   ] as const).map(f => (
                     <button key={f.id} onClick={() => setNotifFilter(f.id)}
                       className="px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer border-none"
-                      style={{ background: notifFilter === f.id ? '#009739' : '#f3f4f6', color: notifFilter === f.id ? '#fff' : '#6b7280', fontWeight: notifFilter === f.id ? 700 : 500 }}>
+                      style={{ background: notifFilter === f.id ? 'var(--color-brand-green)' : 'var(--color-gray-100)', color: notifFilter === f.id ? '#fff' : 'var(--color-gray-500)', fontWeight: notifFilter === f.id ? 700 : 500 }}>
                       {f.label}
                     </button>
                   ))}
@@ -1764,8 +1764,8 @@ export function SellerDashboard() {
                             if (goesTo) setTab(goesTo);
                           }}
                           className="w-full flex items-start gap-4 px-5 py-4 text-left cursor-pointer bg-transparent border-none hover:bg-gray-50 transition-colors"
-                          style={{ background: n.read ? '#fff' : 'rgba(0,151,57,0.03)', borderBottom: idx < filtered.length - 1 ? '1px solid #f3f4f6' : 'none' }}>
-                          <div className="w-2 h-2 rounded-full shrink-0" style={{ background: n.read ? '#d1d5db' : '#009739', marginTop: 6 }} />
+                          style={{ background: n.read ? '#fff' : 'color-mix(in srgb, var(--color-brand-green) 3%, transparent)', borderBottom: idx < filtered.length - 1 ? '1px solid var(--color-gray-100)' : 'none' }}>
+                          <div className="w-2 h-2 rounded-full shrink-0" style={{ background: n.read ? 'var(--color-gray-300)' : 'var(--color-brand-green)', marginTop: 6 }} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                               <p className="text-sm text-gray-900 truncate" style={{ fontWeight: n.read ? 500 : 700 }}>{n.title}</p>
@@ -1791,8 +1791,8 @@ export function SellerDashboard() {
             const QUOTE_STATUS_META: Record<string, { bg: string; color: string; label: string }> = {
               pending:  { bg: 'rgba(217,119,6,0.1)',  color: '#d97706', label: 'Pending' },
               replied:  { bg: 'rgba(37,99,235,0.1)',  color: '#2563eb', label: 'Replied' },
-              accepted: { bg: 'rgba(0,151,57,0.1)',   color: '#009739', label: 'Accepted' },
-              declined: { bg: '#f3f4f6',              color: '#6b7280', label: 'Declined' },
+              accepted: { bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)',   color: 'var(--color-brand-green)', label: 'Accepted' },
+              declined: { bg: 'var(--color-gray-100)',              color: 'var(--color-gray-500)', label: 'Declined' },
             };
             const waLink = (phone: string, productName: string) =>
               `https://wa.me/${phone.replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hi! Following up on your quote request for "${productName}".`)}`;
@@ -1820,7 +1820,7 @@ export function SellerDashboard() {
                   ]).map(f => (
                     <button key={f.id} onClick={() => setQuotationFilter(f.id)}
                       className="px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer border-none"
-                      style={{ background: quotationFilter === f.id ? '#009739' : '#f3f4f6', color: quotationFilter === f.id ? '#fff' : '#6b7280', fontWeight: quotationFilter === f.id ? 700 : 500 }}>
+                      style={{ background: quotationFilter === f.id ? 'var(--color-brand-green)' : 'var(--color-gray-100)', color: quotationFilter === f.id ? '#fff' : 'var(--color-gray-500)', fontWeight: quotationFilter === f.id ? 700 : 500 }}>
                       {f.label}
                     </button>
                   ))}

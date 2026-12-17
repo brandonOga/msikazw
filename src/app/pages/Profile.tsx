@@ -56,7 +56,7 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
         <div className="px-5 py-5">
           {done ? (
             <div className="text-center py-6">
-              <CheckCircle2 className="w-10 h-10 text-[#009739] mx-auto mb-3" />
+              <CheckCircle2 className="w-10 h-10 text-brand-green mx-auto mb-3" />
               <p className="text-gray-900" style={{ fontWeight: 700 }}>Profile saved!</p>
             </div>
           ) : (
@@ -68,7 +68,7 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
               ].map(({ field, label, placeholder, icon: Icon, type }) => (
                 <div key={field}>
                   <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>{label}</label>
-                  <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${(errors as any)[field] ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+                  <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${(errors as any)[field] ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
                     <Icon className="w-4 h-4 text-gray-500 shrink-0" />
                     <input
                       type={type}
@@ -140,7 +140,7 @@ function AddressManager({ addresses, setAddresses, onClose }: {
           {addresses.length === 0 && !adding && <p className="text-sm text-gray-600">No addresses saved yet.</p>}
           {addresses.map(a => (
             <div key={a.id} className="pg-card flex items-start gap-3 p-3">
-              <MapPin className="w-4 h-4 text-[#009739] shrink-0 mt-0.5" />
+              <MapPin className="w-4 h-4 text-brand-green shrink-0 mt-0.5" />
               <div className="flex-1">
                 <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{a.label}</p>
                 <p className="text-sm text-gray-600">{a.address}</p>
@@ -156,8 +156,8 @@ function AddressManager({ addresses, setAddresses, onClose }: {
 
           {adding ? (
             <div className="space-y-2 p-3 bg-green-50 rounded-xl border border-green-100">
-              <input value={newAddr.label} onChange={e => setNewAddr(p => ({ ...p, label: e.target.value }))} placeholder="Label (e.g. Home)" className="w-full text-sm border-2 border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-[#0a0a0a]" />
-              <input value={newAddr.address} onChange={e => setNewAddr(p => ({ ...p, address: e.target.value }))} placeholder="Full address" className="w-full text-sm border-2 border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-[#0a0a0a]" />
+              <input value={newAddr.label} onChange={e => setNewAddr(p => ({ ...p, label: e.target.value }))} placeholder="Label (e.g. Home)" className="w-full text-sm border-2 border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-brand-black" />
+              <input value={newAddr.address} onChange={e => setNewAddr(p => ({ ...p, address: e.target.value }))} placeholder="Full address" className="w-full text-sm border-2 border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-brand-black" />
               <div className="flex gap-2">
                 <button onClick={add} className="pg-btn pg-btn-sm flex-1">Add</button>
                 <button onClick={() => setAdding(false)} className="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm border-none cursor-pointer" style={{ fontWeight: 600 }}>Cancel</button>
@@ -186,7 +186,7 @@ function NotifsPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <p className="text-gray-900" style={{ fontWeight: 700 }}>Notifications</p>
           <div className="flex items-center gap-3">
-            <button onClick={markAllRead} className="text-sm text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 600 }}>Mark all read</button>
+            <button onClick={markAllRead} className="text-sm text-brand-green bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 600 }}>Mark all read</button>
             <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 cursor-pointer border-none bg-transparent">
               <X className="w-4 h-4 text-gray-500" />
             </button>
@@ -194,9 +194,9 @@ function NotifsPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className="max-h-96 overflow-y-auto divide-y divide-gray-50">
           {notifications.map(n => (
-            <div key={n.id} className="px-5 py-3.5" style={{ background: n.read ? '#fff' : 'rgba(0,151,57,0.04)' }}>
+            <div key={n.id} className="px-5 py-3.5" style={{ background: n.read ? '#fff' : 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' }}>
               <div className="flex items-start gap-2.5">
-                <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: n.read ? '#d1d5db' : '#009739' }} />
+                <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: n.read ? 'var(--color-gray-300)' : 'var(--color-brand-green)' }} />
                 <div>
                   <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{n.title}</p>
                   <p className="text-sm text-gray-600 mt-0.5">{n.body}</p>
@@ -280,7 +280,7 @@ export function Profile() {
           <div>
             <div className="pg-card p-5 mb-4">
               <div className="flex items-start justify-between mb-4">
-                <div className="w-14 h-14 rounded-2xl bg-[#007f30] flex items-center justify-center text-white text-xl" style={{ fontWeight: 800 }}>
+                <div className="w-14 h-14 rounded-2xl bg-brand-green-dark flex items-center justify-center text-white text-xl" style={{ fontWeight: 800 }}>
                   {(user?.name || 'T').charAt(0)}
                 </div>
                 <button
@@ -359,7 +359,7 @@ export function Profile() {
 
             {/* Become seller CTA */}
             {!isSeller && !isPendingSeller && (
-              <div className="bg-[#FFD100] rounded-[20px] p-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="bg-brand-yellow rounded-[20px] p-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="pg-h2">Open your stall</h2>
                   <p className="mt-2">Free for your first 6 months.</p>

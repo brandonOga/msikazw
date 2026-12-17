@@ -80,7 +80,7 @@ export function CartDrawer() {
               Your Cart
             </span>
             {cartItemsCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-[#009739] text-white" style={{ fontSize: '0.85rem', fontWeight: 700 }}>
+              <span className="px-2 py-0.5 rounded-full bg-brand-green text-white" style={{ fontSize: '0.85rem', fontWeight: 700 }}>
                 {cartItemsCount}
               </span>
             )}
@@ -95,9 +95,9 @@ export function CartDrawer() {
         </div>
 
         {/* Escrow trust bar */}
-        <div className="flex items-center gap-2 px-5 py-2.5" style={{ background: 'rgba(0,151,57,0.06)', borderBottom: '1px solid rgba(0,151,57,0.1)' }}>
-          <Lock className="w-3.5 h-3.5 shrink-0" style={{ color: '#009739' }} />
-          <p style={{ fontSize: '0.85rem', color: '#007f30', fontWeight: 600 }}>
+        <div className="flex items-center gap-2 px-5 py-2.5" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', borderBottom: '1px solid color-mix(in srgb, var(--color-brand-green) 10%, transparent)' }}>
+          <Lock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
+          <p style={{ fontSize: '0.85rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
             EcoCash Escrow Protected — funds held until delivery confirmed
           </p>
         </div>
@@ -138,7 +138,7 @@ export function CartDrawer() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <p
-                        className="text-gray-900 leading-snug line-clamp-1 cursor-pointer hover:text-[#009739] transition-colors"
+                        className="text-gray-900 leading-snug line-clamp-1 cursor-pointer hover:text-brand-green transition-colors"
                         style={{ fontSize: '0.9rem', fontWeight: 600 }}
                         onClick={() => { closeCart(); navigate(`/product/${product.id}`); }}
                       >
@@ -149,7 +149,7 @@ export function CartDrawer() {
                       {/* Trust + delivery badges */}
                       <div className="flex gap-1.5 mt-1 flex-wrap">
                         {product.paymentMethods.includes('EcoCash') && (
-                          <span className="px-1.5 py-0.5 rounded bg-green-50 text-[#009739]" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                          <span className="px-1.5 py-0.5 rounded bg-green-50 text-brand-green" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                             Escrow
                           </span>
                         )}
@@ -214,7 +214,7 @@ export function CartDrawer() {
                           />
                           <button
                             onClick={(e) => { e.stopPropagation(); addToCart(product); }}
-                            className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#009739] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-brand-green text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                             aria-label={`Add ${product.name} to cart`}
                           >
                             <Plus className="w-3 h-3" />
@@ -227,7 +227,7 @@ export function CartDrawer() {
                         >
                           {product.name}
                         </p>
-                        <p style={{ fontSize: '0.85rem', fontWeight: 800, color: '#009739' }}>{formatPrice(product.price)}</p>
+                        <p style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
                       </div>
                     ))}
                   </div>
@@ -259,7 +259,7 @@ export function CartDrawer() {
             {/* THE AUTH GATE — only here, at the very last second */}
             {!user ? (
               <div>
-                <div className="rounded-xl p-3.5 mb-3" style={{ background: 'rgba(255,209,0,0.1)', border: '1px solid rgba(255,209,0,0.3)' }}>
+                <div className="rounded-xl p-3.5 mb-3" style={{ background: 'color-mix(in srgb, var(--color-brand-yellow) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-yellow) 30%, transparent)' }}>
                   <p className="text-gray-800 mb-1" style={{ fontSize: '0.8rem', fontWeight: 700 }}>Almost there!</p>
                   <p className="text-gray-600" style={{ fontSize: '0.85rem' }}>
                     Create a free account to confirm payment securely via EcoCash escrow.
@@ -287,7 +287,7 @@ export function CartDrawer() {
 
             {/* Verified trust line */}
             <div className="flex items-center justify-center gap-1.5 mt-3">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#009739]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-brand-green" />
               <span className="text-gray-600" style={{ fontSize: '0.8rem' }}>
                 Funds held in escrow until delivery confirmed by DHL / InDrive
               </span>

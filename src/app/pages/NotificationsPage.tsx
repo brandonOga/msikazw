@@ -23,15 +23,15 @@ export function NotificationsPage() {
                   onClick={() => { if (!n.read) markNotificationRead(n.id); }}
                   className="w-full flex items-start gap-3.5 px-5 py-4 text-left cursor-pointer bg-transparent border-none hover:bg-gray-50 transition-colors"
                   style={{
-                    background: n.read ? '#fff' : 'rgba(0,151,57,0.03)',
-                    borderBottom: idx < notifications.length - 1 ? '1px solid #f3f4f6' : 'none',
+                    background: n.read ? '#fff' : 'color-mix(in srgb, var(--color-brand-green) 3%, transparent)',
+                    borderBottom: idx < notifications.length - 1 ? '1px solid var(--color-gray-100)' : 'none',
                   }}
                 >
                   <div
                     className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                    style={{ background: isOrder ? 'rgba(0,151,57,0.1)' : 'rgba(37,99,235,0.1)' }}
+                    style={{ background: isOrder ? 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)' : 'rgba(37,99,235,0.1)' }}
                   >
-                    <Icon className="w-4 h-4" style={{ color: isOrder ? '#009739' : '#2563eb' }} />
+                    <Icon className="w-4 h-4" style={{ color: isOrder ? 'var(--color-brand-green)' : '#2563eb' }} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-gray-900 leading-snug" style={{ fontWeight: n.read ? 400 : 700 }}>
@@ -39,7 +39,7 @@ export function NotificationsPage() {
                     </p>
                     <p className="text-sm text-gray-600 mt-1">{n.time}</p>
                   </div>
-                  {!n.read && <span className="w-2 h-2 rounded-full bg-[#009739] shrink-0 mt-1.5" />}
+                  {!n.read && <span className="w-2 h-2 rounded-full bg-brand-green shrink-0 mt-1.5" />}
                 </button>
               );
             })}

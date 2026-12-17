@@ -46,7 +46,7 @@ function Field({ k, label, placeholder, type = 'text', required = false, form, s
         value={form[k] as string}
         onChange={e => { setForm(f => ({ ...f, [k]: e.target.value })); setErrors(er => ({ ...er, [k]: '' })); }}
         placeholder={placeholder}
-        className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors ${errors[k] ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
+        className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white transition-colors ${errors[k] ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
       />
       {errors[k] && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors[k]}</p>}
     </div>
@@ -67,7 +67,7 @@ function Toggle({ k, label, description, form, setForm }: {
         type="button"
         onClick={() => setForm(f => ({ ...f, [k]: !(f[k] as boolean) }))}
         className="shrink-0 w-10 h-5 rounded-full transition-colors relative border-none"
-        style={{ background: (form[k] as boolean) ? '#009739' : '#d1d5db' }}
+        style={{ background: (form[k] as boolean) ? 'var(--color-brand-green)' : 'var(--color-gray-300)' }}
       >
         <span
           className="w-4 h-4 rounded-full bg-white absolute top-0.5 shadow-sm transition-all duration-200"
@@ -254,7 +254,7 @@ export function SellerProductEdit() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#009739]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-green" />
       </div>
     );
   }
@@ -318,7 +318,7 @@ export function SellerProductEdit() {
                   onChange={e => { setForm(f => ({ ...f, description: e.target.value })); setErrors(er => ({ ...er, description: '' })); }}
                   placeholder="Describe your product — materials, sizing, use cases…"
                   rows={5}
-                  className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-300'}`}
+                  className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-300'}`}
                 />
                 {errors.description && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
               </div>
@@ -345,7 +345,7 @@ export function SellerProductEdit() {
                     onDragLeave={() => setDragOver(false)}
                     onDrop={handleDrop}
                     className="rounded-xl border-2 border-dashed transition-colors overflow-hidden"
-                    style={{ borderColor: dragOver ? '#009739' : '#D1D5DB', background: dragOver ? 'rgba(0,151,57,0.03)' : '#FAFAFA' }}
+                    style={{ borderColor: dragOver ? 'var(--color-brand-green)' : 'var(--color-gray-300)', background: dragOver ? 'color-mix(in srgb, var(--color-brand-green) 3%, transparent)' : '#FAFAFA' }}
                   >
                     {isEmpty ? (
                       <label className="flex flex-col items-center justify-center gap-3 py-14 cursor-pointer">
@@ -356,7 +356,7 @@ export function SellerProductEdit() {
                           <p className="text-sm font-semibold text-gray-700">Add media</p>
                           <p className="text-[13px] text-gray-600 mt-0.5">or drop files to upload</p>
                         </div>
-                        <span className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:border-[#009739] hover:text-[#009739] transition-colors">
+                        <span className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:border-brand-green hover:text-brand-green transition-colors">
                           Add files
                         </span>
                         <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileInput} />
@@ -452,7 +452,7 @@ export function SellerProductEdit() {
                       value={form.price}
                       onChange={e => { setForm(f => ({ ...f, price: e.target.value })); setErrors(er => ({ ...er, price: '' })); }}
                       placeholder="0.00"
-                      className={`w-full pl-7 pr-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-300'}`}
+                      className={`w-full pl-7 pr-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-300'}`}
                     />
                   </div>
                   {errors.price && <p className="text-[13px] text-red-500 mt-1">{errors.price}</p>}
@@ -466,7 +466,7 @@ export function SellerProductEdit() {
                       value={form.originalPrice}
                       onChange={e => setForm(f => ({ ...f, originalPrice: e.target.value }))}
                       placeholder="0.00"
-                      className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
+                      className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                     />
                   </div>
                   <p className="text-[13px] text-gray-600 mt-1">Shown crossed out, with the discount on the badge</p>
@@ -482,7 +482,7 @@ export function SellerProductEdit() {
                 <select
                   value={form.deliveryBadge}
                   onChange={e => setForm(f => ({ ...f, deliveryBadge: e.target.value }))}
-                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white"
+                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white"
                 >
                   {DELIVERY_OPTIONS.map(d => <option key={d}>{d}</option>)}
                 </select>
@@ -512,7 +512,7 @@ export function SellerProductEdit() {
                 <select
                   value={form.category}
                   onChange={e => { setForm(f => ({ ...f, category: e.target.value })); setErrors(er => ({ ...er, category: '' })); }}
-                  className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white ${errors.category ? 'border-red-400' : 'border-gray-300'}`}
+                  className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white ${errors.category ? 'border-red-400' : 'border-gray-300'}`}
                 >
                   <option value="">Select category…</option>
                   {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
@@ -526,7 +526,7 @@ export function SellerProductEdit() {
                   value={form.tags}
                   onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
                   placeholder="wireless, electronics…"
-                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
+                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                 />
                 <p className="text-[13px] text-gray-600 mt-1">Comma-separated</p>
               </div>

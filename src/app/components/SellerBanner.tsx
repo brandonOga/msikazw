@@ -18,7 +18,7 @@ export function SellerBanner({
         ...style,
         width: '100%', height: '100%', boxSizing: 'border-box',
         display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-        background: 'linear-gradient(135deg, #009739 0%, #00542e 100%)',
+        background: 'linear-gradient(135deg, var(--color-brand-green) 0%, #00542e 100%)',
       }}
       aria-hidden="true"
     >

@@ -36,7 +36,7 @@ function RadioCard({
     <div
       onClick={onClick}
       className="flex items-center gap-3 p-3.5 rounded-lg cursor-pointer transition-all select-none relative"
-      style={{ border: `1.5px solid ${checked ? '#009739' : '#e5e5e5'}`, background: checked ? '#f0faf4' : '#fff' }}
+      style={{ border: `1.5px solid ${checked ? 'var(--color-brand-green)' : '#e5e5e5'}`, background: checked ? '#f0faf4' : '#fff' }}
       role="radio"
       aria-checked={checked}
       tabIndex={0}
@@ -44,10 +44,10 @@ function RadioCard({
     >
       {badge && (
         <span className="absolute -top-2 right-3 px-2 py-0.5 rounded-full text-white"
-          style={{ fontSize: '0.6rem', fontWeight: 800, background: '#009739' }}>{badge}</span>
+          style={{ fontSize: '0.6rem', fontWeight: 800, background: 'var(--color-brand-green)' }}>{badge}</span>
       )}
-      <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{ border: `2px solid ${checked ? '#009739' : '#ccc'}` }}>
-        {checked && <div className="w-2 h-2 rounded-full bg-[#009739]" />}
+      <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{ border: `2px solid ${checked ? 'var(--color-brand-green)' : '#ccc'}` }}>
+        {checked && <div className="w-2 h-2 rounded-full bg-brand-green" />}
       </div>
       <div className="flex-1">
         <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{label}</p>
@@ -73,7 +73,7 @@ function EcoCashModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.5)' }}>
       <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
-        <div className="bg-[#009739] px-6 py-5 text-center">
+        <div className="bg-brand-green px-6 py-5 text-center">
           <Smartphone className="w-8 h-8 text-white mx-auto mb-2" />
           <p className="text-white" style={{ fontWeight: 800, fontSize: '1rem' }}>EcoCash Payment</p>
           <p className="text-green-100 mt-0.5" style={{ fontSize: '0.8rem' }}>Escrow-protected transaction</p>
@@ -86,7 +86,7 @@ function EcoCashModal({
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Amount</span>
-              <span className="text-[#009739]" style={{ fontWeight: 700 }}>{amount}</span>
+              <span className="text-brand-green" style={{ fontWeight: 700 }}>{amount}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Held by</span>
@@ -99,8 +99,8 @@ function EcoCashModal({
             type="password" inputMode="numeric" maxLength={4}
             value={pin} onChange={e => { setPin(e.target.value); setPinError(''); }}
             placeholder="• • • •"
-            className="w-full text-center tracking-widest text-2xl py-3 rounded-xl border-2 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
-            style={{ border: pinError ? '1.5px solid #CE1126' : '1.5px solid #e5e5e5', letterSpacing: '0.5em' }}
+            className="w-full text-center tracking-widest text-2xl py-3 rounded-xl border-2 focus:outline-none focus:border-brand-black transition-colors bg-white"
+            style={{ border: pinError ? '1.5px solid var(--color-brand-red)' : '1.5px solid #e5e5e5', letterSpacing: '0.5em' }}
             onKeyDown={e => e.key === 'Enter' && submit()}
           />
           {pinError && <p className="text-sm text-red-500 mt-1">{pinError}</p>}
@@ -168,14 +168,14 @@ function DriverShareModal({
         <div className="px-6 py-5 space-y-4">
           <div className="bg-gray-50 rounded-lg p-3 space-y-2 text-sm">
             <div className="flex items-start gap-2">
-              <MapPin className="w-3.5 h-3.5 text-[#009739] shrink-0 mt-0.5" />
+              <MapPin className="w-3.5 h-3.5 text-brand-green shrink-0 mt-0.5" />
               <div>
                 <p className="text-gray-600">Pickup</p>
                 <p className="text-gray-900" style={{ fontWeight: 600 }}>{pickupLocation}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
-              <MapPin className="w-3.5 h-3.5 text-[#CE1126] shrink-0 mt-0.5" />
+              <MapPin className="w-3.5 h-3.5 text-brand-red shrink-0 mt-0.5" />
               <div>
                 <p className="text-gray-600">Deliver to</p>
                 <p className="text-gray-900" style={{ fontWeight: 600 }}>{deliveryAddress}</p>
@@ -395,8 +395,8 @@ export const CheckoutPage = () => {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 rounded-full bg-green-50 border-4 border-[#009739] flex items-center justify-center mx-auto mb-5">
-            <Loader2 className="w-7 h-7 text-[#009739] animate-spin" />
+          <div className="w-16 h-16 rounded-full bg-green-50 border-4 border-brand-green flex items-center justify-center mx-auto mb-5">
+            <Loader2 className="w-7 h-7 text-brand-green animate-spin" />
           </div>
           <p className="text-gray-900 mb-1" style={{ fontWeight: 700, fontSize: '1.1rem' }}>Processing your order…</p>
           <p className="text-gray-600 text-sm">Securing funds in EcoCash escrow</p>
@@ -419,7 +419,7 @@ export const CheckoutPage = () => {
           />
         )}
         <div className="pg-card p-10 text-center max-w-md w-full">
-          <div className="w-16 h-16 rounded-full bg-[#009739] flex items-center justify-center mx-auto mb-5">
+          <div className="w-16 h-16 rounded-full bg-brand-green flex items-center justify-center mx-auto mb-5">
             <CheckCircle2 className="w-8 h-8 text-white" />
           </div>
           <h2 className="pg-h2 mb-2">Order placed!</h2>
@@ -440,7 +440,7 @@ export const CheckoutPage = () => {
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Total paid</span>
-              <span className="text-[#009739]" style={{ fontWeight: 700 }}>${successOrder.total.toFixed(2)}</span>
+              <span className="text-brand-green" style={{ fontWeight: 700 }}>${successOrder.total.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Delivery</span>
@@ -454,7 +454,7 @@ export const CheckoutPage = () => {
             )}
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Escrow status</span>
-              <span className="text-[#009739]" style={{ fontWeight: 700 }}>Funds held ✓</span>
+              <span className="text-brand-green" style={{ fontWeight: 700 }}>Funds held ✓</span>
             </div>
           </div>
 
@@ -493,7 +493,7 @@ export const CheckoutPage = () => {
             </button>
             <button
               onClick={() => navigate('/shop')}
-              className="py-2.5 bg-transparent text-[#009739] rounded-xl text-sm border-2 border-[#009739] cursor-pointer"
+              className="py-2.5 bg-transparent text-brand-green rounded-xl text-sm border-2 border-brand-green cursor-pointer"
               style={{ fontWeight: 600 }}
             >
               Continue shopping
@@ -520,7 +520,7 @@ export const CheckoutPage = () => {
       <PageTitle
         crumbs={[{ label: 'Cart', href: '/cart' }, { label: 'Checkout' }]}
         title="Checkout"
-        action={<p className="flex items-center gap-2 font-semibold"><Lock className="w-5 h-5 text-[#009739]" aria-hidden="true" /> Your money is held safely until delivery</p>}
+        action={<p className="flex items-center gap-2 font-semibold"><Lock className="w-5 h-5 text-brand-green" aria-hidden="true" /> Your money is held safely until delivery</p>}
       />
       <div className="pg-wrap">
         <form onSubmit={handlePlaceOrder}>
@@ -534,7 +534,7 @@ export const CheckoutPage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Full name *</label>
-                    <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.name ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+                    <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.name ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
                       <User className="w-4 h-4 text-gray-500" />
                       <input
                         type="text" value={form.name}
@@ -560,7 +560,7 @@ export const CheckoutPage = () => {
                   {deliveryOption !== 'pickup' && (
                     <div>
                       <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Delivery address *</label>
-                      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.address ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+                      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.address ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
                         <MapPin className="w-4 h-4 text-gray-500" />
                         <input
                           type="text" value={form.address}
@@ -601,15 +601,15 @@ export const CheckoutPage = () => {
                           onClick={() => { setDeliveryOption(opt.key); setDriverVerified(false); setDriverName(''); setDriverPhone(''); }}
                           className="flex flex-col items-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all text-center"
                           style={{
-                            borderColor: deliveryOption === opt.key ? '#009739' : '#e5e5e5',
+                            borderColor: deliveryOption === opt.key ? 'var(--color-brand-green)' : '#e5e5e5',
                             background: deliveryOption === opt.key ? '#f0faf4' : '#fff',
                           }}
                         >
                           <div className="w-10 h-10 rounded-xl flex items-center justify-center"
                             style={{
-                              background: deliveryOption === opt.key ? 'rgba(0,151,57,0.15)' : '#f3f4f6',
+                              background: deliveryOption === opt.key ? 'color-mix(in srgb, var(--color-brand-green) 15%, transparent)' : 'var(--color-gray-100)',
                             }}>
-                            <opt.icon className="w-5 h-5" style={{ color: deliveryOption === opt.key ? '#009739' : '#9ca3af' }} />
+                            <opt.icon className="w-5 h-5" style={{ color: deliveryOption === opt.key ? 'var(--color-brand-green)' : 'var(--color-gray-400)' }} />
                           </div>
                           <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{opt.label}</p>
                           <p className="text-[13px] text-gray-600">{opt.sub}</p>
@@ -630,13 +630,13 @@ export const CheckoutPage = () => {
                             sub={`Est. ${p.est}`}
                             badge={p.badge}
                             right={
-                              <span className="text-sm shrink-0" style={{ fontWeight: 700, color: '#0a0a0a' }}>${p.price}</span>
+                              <span className="text-sm shrink-0" style={{ fontWeight: 700, color: 'var(--color-brand-black)' }}>${p.price}</span>
                             }
                           />
                         ))}
-                        <div className="flex items-center gap-2 mt-2 px-3 py-2 rounded-lg" style={{ background: 'rgba(0,151,57,0.06)', border: '1px solid rgba(0,151,57,0.15)' }}>
-                          <Eye className="w-3.5 h-3.5 shrink-0" style={{ color: '#009739' }} />
-                          <p style={{ fontSize: '0.72rem', color: '#007f30', fontWeight: 600 }}>
+                        <div className="flex items-center gap-2 mt-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
+                          <Eye className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
+                          <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
                             Transparent pricing — no hidden fees. Real-time tracking included.
                           </p>
                         </div>
@@ -649,7 +649,7 @@ export const CheckoutPage = () => {
                         <p className="text-sm text-gray-600" style={{ fontWeight: 600 }}>Add your driver's details:</p>
                         <div>
                           <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Driver name *</label>
-                          <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.driverName ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+                          <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.driverName ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
                             <UserCircle className="w-4 h-4 text-gray-500" />
                             <input
                               type="text" value={driverName}
@@ -679,7 +679,7 @@ export const CheckoutPage = () => {
                                 type="button"
                                 onClick={handleVerifyDriver}
                                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm cursor-pointer border-none text-white"
-                                style={{ fontWeight: 700, background: '#009739' }}
+                                style={{ fontWeight: 700, background: 'var(--color-brand-green)' }}
                               >
                                 <Shield className="w-4 h-4" /> Verify Driver Phone
                               </button>
@@ -690,7 +690,7 @@ export const CheckoutPage = () => {
                                   value={driverOTP}
                                   onChange={e => setDriverOTP(e.target.value)}
                                   placeholder="4-digit OTP"
-                                  className="w-32 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-center bg-white focus:outline-none focus:border-[#0a0a0a]"
+                                  className="w-32 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-center bg-white focus:outline-none focus:border-brand-black"
                                 />
                                 <button
                                   type="button"
@@ -705,15 +705,15 @@ export const CheckoutPage = () => {
                         )}
 
                         {driverVerified && (
-                          <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'rgba(0,151,57,0.06)', border: '1px solid rgba(0,151,57,0.15)' }}>
-                            <CheckCircle2 className="w-4 h-4 text-[#009739] shrink-0" />
-                            <p style={{ fontSize: '0.78rem', color: '#009739', fontWeight: 700 }}>
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
+                            <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0" />
+                            <p style={{ fontSize: '0.78rem', color: 'var(--color-brand-green)', fontWeight: 700 }}>
                               {driverName} verified ✓ — They'll receive order details after checkout
                             </p>
                           </div>
                         )}
 
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'rgba(255,209,0,0.08)', border: '1px solid rgba(255,209,0,0.2)' }}>
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-yellow) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-yellow) 20%, transparent)' }}>
                           <MessageCircle className="w-3.5 h-3.5 shrink-0" style={{ color: '#856404' }} />
                           <p style={{ fontSize: '0.72rem', color: '#856404', fontWeight: 600 }}>
                             After checkout, you can share the order link with your driver via WhatsApp.
@@ -725,21 +725,21 @@ export const CheckoutPage = () => {
                     {/* Pickup */}
                     {deliveryOption === 'pickup' && (
                       <div className="space-y-3 pt-2">
-                        <div className="flex items-start gap-3 p-4 rounded-xl" style={{ background: '#f0faf4', border: '1px solid rgba(0,151,57,0.15)' }}>
-                          <Store className="w-5 h-5 text-[#009739] shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-3 p-4 rounded-xl" style={{ background: '#f0faf4', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
+                          <Store className="w-5 h-5 text-brand-green shrink-0 mt-0.5" />
                           <div>
                             <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>
                               {cart[0]?.product.sellerName ?? 'Seller'} Store
                             </p>
                             <p className="text-sm text-gray-600 mt-0.5">Harare CBD, Zimbabwe</p>
-                            <p className="text-sm text-[#009739] mt-1" style={{ fontWeight: 600 }}>
+                            <p className="text-sm text-brand-green mt-1" style={{ fontWeight: 600 }}>
                               The seller will let you know when it's ready to collect.
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'rgba(0,151,57,0.06)', border: '1px solid rgba(0,151,57,0.15)' }}>
-                          <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: '#009739' }} />
-                          <p style={{ fontSize: '0.72rem', color: '#007f30', fontWeight: 600 }}>
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
+                          <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
+                          <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
                             No delivery cost — collect directly from the seller.
                           </p>
                         </div>
@@ -764,9 +764,9 @@ export const CheckoutPage = () => {
                   ))}
                 </div>
                 {(selectedPayment === 'ecocash' || selectedPayment === 'onemoney' || selectedPayment === 'innbucks') && (
-                  <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'rgba(0,151,57,0.06)', border: '1px solid rgba(0,151,57,0.15)' }}>
-                    <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: '#009739' }} />
-                    <p style={{ fontSize: '0.72rem', color: '#007f30', fontWeight: 600 }}>
+                  <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
+                    <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
+                    <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
                       You'll be asked to confirm with your PIN before payment is processed.
                     </p>
                   </div>
@@ -802,7 +802,7 @@ export const CheckoutPage = () => {
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Delivery ({deliveryOption === 'pickup' ? 'Pickup' : deliveryOption === 'own_driver' ? 'Own driver' : deliveryPartners.find(p => p.id === selectedPartner)?.name})</span>
-                    <span style={{ fontWeight: 600, color: deliveryFee === 0 ? '#009739' : '#0a0a0a' }}>
+                    <span style={{ fontWeight: 600, color: deliveryFee === 0 ? 'var(--color-brand-green)' : 'var(--color-brand-black)' }}>
                       {deliveryFee === 0 ? 'Free' : `$${deliveryFee.toFixed(2)}`}
                     </span>
                   </div>
@@ -822,8 +822,8 @@ export const CheckoutPage = () => {
                 </div>
 
                 {/* Trust signals */}
-                <div className="flex items-center gap-2 p-3 rounded-xl mb-4" style={{ background: 'rgba(0,151,57,0.04)', border: '1px solid rgba(0,151,57,0.12)' }}>
-                  <Shield className="w-4 h-4 text-[#009739] shrink-0" />
+                <div className="flex items-center gap-2 p-3 rounded-xl mb-4" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 12%, transparent)' }}>
+                  <Shield className="w-4 h-4 text-brand-green shrink-0" />
                   <div>
                     <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Buyer Protection</p>
                     <p className="text-[13px] text-gray-600">Funds held in escrow until you confirm delivery.</p>
@@ -841,7 +841,7 @@ export const CheckoutPage = () => {
                 </button>
                 <p className="text-[13px] text-gray-600 text-center mt-2">
                   By placing your order you agree to our{' '}
-                  <Link to="/terms" className="underline hover:text-[#009739] transition-colors">Terms of Service</Link>.
+                  <Link to="/terms" className="underline hover:text-brand-green transition-colors">Terms of Service</Link>.
                 </p>
               </div>
             </div>

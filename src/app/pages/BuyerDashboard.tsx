@@ -45,7 +45,7 @@ function BuyerProfileForm() {
       <div className="pg-card max-w-3xl p-6 sm:p-8 flex flex-col gap-5">
         <div>
           <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Full name</label>
-          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-[#0a0a0a] transition-colors">
+          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-brand-black transition-colors">
             <User className="w-4 h-4 text-gray-500 shrink-0" />
             <input value={name} onChange={e => setName(e.target.value)} placeholder="Your full name"
               className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900" />
@@ -54,7 +54,7 @@ function BuyerProfileForm() {
 
         <div>
           <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Email address</label>
-          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-[#0a0a0a] transition-colors">
+          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-brand-black transition-colors">
             <Mail className="w-4 h-4 text-gray-500 shrink-0" />
             <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="you@example.com"
               className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900" />
@@ -75,7 +75,7 @@ function BuyerProfileForm() {
 
         <div>
           <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Location</label>
-          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-[#0a0a0a] transition-colors">
+          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-brand-black transition-colors">
             <MapPin className="w-4 h-4 text-gray-500 shrink-0" />
             <select value={location} onChange={e => setLocation(e.target.value)}
               className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 cursor-pointer">
@@ -106,7 +106,7 @@ function BuyerProfileForm() {
           >
             {saving ? 'Saving…' : 'Save changes'}
           </button>
-          {saved && !saving && <span className="text-sm text-[#009739]" style={{ fontWeight: 600 }}>Saved.</span>}
+          {saved && !saving && <span className="text-sm text-brand-green" style={{ fontWeight: 600 }}>Saved.</span>}
         </div>
       </div>
       </div>
@@ -148,13 +148,13 @@ function ProfileMenu() {
   return (
     <div className="relative shrink-0" ref={ref}>
       <button onClick={() => setOpen(!open)} className="flex items-center gap-1.5 cursor-pointer bg-transparent border-none p-1">
-        <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: '#009739' }}>
+        <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--color-brand-green)' }}>
           <span className="text-white text-sm" style={{ fontWeight: 700 }}>{initials}</span>
         </div>
         <ChevronDown className="w-3.5 h-3.5 text-gray-500 hidden sm:block" />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1 z-50" style={{ border: '1px solid #e5e7eb' }}>
+        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1 z-50" style={{ border: '1px solid var(--color-gray-200)' }}>
           <button
             onClick={() => { navigate('/shop'); setOpen(false); }}
             className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer border-none bg-transparent text-left"
@@ -215,16 +215,16 @@ export function BuyerDashboard() {
                   onClick={() => selectTab(t.id)}
                   className="flex items-center gap-2 px-4 py-3.5 text-sm whitespace-nowrap cursor-pointer bg-transparent border-none"
                   style={{
-                    color: active ? '#009739' : '#6b7280',
+                    color: active ? 'var(--color-brand-green)' : 'var(--color-gray-500)',
                     fontWeight: active ? 700 : 500,
-                    borderBottom: active ? '2px solid #009739' : '2px solid transparent',
+                    borderBottom: active ? '2px solid var(--color-brand-green)' : '2px solid transparent',
                   }}
                 >
                   <t.icon className="w-4 h-4" />
                   {t.label}
                   {badge != null && (
                     <span className="px-1.5 py-0 rounded-full text-white min-w-[18px] text-center"
-                      style={{ background: '#CE1126', fontSize: '0.65rem', fontWeight: 700 }}>
+                      style={{ background: 'var(--color-brand-red)', fontSize: '0.65rem', fontWeight: 700 }}>
                       {badge}
                     </span>
                   )}

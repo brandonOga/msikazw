@@ -85,7 +85,7 @@ export const CartPage = () => {
             </div>
             {!user && (
               <p>
-                <button onClick={() => navigate('/login')} className="font-bold text-[#007f30] underline underline-offset-4">Sign in</button>
+                <button onClick={() => navigate('/login')} className="font-bold text-brand-green-dark underline underline-offset-4">Sign in</button>
                 {' '}to save your cart and track your orders.
               </p>
             )}
@@ -147,11 +147,11 @@ export const CartPage = () => {
 
                       {/* Details */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-[#007f30] font-semibold mb-0.5">{item.product.category}</p>
+                        <p className="text-sm text-brand-green-dark font-semibold mb-0.5">{item.product.category}</p>
                         <h3 className="text-base sm:text-lg font-bold mb-0.5">
                           <button
                             onClick={() => navigate(`/product/${item.product.id}`)}
-                            className="bg-transparent border-none cursor-pointer p-0 text-left text-gray-900 hover:text-[#009739] transition-colors"
+                            className="bg-transparent border-none cursor-pointer p-0 text-left text-gray-900 hover:text-brand-green transition-colors"
                             style={{ fontWeight: 700 }}
                           >
                             {item.product.name}
@@ -161,7 +161,7 @@ export const CartPage = () => {
 
                         {/* Delivery info */}
                         <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-3">
-                          <Truck className="w-3 h-3 text-[#009739]" />
+                          <Truck className="w-3 h-3 text-brand-green" />
                           <span style={{ fontWeight: 500 }}>{item.product.deliveryBadge}</span>
                         </div>
 
@@ -210,7 +210,7 @@ export const CartPage = () => {
                               className="w-11 h-11 flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer"
                               aria-label="Save for later"
                             >
-                              <Heart className="w-4 h-4" fill="none" color={wishlisted ? '#CE1126' : '#9ca3af'} />
+                              <Heart className="w-4 h-4" fill="none" color={wishlisted ? 'var(--color-brand-red)' : 'var(--color-gray-400)'} />
                             </button>
                             <button
                               onClick={() => { removeFromCart(item.product.id); toast('Item removed'); }}
@@ -256,7 +256,7 @@ export const CartPage = () => {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Delivery</span>
-                  <span className="text-[#009739]" style={{ fontWeight: 600 }}>Calculated at checkout</span>
+                  <span className="text-brand-green" style={{ fontWeight: 600 }}>Calculated at checkout</span>
                 </div>
               </div>
 
@@ -268,8 +268,8 @@ export const CartPage = () => {
               </div>
 
               {/* Trust signal */}
-              <div className="flex items-center gap-2.5 p-3 rounded-xl mb-4" style={{ background: 'rgba(0,151,57,0.04)', border: '1px solid #EAEAEA' }}>
-                <Shield className="w-4 h-4 text-[#009739] shrink-0" />
+              <div className="flex items-center gap-2.5 p-3 rounded-xl mb-4" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)', border: '1px solid #EAEAEA' }}>
+                <Shield className="w-4 h-4 text-brand-green shrink-0" />
                 <div>
                   <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Buyer Protection</p>
                   <p className="text-[13px] text-gray-600">EcoCash escrow. Funds released on delivery.</p>
@@ -286,7 +286,7 @@ export const CartPage = () => {
               {/* Sign-in hint */}
               {!user && (
                 <p className="text-[13px] text-gray-600 text-center mt-3">
-                  <button onClick={() => navigate('/login?redirect=checkout')} className="text-[#007f30] text-[13px] bg-transparent border-none cursor-pointer p-0 underline" style={{ fontWeight: 600 }}>
+                  <button onClick={() => navigate('/login?redirect=checkout')} className="text-brand-green-dark text-[13px] bg-transparent border-none cursor-pointer p-0 underline" style={{ fontWeight: 600 }}>
                     Sign in
                   </button>
                   {' '}to save cart and track orders.
@@ -366,7 +366,7 @@ function NewsletterSection() {
 
   return (
     <section>
-      <div className="rounded-[26px] p-6 md:p-14 bg-[#007f30] text-white">
+      <div className="rounded-[26px] p-6 md:p-14 bg-brand-green-dark text-white">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div>
           <h2 className="pg-h2 text-white mb-2">
@@ -391,7 +391,7 @@ function NewsletterSection() {
                   placeholder="Enter your email"
                   required
                   aria-label="Your email"
-                  className="flex-1 min-w-0 px-4 outline-none text-[#0a0a0a] bg-transparent"
+                  className="flex-1 min-w-0 px-4 outline-none text-brand-black bg-transparent"
                 />
                 <button
                   type="submit"

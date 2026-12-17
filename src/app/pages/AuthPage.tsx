@@ -78,7 +78,7 @@ export const AuthPage = () => {
           {/* Email */}
           <div>
             <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Email address</label>
-            <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.email ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+            <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.email ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
               <Mail className="w-4 h-4 text-gray-500 shrink-0" />
               <input
                 type="email" value={form.email} onChange={e => set('email', e.target.value)}
@@ -95,11 +95,11 @@ export const AuthPage = () => {
           <div>
             <div className="flex items-baseline justify-between">
               <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Password</label>
-              <a href="/forgot-password" className="text-sm text-[#009739] hover:underline" style={{ fontWeight: 600 }}>
+              <a href="/forgot-password" className="text-sm text-brand-green hover:underline" style={{ fontWeight: 600 }}>
                 Forgot password?
               </a>
             </div>
-            <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.password ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+            <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.password ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
               <Lock className="w-4 h-4 text-gray-500 shrink-0" />
               <input
                 type="password" value={form.password} onChange={e => set('password', e.target.value)}
@@ -123,7 +123,7 @@ export const AuthPage = () => {
 
         <p className="text-center text-sm text-gray-600">
           Don't have an account?{' '}
-          <Link to="/signup" className="text-[#009739]" style={{ fontWeight: 600 }}>
+          <Link to="/signup" className="text-brand-green" style={{ fontWeight: 600 }}>
             Sign up
           </Link>
         </p>

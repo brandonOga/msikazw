@@ -49,7 +49,7 @@ export function TrustCenterPage() {
           <ol className="pg-shelf-content pg-steps">
             {STEPS.map((step, i) => (
               <li key={step.title} className="pg-card p-6">
-                <span className="pg-h2 text-[#007f30]" aria-hidden="true">{i + 1}</span>
+                <span className="pg-h2 text-brand-green-dark" aria-hidden="true">{i + 1}</span>
                 <h3 className="pg-h3">{step.title}</h3>
                 <p>{step.text}</p>
               </li>
@@ -88,7 +88,7 @@ export function TrustCenterPage() {
         </section>
       </div>
 
-      <section className="bg-[#FFD100]">
+      <section className="bg-brand-yellow">
         <Awning />
         <div className="pg-wrap py-16 md:py-24 flex flex-wrap items-end justify-between gap-8">
           <div>

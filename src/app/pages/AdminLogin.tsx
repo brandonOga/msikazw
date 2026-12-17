@@ -58,13 +58,13 @@ export const AdminLogin = () => {
   };
 
   return (
-    <div className="pg-dark min-h-screen bg-[#0a0a0a] flex items-center justify-center px-4">
+    <div className="pg-dark min-h-screen bg-brand-black flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
 
         {/* Logo / badge */}
         <div className="text-center mb-8">
-          <div className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-4" style={{ background: 'rgba(0,151,57,0.15)', border: '1.5px solid rgba(0,151,57,0.4)' }}>
-            <Shield className="w-7 h-7 text-[#009739]" />
+          <div className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-4" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 15%, transparent)', border: '1.5px solid color-mix(in srgb, var(--color-brand-green) 40%, transparent)' }}>
+            <Shield className="w-7 h-7 text-brand-green" />
           </div>
           <h1 className="pg-h2 text-white mb-2">Admin Portal</h1>
           <p className="text-gray-300">Msika Marketplace</p>
@@ -76,7 +76,7 @@ export const AdminLogin = () => {
           {/* Email */}
           <div>
             <label className="block text-xs text-gray-400 mb-1.5" style={{ fontWeight: 600 }}>Email address</label>
-            <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.email ? 'border-red-500 bg-red-950/20' : 'border-white/10 bg-white/5 focus-within:border-[#FFD100]'}`}>
+            <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.email ? 'border-red-500 bg-red-950/20' : 'border-white/10 bg-white/5 focus-within:border-brand-yellow'}`}>
               <Mail className="w-4 h-4 text-gray-500 shrink-0" />
               <input
                 type="email"
@@ -95,7 +95,7 @@ export const AdminLogin = () => {
           {/* Password */}
           <div>
             <label className="block text-xs text-gray-400 mb-1.5" style={{ fontWeight: 600 }}>Password</label>
-            <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.password ? 'border-red-500 bg-red-950/20' : 'border-white/10 bg-white/5 focus-within:border-[#FFD100]'}`}>
+            <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.password ? 'border-red-500 bg-red-950/20' : 'border-white/10 bg-white/5 focus-within:border-brand-yellow'}`}>
               <Lock className="w-4 h-4 text-gray-500 shrink-0" />
               <input
                 type={showPassword ? 'text' : 'password'}

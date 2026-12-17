@@ -23,13 +23,13 @@ const STEP_LABEL: Record<EscrowStatus, string> = {
 };
 
 const STEP_COLOR: Record<EscrowStatus, { text: string; bg: string }> = {
-  awaiting_payment:   { text: '#856404', bg: 'rgba(255,209,0,0.12)' },
+  awaiting_payment:   { text: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 12%, transparent)' },
   payment_confirmed:  { text: '#1e40af', bg: 'rgba(30,64,175,0.08)' },
-  funds_held:         { text: '#856404', bg: 'rgba(255,209,0,0.12)' },
+  funds_held:         { text: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 12%, transparent)' },
   in_transit:         { text: '#0369a1', bg: 'rgba(3,105,161,0.08)' },
-  delivery_confirmed: { text: '#009739', bg: 'rgba(0,151,57,0.1)' },
-  released:           { text: '#009739', bg: 'rgba(0,151,57,0.1)' },
-  disputed:           { text: '#CE1126', bg: 'rgba(206,17,38,0.08)' },
+  delivery_confirmed: { text: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)' },
+  released:           { text: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)' },
+  disputed:           { text: 'var(--color-brand-red)', bg: 'color-mix(in srgb, var(--color-brand-red) 8%, transparent)' },
 };
 
 // ─── Rate & Review Modal ──────────────────────────────────────────────────────
@@ -70,7 +70,7 @@ function ReviewModal({ productName, onClose }: { productName: string; onClose: (
           {done ? (
             <div className="text-center py-4">
               <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 className="w-7 h-7 text-[#009739]" />
+                <CheckCircle2 className="w-7 h-7 text-brand-green" />
               </div>
               <p className="text-gray-900" style={{ fontWeight: 700 }}>Review submitted!</p>
               <p className="text-sm text-gray-600 mt-1">Thank you for your feedback.</p>
@@ -86,14 +86,14 @@ function ReviewModal({ productName, onClose }: { productName: string; onClose: (
                     onClick={() => setRating(i)}
                     className="p-0 bg-transparent border-none cursor-pointer transition-transform hover:scale-110">
                     <Star className="w-9 h-9 transition-colors"
-                      fill={(hovered || rating) >= i ? '#FFD100' : 'none'}
-                      color={(hovered || rating) >= i ? '#FFD100' : '#d1d5db'} />
+                      fill={(hovered || rating) >= i ? 'var(--color-brand-yellow)' : 'none'}
+                      color={(hovered || rating) >= i ? 'var(--color-brand-yellow)' : 'var(--color-gray-300)'} />
                   </button>
                 ))}
               </div>
               <textarea value={comment} onChange={e => setComment(e.target.value)}
                 placeholder="Share your experience with other shoppers…" rows={3}
-                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white" />
+                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-brand-black transition-colors bg-white" />
               <button onClick={submit} disabled={loading}
                 className="pg-btn w-full mt-3">
                 {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting…</> : 'Submit Review'}
@@ -304,7 +304,7 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
                     {order.sellerName} · Qty {order.quantity} · {order.date}
                   </p>
                 </div>
-                <p style={{ fontWeight: 900, fontSize: '1rem', color: '#009739', flexShrink: 0 }}>
+                <p style={{ fontWeight: 900, fontSize: '1rem', color: 'var(--color-brand-green)', flexShrink: 0 }}>
                   ${(order.price * order.quantity).toFixed(2)}
                 </p>
               </div>

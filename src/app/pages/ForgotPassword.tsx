@@ -36,13 +36,13 @@ export const ForgotPassword = () => {
         {sent ? (
           <div>
             <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-7 h-7 text-[#009739]" />
+              <CheckCircle2 className="w-7 h-7 text-brand-green" />
             </div>
             <h1 className="pg-h2 mb-3">Check your email</h1>
             <p className="text-sm text-gray-600 leading-relaxed mb-5">
               We sent a password reset link to <strong>{email}</strong>. Check your inbox and click the link to continue.
             </p>
-            <Link to="/login" className="text-sm text-[#009739] no-underline" style={{ fontWeight: 600 }}>
+            <Link to="/login" className="text-sm text-brand-green no-underline" style={{ fontWeight: 600 }}>
               Back to log in
             </Link>
           </div>
@@ -54,8 +54,8 @@ export const ForgotPassword = () => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
                 <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Email address</label>
-                <div className="flex items-center gap-2 px-3 py-2.5 border-2 rounded-xl bg-white focus-within:border-[#0a0a0a] transition-colors"
-                  style={{ borderColor: error ? '#CE1126' : '#e5e5e5' }}>
+                <div className="flex items-center gap-2 px-3 py-2.5 border-2 rounded-xl bg-white focus-within:border-brand-black transition-colors"
+                  style={{ borderColor: error ? 'var(--color-brand-red)' : '#e5e5e5' }}>
                   <Mail className="w-4 h-4 text-gray-500 shrink-0" />
                   <input
                     type="email"
