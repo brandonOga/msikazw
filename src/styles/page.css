@@ -32,14 +32,21 @@
   .pg-list { container-type: inline-size; margin: -16px; padding: 16px; }
   .pg-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 
-  @container (min-width: 720px) {
+  @container (min-width: 600px) {
     .pg-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @container (min-width: 720px) and (max-width: 1179px) {
-    .pg-products-row > :nth-child(n + 4) { display: none !important; }
+  @container (min-width: 900px) {
+    .pg-products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @container (min-width: 1180px) {
-    .pg-products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pg-products { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  /* Shelves hold five products and show one full row, or two rows of two on a phone */
+  @container (max-width: 1179.9px) {
+    .pg-products-row > :nth-child(n + 5) { display: none !important; }
+  }
+  @container (min-width: 600px) and (max-width: 899.9px) {
+    .pg-products-row > :nth-child(n + 4) { display: none !important; }
   }
   .pg-filters, .pg-filters-mobile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; scrollbar-width: thin; }
   :is(.pg-filters, .pg-filters-mobile) h3 { margin-bottom: 14px; }

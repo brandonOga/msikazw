@@ -72,9 +72,9 @@ export const LandingPage = () => {
   const { user } = useStore();
   const { products } = useProducts({ limit: 100 });
 
-  const topRated = [...products].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 4);
-  const deals = products.filter(p => p.originalPrice && p.originalPrice > p.price).slice(0, 4);
-  const newProducts = products.filter(p => p.isNew).slice(0, 4);
+  const topRated = [...products].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 5);
+  const deals = products.filter(p => p.originalPrice && p.originalPrice > p.price).slice(0, 5);
+  const newProducts = products.filter(p => p.isNew).slice(0, 5);
 
   return (
     <div className="hp">

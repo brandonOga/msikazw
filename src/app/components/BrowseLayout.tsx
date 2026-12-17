@@ -41,7 +41,7 @@ export function FilterChip({ children, onClear }: { children: React.ReactNode; o
   );
 }
 
-/** `row` is for shelves of four: the fourth hides where three fit across. */
+/** `row` is for shelves of five: those that don't fit on one row are hidden. */
 export function ProductGrid({ products, row }: { products: Product[]; row?: boolean }) {
   return (
     <div className="pg-list">

@@ -130,7 +130,7 @@ export function SellerStore() {
 
   // Top rated (global)
   const topRated = useMemo(() => (
-    marketProducts.filter(p => p.sellerId !== id).sort((a, b) => b.rating - a.rating).slice(0, 4)
+    marketProducts.filter(p => p.sellerId !== id).sort((a, b) => b.rating - a.rating).slice(0, 5)
   ), [marketProducts, id]);
 
   const hasActiveFilters = activeCategory !== 'All' || sortBy !== 'default' || priceRange !== 'all' || search.trim() !== '';

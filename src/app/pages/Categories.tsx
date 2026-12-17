@@ -110,12 +110,12 @@ export function Categories() {
     const categoryProducts = products.filter(p => p.category === activeCategory);
     if (categoryProducts.length === 0) return null;
     return {
-      topRated:    [...categoryProducts].sort((a, b) => b.rating - a.rating).slice(0, 4),
-      bestSellers: [...categoryProducts].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 4),
-      newArrivals: categoryProducts.filter(p => p.isNew).slice(0, 4),
-      onSale:      categoryProducts.filter(p => p.isDeal).slice(0, 4),
-      trendingNow: [...categoryProducts].sort((a, b) => (b.reviewCount * b.rating) - (a.reviewCount * a.rating)).slice(0, 4),
-      budgetPicks: [...categoryProducts].filter(p => p.price < 20).slice(0, 4),
+      topRated:    [...categoryProducts].sort((a, b) => b.rating - a.rating).slice(0, 5),
+      bestSellers: [...categoryProducts].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 5),
+      newArrivals: categoryProducts.filter(p => p.isNew).slice(0, 5),
+      onSale:      categoryProducts.filter(p => p.isDeal).slice(0, 5),
+      trendingNow: [...categoryProducts].sort((a, b) => (b.reviewCount * b.rating) - (a.reviewCount * a.rating)).slice(0, 5),
+      budgetPicks: [...categoryProducts].filter(p => p.price < 20).slice(0, 5),
     };
   }, [products, activeCategory]);
 
@@ -128,7 +128,7 @@ export function Categories() {
         const sorted = [...catProducts].sort(
           (a, b) => b.reviewCount * b.rating - a.reviewCount * a.rating
         );
-        return { category: cat, items: sorted.slice(0, 4), total: catProducts.length };
+        return { category: cat, items: sorted.slice(0, 5), total: catProducts.length };
       })
       .filter(Boolean) as { category: typeof categories[0]; items: typeof products; total: number }[];
   }, [products, activeCategory]);

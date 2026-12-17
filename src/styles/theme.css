@@ -44,7 +44,7 @@
 
   /* Numbers and badges */
   --text-number: 40px;                   /* totals, stats and roadmap years */
-  --text-price: 44px;                    /* price on a product card */
+  --text-price: 36px;                    /* price on a product card */
   --text-price-sm: 28px;                 /* price on a narrow product card */
   --text-price-lg: 64px;                 /* price on the product page and seller plans */
   --text-badge: 18px;                    /* SALE, NEW and similar */

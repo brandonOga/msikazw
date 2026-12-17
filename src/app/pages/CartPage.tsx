@@ -30,7 +30,7 @@ function ProductCarousel({
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {items.map(product => (
-          <div key={product.id} className="snap-start shrink-0" style={{ width: 'clamp(172px, 44vw, 290px)' }}>
+          <div key={product.id} className="snap-start shrink-0" style={{ width: 'clamp(172px, 44vw, 240px)' }}>
             <ProductCard product={product} />
           </div>
         ))}

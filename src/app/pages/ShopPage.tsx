@@ -55,12 +55,12 @@ export const ShopPage = () => {
   const { sellers } = useSellers();
 
   // ── Derived shelves for the default browse view ───────────────────────────
-  const topRated    = useMemo(() => [...allProducts].sort((a, b) => b.rating - a.rating).slice(0, 4), [allProducts]);
-  const bestSellers = useMemo(() => [...allProducts].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 4), [allProducts]);
-  const newArrivals = useMemo(() => allProducts.filter(p => p.isNew).slice(0, 4), [allProducts]);
-  const onSale      = useMemo(() => allProducts.filter(p => p.isDeal).slice(0, 4), [allProducts]);
-  const trendingNow = useMemo(() => [...allProducts].sort((a, b) => (b.reviewCount * b.rating) - (a.reviewCount * a.rating)).slice(4, 8), [allProducts]);
-  const budgetPicks = useMemo(() => allProducts.filter(p => p.price < 20).slice(0, 4), [allProducts]);
+  const topRated    = useMemo(() => [...allProducts].sort((a, b) => b.rating - a.rating).slice(0, 5), [allProducts]);
+  const bestSellers = useMemo(() => [...allProducts].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 5), [allProducts]);
+  const newArrivals = useMemo(() => allProducts.filter(p => p.isNew).slice(0, 5), [allProducts]);
+  const onSale      = useMemo(() => allProducts.filter(p => p.isDeal).slice(0, 5), [allProducts]);
+  const trendingNow = useMemo(() => [...allProducts].sort((a, b) => (b.reviewCount * b.rating) - (a.reviewCount * a.rating)).slice(5, 10), [allProducts]);
+  const budgetPicks = useMemo(() => allProducts.filter(p => p.price < 20).slice(0, 5), [allProducts]);
 
   const toggleCategory = useCallback((name: string) => {
     setActiveCategories(prev => prev.includes(name) ? prev.filter(c => c !== name) : [...prev, name]);

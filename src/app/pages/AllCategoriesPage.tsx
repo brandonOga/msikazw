@@ -228,7 +228,7 @@ export function AllCategoriesPage() {
             ))}
             {shelves.map(shelf => (
               <Shelf key={shelf.title} title={shelf.title} to={`/shop?filter=${shelf.link}`}>
-                <ProductGrid products={shelf.items.slice(0, 4)} row />
+                <ProductGrid products={shelf.items.slice(0, 5)} row />
               </Shelf>
             ))}
           </>
