@@ -67,10 +67,10 @@ const ProductRow = ({ products }: { products: Product[] }) => (
 );
 
 export const LandingPage = () => {
-  const { user, formatPrice } = useStore();
+  const { user } = useStore();
   const { products } = useProducts({ limit: 100 });
 
-  const topRated = [...products].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 5);
+  const topRated = [...products].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 4);
   const deals = products.filter(p => p.originalPrice && p.originalPrice > p.price).slice(0, 4);
   const newProducts = products.filter(p => p.isNew).slice(0, 4);
 
@@ -85,12 +85,12 @@ export const LandingPage = () => {
         </div>
       </div>
 
-      <section className="hp-section" aria-label="Browse by category">
+      <section className="hp-section hp-browse" aria-label="Browse by category">
         <SectionHead title="Find your thing" to="/all-categories" link="All categories" />
         <div className="hp-mosaic">
           {BROWSE_CATEGORIES.map(c => (
             <Link key={c.label} to={`/categories?cat=${encodeURIComponent(c.cat)}`} className="hp-tile">
-              <img src={photoUrl(c.photo, 1200)} alt="" loading="lazy" />
+              <img src={photoUrl(c.photo, 1000)} alt="" loading="lazy" />
               <span className="lh-label">{c.label} <ArrowRight strokeWidth={2.4} aria-hidden="true" /></span>
             </Link>
           ))}
@@ -100,17 +100,7 @@ export const LandingPage = () => {
       {topRated.length > 0 && (
         <section className="hp-section hp-flush" aria-label="Top rated products">
           <SectionHead title="Top rated" to="/shop?filter=top-rated" link="All top rated" />
-          <div className="hp-rated">
-            {topRated.map(p => (
-              <Link key={p.id} to={`/product/${p.id}`} className="hp-tile">
-                <img src={p.image} alt="" loading="lazy" />
-                <span className="lh-label">
-                  <span className="hp-tile-name">{p.name}</span>
-                  <span className="hp-tile-price">{formatPrice(p.price)}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
+          <ProductRow products={topRated} />
         </section>
       )}
 
