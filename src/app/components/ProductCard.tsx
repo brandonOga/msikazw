@@ -82,7 +82,7 @@ export function ProductCard({ product, showQuickAdd = true }: ProductCardProps) 
               <img
                 src={src}
                 alt={`${product.name} ${i + 1}`}
-                className="absolute inset-0 w-full h-full object-contain p-4"
+                className="absolute inset-0 w-full h-full object-cover"
                 loading="lazy"
                 draggable={false}
               />
