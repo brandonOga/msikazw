@@ -75,37 +75,41 @@ export function AdminPendingSellers() {
   }
 
   return (
-    <div className="p-6 max-w-6xl">
-      <h2 className="text-lg font-semibold mb-4">Pending Seller Applications</h2>
-      {loading ? <p>Loading…</p> : (
-        <table className="w-full bg-white border rounded-lg overflow-hidden">
-          <thead className="bg-gray-50 text-left">
+    <div className="p-4 md:p-8">
+      <h2 className="pg-h2 mb-6">Pending Seller Applications</h2>
+      {loading ? <p>Loading…</p> : sellers.length === 0 ? (
+        <p className="pg-card p-8 text-gray-600">No applications are waiting.</p>
+      ) : (
+        <div className="pg-card overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left">
             <tr>
-              <th className="p-3">Business</th>
-              <th className="p-3">Reference</th>
-              <th className="p-3">Email</th>
-              <th className="p-3">Submitted</th>
-              <th className="p-3">Notified</th>
-              <th className="p-3">Actions</th>
+              <th className="px-5 py-4">Business</th>
+              <th className="px-5 py-4">Reference</th>
+              <th className="px-5 py-4">Email</th>
+              <th className="px-5 py-4">Submitted</th>
+              <th className="px-5 py-4">Notified</th>
+              <th className="px-5 py-4">Actions</th>
             </tr>
           </thead>
           <tbody>
             {sellers.map(s => (
-              <tr key={s.id} className="border-t">
-                <td className="p-3">{s.business_name}</td>
-                <td className="p-3">{s.reference_no}</td>
-                <td className="p-3">{s.email || '—'}</td>
-                <td className="p-3">{new Date(s.created_at).toLocaleString()}</td>
-                <td className="p-3">{s.notify_attempts || 0}</td>
-                <td className="p-3 flex gap-2">
-                  <button onClick={() => reNotify(s)} className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded">Re-notify</button>
-                  <button onClick={() => approve(s)} className="px-3 py-1 bg-green-600 text-white rounded">Approve</button>
-                  <button onClick={() => reject(s)} className="px-3 py-1 bg-red-100 text-red-800 rounded">Reject</button>
+              <tr key={s.id} className="border-t border-gray-100">
+                <td className="px-5 py-4">{s.business_name}</td>
+                <td className="px-5 py-4">{s.reference_no}</td>
+                <td className="px-5 py-4">{s.email || '—'}</td>
+                <td className="px-5 py-4">{new Date(s.created_at).toLocaleString()}</td>
+                <td className="px-5 py-4">{s.notify_attempts || 0}</td>
+                <td className="px-5 py-4 flex gap-2">
+                  <button onClick={() => reNotify(s)} className="pg-btn pg-btn-line pg-btn-sm">Re-notify</button>
+                  <button onClick={() => approve(s)} className="pg-btn pg-btn-green pg-btn-sm">Approve</button>
+                  <button onClick={() => reject(s)} className="pg-btn pg-btn-line pg-btn-sm">Reject</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   )

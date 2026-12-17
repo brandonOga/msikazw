@@ -9,7 +9,7 @@ export { HEADER_H as ADMIN_HEADER_H };
 export const AdminLayout = () => {
   return (
     <StoreProvider>
-      <div className="min-h-screen bg-gray-50" style={{ paddingTop: HEADER_H }}>
+      <div className="pg pg-compact min-h-screen" style={{ paddingTop: HEADER_H }}>
         <DashboardHeader role="admin" />
         <ErrorBoundary>
           <Outlet />

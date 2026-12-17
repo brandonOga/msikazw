@@ -9,7 +9,7 @@ export { HEADER_H as SELLER_HEADER_H };
 export const DashboardLayout = () => {
   return (
     <StoreProvider>
-      <div className="min-h-screen bg-white" style={{ paddingTop: HEADER_H }}>
+      <div className="pg pg-compact min-h-screen" style={{ paddingTop: HEADER_H }}>
         <DashboardHeader role="seller" />
         <ErrorBoundary>
           <Outlet />

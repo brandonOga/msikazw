@@ -46,9 +46,9 @@ function Field({ k, label, placeholder, type = 'text', required = false, form, s
         value={form[k] as string}
         onChange={e => { setForm(f => ({ ...f, [k]: e.target.value })); setErrors(er => ({ ...er, [k]: '' })); }}
         placeholder={placeholder}
-        className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors ${errors[k] ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
+        className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors ${errors[k] ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
       />
-      {errors[k] && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors[k]}</p>}
+      {errors[k] && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors[k]}</p>}
     </div>
   );
 }
@@ -61,7 +61,7 @@ function Toggle({ k, label, description, form, setForm }: {
     <div className="flex items-start justify-between gap-4">
       <div>
         <p className="text-sm font-medium text-gray-700">{label}</p>
-        {description && <p className="text-xs text-gray-400 mt-0.5">{description}</p>}
+        {description && <p className="text-[13px] text-gray-600 mt-0.5">{description}</p>}
       </div>
       <button
         type="button"
@@ -260,7 +260,7 @@ export function SellerProductEdit() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F6F7]">
+    <div className="min-h-screen bg-white">
       {/* ── Top bar ── */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
@@ -273,7 +273,7 @@ export function SellerProductEdit() {
             </button>
             {/* Breadcrumb */}
             <div className="flex items-center gap-1.5 text-sm">
-              <button onClick={() => navigate('/seller-dashboard')} className="text-gray-400 hover:text-gray-600 border-none bg-transparent p-0 cursor-pointer">
+              <button onClick={() => navigate('/seller-dashboard')} className="text-gray-500 hover:text-gray-600 border-none bg-transparent p-0 cursor-pointer">
                 Products
               </button>
               <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
@@ -283,14 +283,14 @@ export function SellerProductEdit() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/seller-dashboard')}
-              className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-gray-600 bg-white hover:bg-gray-50 transition-colors cursor-pointer"
+              className="pg-btn pg-btn-line pg-btn-sm"
             >
               Discard
             </button>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-[#009739] hover:bg-[#007f30] text-white text-sm font-bold cursor-pointer border-none disabled:opacity-60 flex items-center gap-2 transition-colors"
+              className="pg-btn pg-btn-sm"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {saving ? 'Saving…' : 'Save'}
@@ -307,7 +307,7 @@ export function SellerProductEdit() {
           <div className="space-y-5">
 
             {/* Title & Description */}
-            <section className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+            <section className="pg-card p-5 space-y-4">
               <Field k="name" label="Title" placeholder="e.g. Wireless Earbuds Pro" required form={form} setForm={setForm} errors={errors} setErrors={setErrors} />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -318,18 +318,18 @@ export function SellerProductEdit() {
                   onChange={e => { setForm(f => ({ ...f, description: e.target.value })); setErrors(er => ({ ...er, description: '' })); }}
                   placeholder="Describe your product — materials, sizing, use cases…"
                   rows={5}
-                  className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-300'}`}
+                  className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-300'}`}
                 />
-                {errors.description && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
+                {errors.description && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
               </div>
             </section>
 
             {/* Media */}
-            <section className="bg-white rounded-xl border border-gray-200 p-5">
+            <section className="pg-card p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-gray-900">Media</h2>
+                <h2 className="pg-h3">Media</h2>
                 {(form.images.length + Object.keys(uploading).length) > 0 && (
-                  <span className="text-xs text-gray-400">
+                  <span className="text-[13px] text-gray-600">
                     {form.images.length + Object.keys(uploading).length}/8 · first image is featured
                   </span>
                 )}
@@ -350,11 +350,11 @@ export function SellerProductEdit() {
                     {isEmpty ? (
                       <label className="flex flex-col items-center justify-center gap-3 py-14 cursor-pointer">
                         <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center">
-                          <ImageIcon className="w-7 h-7 text-gray-400" />
+                          <ImageIcon className="w-7 h-7 text-gray-500" />
                         </div>
                         <div className="text-center">
                           <p className="text-sm font-semibold text-gray-700">Add media</p>
-                          <p className="text-xs text-gray-400 mt-0.5">or drop files to upload</p>
+                          <p className="text-[13px] text-gray-600 mt-0.5">or drop files to upload</p>
                         </div>
                         <span className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:border-[#009739] hover:text-[#009739] transition-colors">
                           Add files
@@ -424,65 +424,65 @@ export function SellerProductEdit() {
                         </div>
 
                         {totalSlots < 8 ? (
-                          <label className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border border-dashed border-gray-300 text-sm font-semibold text-gray-500 hover:border-[#009739] hover:text-[#009739] cursor-pointer transition-colors bg-white">
+                          <label className="pg-btn pg-btn-line w-full">
                             <Upload className="w-4 h-4" />Add more images
                             <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileInput} />
                           </label>
                         ) : (
-                          <p className="text-xs text-gray-400 text-center py-1">Maximum 8 images reached</p>
+                          <p className="text-[13px] text-gray-600 text-center py-1">Maximum 8 images reached</p>
                         )}
                       </div>
                     )}
                   </div>
                 );
               })()}
-              <p className="text-xs text-gray-400 mt-2">Accepts JPG, PNG, WebP · Max 5 MB each · Drag thumbnails to reorder</p>
+              <p className="text-[13px] text-gray-600 mt-2">Accepts JPG, PNG, WebP · Max 5 MB each · Drag thumbnails to reorder</p>
             </section>
 
             {/* Pricing */}
-            <section className="bg-white rounded-xl border border-gray-200 p-5">
-              <h2 className="text-sm font-semibold text-gray-900 mb-4">Pricing</h2>
+            <section className="pg-card p-5">
+              <h2 className="pg-h3 mb-4">Pricing</h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Price (USD)<span className="text-red-500 ml-0.5">*</span></label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm">$</span>
                     <input
                       type="number" min="0" step="0.01"
                       value={form.price}
                       onChange={e => { setForm(f => ({ ...f, price: e.target.value })); setErrors(er => ({ ...er, price: '' })); }}
                       placeholder="0.00"
-                      className={`w-full pl-7 pr-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-300'}`}
+                      className={`w-full pl-7 pr-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-300'}`}
                     />
                   </div>
-                  {errors.price && <p className="text-xs text-red-500 mt-1">{errors.price}</p>}
+                  {errors.price && <p className="text-[13px] text-red-500 mt-1">{errors.price}</p>}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Compare-at price</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 text-sm">$</span>
                     <input
                       type="number" min="0" step="0.01"
                       value={form.originalPrice}
                       onChange={e => setForm(f => ({ ...f, originalPrice: e.target.value }))}
                       placeholder="0.00"
-                      className="w-full pl-7 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors"
+                      className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
                     />
                   </div>
-                  <p className="text-xs text-gray-400 mt-1">Shows strikethrough · auto-badges "Hot Deal" if ≥15% off</p>
+                  <p className="text-[13px] text-gray-600 mt-1">Shown crossed out, with the discount on the badge</p>
                 </div>
               </div>
             </section>
 
             {/* Shipping */}
-            <section className="bg-white rounded-xl border border-gray-200 p-5">
-              <h2 className="text-sm font-semibold text-gray-900 mb-4">Shipping</h2>
+            <section className="pg-card p-5">
+              <h2 className="pg-h3 mb-4">Shipping</h2>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Delivery option</label>
                 <select
                   value={form.deliveryBadge}
                   onChange={e => setForm(f => ({ ...f, deliveryBadge: e.target.value }))}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white"
+                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white"
                 >
                   {DELIVERY_OPTIONS.map(d => <option key={d}>{d}</option>)}
                 </select>
@@ -494,8 +494,8 @@ export function SellerProductEdit() {
           <div className="space-y-5">
 
             {/* Status */}
-            <section className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Status</h2>
+            <section className="pg-card p-5">
+              <h2 className="pg-h3 mb-3">Status</h2>
               <Toggle
                 k="inStock"
                 label={form.inStock ? 'Active' : 'Draft'}
@@ -505,19 +505,19 @@ export function SellerProductEdit() {
             </section>
 
             {/* Organization */}
-            <section className="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
-              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Organization</h2>
+            <section className="pg-card p-5 space-y-4">
+              <h2 className="pg-h3">Organization</h2>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Category<span className="text-red-500 ml-0.5">*</span></label>
                 <select
                   value={form.category}
                   onChange={e => { setForm(f => ({ ...f, category: e.target.value })); setErrors(er => ({ ...er, category: '' })); }}
-                  className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white ${errors.category ? 'border-red-400' : 'border-gray-300'}`}
+                  className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white ${errors.category ? 'border-red-400' : 'border-gray-300'}`}
                 >
                   <option value="">Select category…</option>
                   {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                 </select>
-                {errors.category && <p className="text-xs text-red-500 mt-1">{errors.category}</p>}
+                {errors.category && <p className="text-[13px] text-red-500 mt-1">{errors.category}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Tags</label>
@@ -526,34 +526,30 @@ export function SellerProductEdit() {
                   value={form.tags}
                   onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
                   placeholder="wireless, electronics…"
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#009739]/20 focus:border-[#009739] bg-white transition-colors"
+                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
                 />
-                <p className="text-xs text-gray-400 mt-1">Comma-separated</p>
+                <p className="text-[13px] text-gray-600 mt-1">Comma-separated</p>
               </div>
             </section>
 
             {/* Platform badges info */}
-            <section className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Badges</h2>
-              <p className="text-xs text-gray-500 mb-3 leading-relaxed">
-                Badges are assigned automatically by the platform — you don't need to set them.
+            <section className="pg-card p-5">
+              <h2 className="pg-h3 mb-2">Badges</h2>
+              <p className="text-[13px] text-gray-600 mb-3 leading-relaxed">
+                Badges are added for you. A product shows the first one that fits.
               </p>
               <div className="space-y-2.5">
                 {[
-                  { label: 'New', color: '#009739', desc: 'Auto-assigned for 30 days after listing' },
-                  { label: 'Best Seller', color: '#CE1126', desc: 'When your product reaches 50+ reviews' },
-                  { label: 'Hot Deal', color: '#f97316', desc: 'When compare-at price is ≥15% higher' },
-                  { label: 'Top Rated', color: '#009739', desc: '4.7★ rating with 20+ reviews' },
-                  { label: 'Trending', color: '#009739', desc: 'Add tag "trending" to enable' },
-                ].map(b => (
-                  <div key={b.label} className="flex items-start gap-2">
-                    <span
-                      className="shrink-0 mt-0.5 px-2 py-0.5 rounded-full text-white text-[10px] font-bold"
-                      style={{ background: b.color }}
-                    >
-                      {b.label}
-                    </span>
-                    <p className="text-xs text-gray-400 leading-tight">{b.desc}</p>
+                  ['Sold out', 'When stock runs out'],
+                  ['20% off', 'When the compare-at price is higher'],
+                  ['New', 'For 30 days after listing'],
+                  ['Trending', '20 or more reviews within 90 days'],
+                  ['Best seller', '50 or more reviews'],
+                  ['Top rated', '4.7 stars or more, from 20 reviews'],
+                ].map(([label, rule]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-4 text-sm">
+                    <span className="shrink-0 font-bold">{label}</span>
+                    <p className="text-right text-gray-600">{rule}</p>
                   </div>
                 ))}
               </div>

@@ -35,9 +35,9 @@ type Order = SellerOrderItem;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const ESCROW_META: Record<string, { bg: string; text: string; label: string; step: number }> = {
-  awaiting_payment:  { bg: '#FFF3CD', text: '#856404', label: 'Awaiting Payment', step: 0 },
+  awaiting_payment:  { bg: '#FFF3CD', text: '#0a0a0a', label: 'Awaiting Payment', step: 0 },
   payment_confirmed: { bg: '#CCE5FF', text: '#004085', label: 'Payment Confirmed', step: 1 },
-  funds_held:        { bg: 'rgba(255,209,0,0.15)', text: '#856404', label: 'Pack & Ship', step: 2 },
+  funds_held:        { bg: 'rgba(255,209,0,0.15)', text: '#0a0a0a', label: 'Pack & Ship', step: 2 },
   in_transit:        { bg: '#CCE5FF', text: '#004085', label: 'In Transit', step: 3 },
   delivery_confirmed:{ bg: 'rgba(0,151,57,0.12)', text: '#009739', label: 'Delivered', step: 4 },
   released:          { bg: 'rgba(0,151,57,0.15)', text: '#007f30', label: 'Paid Out', step: 5 },
@@ -57,7 +57,7 @@ function StatusBadge({ status }: { status: string }) {
   const m = ESCROW_META[status] ?? ESCROW_META.awaiting_payment;
   return (
     <span className="inline-flex items-center px-2.5 py-1 rounded-full whitespace-nowrap"
-      style={{ background: m.bg, color: m.text, fontSize: '0.68rem', fontWeight: 700 }}>
+      style={{ background: m.bg, color: m.text, fontSize: '0.8rem', fontWeight: 700 }}>
       {m.label}
     </span>
   );
@@ -86,14 +86,14 @@ function MediaUploader({
       {images.length === 0 ? (
         <label className="flex flex-col items-center justify-center gap-3 py-10 cursor-pointer">
           <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-            {galleryUploading ? <Loader2 className="w-6 h-6 text-[#009739] animate-spin" /> : <ImageIcon className="w-6 h-6 text-gray-400" />}
+            {galleryUploading ? <Loader2 className="w-6 h-6 text-[#009739] animate-spin" /> : <ImageIcon className="w-6 h-6 text-gray-500" />}
           </div>
           <div className="text-center">
             <p className="text-sm font-semibold text-gray-700">{galleryUploading ? 'Uploading…' : 'Add media'}</p>
-            <p className="text-xs text-gray-400 mt-0.5">or drop files to upload</p>
+            <p className="text-[13px] text-gray-600 mt-0.5">or drop files to upload</p>
           </div>
           {!galleryUploading && (
-            <span className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:border-[#009739] hover:text-[#009739] transition-colors">
+            <span className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-[13px] font-semibold text-gray-700 hover:border-[#009739] hover:text-[#009739] transition-colors">
               Add files
             </span>
           )}
@@ -107,19 +107,19 @@ function MediaUploader({
                 <img src={url} alt="" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                 {idx === 0 && <span className="absolute top-1 left-1 bg-gray-900/70 text-white rounded px-1.5 py-0.5 text-[9px] font-bold leading-none">Featured</span>}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center gap-1.5 opacity-0 group-hover:opacity-100">
-                  {idx > 0 && <button type="button" onClick={() => moveImage(idx, idx - 1)} className="w-6 h-6 rounded-full bg-white/90 text-gray-700 flex items-center justify-center border-none text-xs font-bold">‹</button>}
+                  {idx > 0 && <button type="button" onClick={() => moveImage(idx, idx - 1)} className="w-6 h-6 rounded-full bg-white/90 text-gray-700 flex items-center justify-center border-none text-[13px] font-bold">‹</button>}
                   <button type="button" onClick={() => removeGalleryImage(idx)} className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center border-none"><X className="w-3 h-3" /></button>
-                  {idx < images.length - 1 && <button type="button" onClick={() => moveImage(idx, idx + 1)} className="w-6 h-6 rounded-full bg-white/90 text-gray-700 flex items-center justify-center border-none text-xs font-bold">›</button>}
+                  {idx < images.length - 1 && <button type="button" onClick={() => moveImage(idx, idx + 1)} className="w-6 h-6 rounded-full bg-white/90 text-gray-700 flex items-center justify-center border-none text-[13px] font-bold">›</button>}
                 </div>
               </div>
             ))}
           </div>
           {images.length < 8 ? (
-            <label className="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-dashed border-gray-300 text-xs font-semibold text-gray-500 hover:border-[#009739] hover:text-[#009739] cursor-pointer transition-colors bg-white">
+            <label className="pg-btn pg-btn-line pg-btn-sm w-full">
               {galleryUploading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />Uploading…</> : <><Upload className="w-3.5 h-3.5" />Add more</>}
               <input type="file" accept="image/*" multiple className="hidden" onChange={handleGalleryUpload} disabled={galleryUploading} />
             </label>
-          ) : <p className="text-xs text-gray-400 text-center">Maximum 8 images reached</p>}
+          ) : <p className="text-[13px] text-gray-600 text-center">Maximum 8 images reached</p>}
         </div>
       )}
     </div>
@@ -240,13 +240,13 @@ function ProductModal({ product, onSave, onClose, userId }: {
 
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200 rounded-t-2xl shrink-0">
-          <h2 className="text-base font-bold text-gray-900">{isEdit ? 'Edit product' : 'Add product'}</h2>
+          <h2 className="pg-h3">{isEdit ? 'Edit product' : 'Add product'}</h2>
           <div className="flex items-center gap-2">
-            <button onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-gray-600 bg-white hover:bg-gray-50 transition-colors cursor-pointer">
+            <button onClick={onClose} className="pg-btn pg-btn-line pg-btn-sm">
               Discard
             </button>
             <button onClick={handleSave} disabled={saving}
-              className="px-4 py-2 rounded-lg bg-[#009739] hover:bg-[#007f30] text-white text-sm font-bold cursor-pointer border-none disabled:opacity-60 flex items-center gap-2 transition-colors">
+              className="pg-btn pg-btn-sm">
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {saving ? 'Saving…' : isEdit ? 'Save' : 'Save'}
             </button>
@@ -261,9 +261,9 @@ function ProductModal({ product, onSave, onClose, userId }: {
             <div className="space-y-4">
 
               {/* Title & Description */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+              <div className="pg-card p-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">
                     Title<span className="text-red-500 ml-0.5">*</span>
                   </label>
                   <input
@@ -273,10 +273,10 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     placeholder="e.g. Wireless Earbuds Pro"
                     className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] transition-colors bg-white ${errors.name ? 'border-red-400' : 'border-gray-200'}`}
                   />
-                  {errors.name && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.name}</p>}
+                  {errors.name && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.name}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">
                     Description<span className="text-red-500 ml-0.5">*</span>
                   </label>
                   <textarea
@@ -286,62 +286,62 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     rows={4}
                     className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-200'}`}
                   />
-                  {errors.description && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
+                  {errors.description && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
                 </div>
               </div>
 
               {/* Media */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
+              <div className="pg-card p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-semibold text-gray-900">Media</h3>
-                  {form.images.length > 0 && <span className="text-xs text-gray-400">{form.images.length}/8 · first is featured</span>}
+                  <h3 className="pg-h3">Media</h3>
+                  {form.images.length > 0 && <span className="text-[13px] text-gray-600">{form.images.length}/8 · first is featured</span>}
                 </div>
                 <MediaUploader
                   images={form.images} dragOver={dragOver} setDragOver={setDragOver} handleDrop={handleDrop}
                   galleryUploading={galleryUploading} handleGalleryUpload={handleGalleryUpload}
                   removeGalleryImage={removeGalleryImage} moveImage={moveImage}
                 />
-                <p className="text-xs text-gray-400 mt-2">JPG, PNG, WebP · Max 5 MB each</p>
+                <p className="text-[13px] text-gray-600 mt-2">JPG, PNG, WebP · Max 5 MB each</p>
               </div>
 
               {/* Pricing */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 className="text-sm font-semibold text-gray-900 mb-4">Pricing</h3>
+              <div className="pg-card p-5">
+                <h3 className="pg-h3 mb-4">Pricing</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Price (USD)<span className="text-red-500 ml-0.5">*</span></label>
+                    <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">Price (USD)<span className="text-red-500 ml-0.5">*</span></label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-600">$</span>
                       <input type="number" value={form.price} min="0" step="0.01"
                         onChange={e => { setForm(f => ({ ...f, price: e.target.value })); setErrors(er => ({ ...er, price: '' })); }}
                         placeholder="0.00"
                         className={`w-full pl-7 pr-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-200'}`}
                       />
                     </div>
-                    {errors.price && <p className="text-xs text-red-500 mt-1">{errors.price}</p>}
+                    {errors.price && <p className="text-[13px] text-red-500 mt-1">{errors.price}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Compare-at price</label>
+                    <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">Compare-at price</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-600">$</span>
                       <input type="number" value={form.originalPrice} min="0" step="0.01"
                         onChange={e => setForm(f => ({ ...f, originalPrice: e.target.value }))}
                         placeholder="0.00"
-                        className="w-full pl-7 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white transition-colors"
+                        className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
                       />
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">Shows a strikethrough original price</p>
+                    <p className="text-[13px] text-gray-600 mt-1">Shows a strikethrough original price</p>
                   </div>
                 </div>
               </div>
 
               {/* Shipping */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 className="text-sm font-semibold text-gray-900 mb-4">Shipping</h3>
+              <div className="pg-card p-5">
+                <h3 className="pg-h3 mb-4">Shipping</h3>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery option</label>
+                  <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">Delivery option</label>
                   <select value={form.deliveryBadge} onChange={e => setForm(f => ({ ...f, deliveryBadge: e.target.value }))}
-                    className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white">
+                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white">
                     {['Same-Day Delivery', 'Free Delivery', 'Home Delivery', 'Standard Delivery'].map(d => <option key={d}>{d}</option>)}
                   </select>
                 </div>
@@ -352,8 +352,8 @@ function ProductModal({ product, onSave, onClose, userId }: {
             <div className="space-y-4">
 
               {/* Status */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Status</h3>
+              <div className="pg-card p-4">
+                <h3 className="pg-h3 mb-3">Status</h3>
                 <div>
                   <div
                     className="flex items-center gap-2 cursor-pointer"
@@ -362,44 +362,44 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: form.inStock ? '#009739' : '#d1d5db' }}>
                       <div className="w-4 h-4 rounded-full bg-white absolute top-0.5 shadow-sm transition-all duration-200" style={{ left: form.inStock ? '22px' : '2px' }} />
                     </div>
-                    <span className="text-sm font-medium" style={{ color: form.inStock ? '#009739' : '#6b7280' }}>
+                    <span className="text-sm font-medium" style={{ color: form.inStock ? '#fff' : '#4b5563' }}>
                       {form.inStock ? 'Active' : 'Draft'}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-1.5 ml-12">
+                  <p className="text-[13px] text-gray-600 mt-1.5 ml-12">
                     {form.inStock ? 'Visible to customers' : 'Hidden from store'}
                   </p>
                 </div>
               </div>
 
               {/* Organization */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Organization</h3>
+              <div className="pg-card p-4 space-y-3">
+                <h3 className="pg-h3">Organization</h3>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Category<span className="text-red-500 ml-0.5">*</span></label>
+                  <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">Category<span className="text-red-500 ml-0.5">*</span></label>
                   <select value={form.category}
                     onChange={e => { setForm(f => ({ ...f, category: e.target.value })); setErrors(er => ({ ...er, category: '' })); }}
                     className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white ${errors.category ? 'border-red-400' : 'border-gray-200'}`}>
                     <option value="">Select category…</option>
                     {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                   </select>
-                  {errors.category && <p className="text-xs text-red-500 mt-1">{errors.category}</p>}
+                  {errors.category && <p className="text-[13px] text-red-500 mt-1">{errors.category}</p>}
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1.5">Tags</label>
+                  <label className="block text-[13px] font-semibold text-gray-600 mb-1.5">Tags</label>
                   <input type="text" value={form.tags}
                     onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
                     placeholder="wireless, electronics…"
-                    className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white transition-colors"
+                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white transition-colors"
                   />
-                  <p className="text-xs text-gray-400 mt-1">Comma-separated</p>
+                  <p className="text-[13px] text-gray-600 mt-1">Comma-separated</p>
                 </div>
               </div>
 
               {/* Product badges */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Badges</h3>
-                <p className="text-xs text-gray-400">Added automatically. New products show "New" for 30 days, an original price above the price shows the discount, and reviews earn Trending, Best seller and Top rated.</p>
+              <div className="pg-card p-4">
+                <h3 className="pg-h3 mb-1">Badges</h3>
+                <p className="text-[13px] text-gray-600">Added automatically. New products show "New" for 30 days, an original price above the price shows the discount, and reviews earn Trending, Best seller and Top rated.</p>
               </div>
 
             </div>
@@ -439,10 +439,10 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.55)' }}>
       <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#EAEAEA]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
           <div>
-            <p className="text-gray-900" style={{ fontWeight: 700 }}>Update Order Status</p>
-            <p className="text-xs text-gray-400 mt-0.5">#{order.orderId}</p>
+            <h3 className="pg-h3">Update Order Status</h3>
+            <p className="text-[13px] text-gray-600 mt-0.5">#{order.orderId}</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 cursor-pointer border-none bg-transparent"><X className="w-4 h-4 text-gray-500" /></button>
         </div>
@@ -452,7 +452,7 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
           <img src={order.productImage} alt={order.productName} className="w-10 h-10 rounded-lg object-cover shrink-0" />
           <div className="min-w-0">
             <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{order.productName}</p>
-            <p className="text-xs text-gray-400">Qty {order.quantity} · {order.deliveryMethod}</p>
+            <p className="text-[13px] text-gray-600">Qty {order.quantity} · {order.deliveryMethod}</p>
           </div>
           <StatusBadge status={currentStatus} />
         </div>
@@ -476,10 +476,10 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
                     : isSelected ? <div className="w-2 h-2 rounded-full bg-[#009739]" /> : null}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm" style={{ fontWeight: isSelected || isCurrent ? 700 : 500, color: isPast ? '#6b7280' : '#111' }}>
+                  <p className="text-sm" style={{ fontWeight: isSelected || isCurrent ? 700 : 500, color: isPast ? '#6b7280' : '#0a0a0a' }}>
                     {step.label}
                   </p>
-                  <p className="text-[11px] text-gray-400">{step.sub}</p>
+                  <p className="text-[11px] text-gray-600">{step.sub}</p>
                 </div>
                 {isCurrent && !isSelected && (
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-600" style={{ fontWeight: 700 }}>Current</span>
@@ -492,8 +492,7 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
         <div className="px-5 pb-5 flex gap-2">
           <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm cursor-pointer bg-white" style={{ fontWeight: 600 }}>Cancel</button>
           <button onClick={save} disabled={saving || status === currentStatus}
-            className="flex-1 py-2.5 rounded-xl bg-[#009739] hover:bg-[#007f30] text-white text-sm cursor-pointer border-none disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
-            style={{ fontWeight: 700 }}>
+            className="pg-btn flex-1">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {saving ? 'Updating…' : 'Save status'}
           </button>
@@ -519,8 +518,8 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.55)' }}>
       <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#EAEAEA]">
-          <p className="text-gray-900" style={{ fontWeight: 700 }}>Withdraw to EcoCash</p>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+          <h3 className="pg-h3">Withdraw to EcoCash</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 cursor-pointer border-none bg-transparent"><X className="w-4 h-4 text-gray-500" /></button>
         </div>
         <div className="px-5 py-5">
@@ -529,16 +528,16 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
               <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
                 <CheckCircle2 className="w-7 h-7 text-[#009739]" />
               </div>
-              <p className="text-gray-900 mb-1" style={{ fontWeight: 700 }}>Withdrawal sent!</p>
-              <p className="text-sm text-gray-500 mb-4">Funds arrive in your EcoCash within 2 minutes.</p>
-              <button onClick={onClose} className="px-5 py-2 bg-[#009739] text-white rounded-xl text-sm border-none cursor-pointer" style={{ fontWeight: 600 }}>Done</button>
+              <h3 className="pg-h3 mb-1">Withdrawal sent!</h3>
+              <p className="text-sm text-gray-600 mb-4">Funds arrive in your EcoCash within 2 minutes.</p>
+              <button onClick={onClose} className="pg-btn pg-btn-sm">Done</button>
             </div>
           ) : step === 'confirm' ? (
             <div className="space-y-4">
               <div className="bg-green-50 border border-green-200 rounded-xl p-4 space-y-2">
-                {[['Amount', formatPrice(+amount), '#009739'], ['To', '+263 77x xxx xxx', '#111'], ['Via', 'EcoCash Mobile Money', '#111'], ['Arrives', 'Within 2 minutes', '#111']].map(([k, v, c]) => (
-                  <div key={k} className="flex justify-between text-xs">
-                    <span className="text-gray-500">{k}</span>
+                {[['Amount', formatPrice(+amount), '#009739'], ['To', '+263 77x xxx xxx', '#0a0a0a'], ['Via', 'EcoCash Mobile Money', '#0a0a0a'], ['Arrives', 'Within 2 minutes', '#0a0a0a']].map(([k, v, c]) => (
+                  <div key={k} className="flex justify-between text-[13px]">
+                    <span className="text-gray-600">{k}</span>
                     <span style={{ fontWeight: 600, color: c }}>{v}</span>
                   </div>
                 ))}
@@ -546,8 +545,7 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
               <div className="flex gap-2">
                 <button onClick={() => setStep('form')} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm cursor-pointer" style={{ fontWeight: 600 }}>Back</button>
                 <button onClick={confirm} disabled={loading}
-                  className="flex-1 py-2.5 rounded-xl bg-[#009739] text-white text-sm cursor-pointer border-none disabled:opacity-60 flex items-center justify-center gap-2"
-                  style={{ fontWeight: 700 }}>
+                  className="pg-btn flex-1">
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}{loading ? 'Sending…' : 'Confirm'}
                 </button>
               </div>
@@ -555,25 +553,25 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
           ) : (
             <div className="space-y-4">
               <div className="bg-gray-50 rounded-xl p-4 text-center">
-                <p className="text-xs text-gray-500 mb-1">Available balance</p>
+                <p className="text-[13px] text-gray-600 mb-1">Available balance</p>
                 <p style={{ fontSize: '2rem', fontWeight: 900, color: '#009739' }}>{formatPrice(balance)}</p>
               </div>
               <div>
-                <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Amount to withdraw (USD)</label>
+                <label className="block text-[13px] text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Amount to withdraw (USD)</label>
                 <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" max={balance}
-                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#009739] bg-gray-50" />
+                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0a0a0a] bg-white" />
                 <div className="flex gap-2 mt-2">
                   {[25, 50, 100].map(v => (
                     <button key={v} onClick={() => setAmount(String(Math.min(v, balance)))}
-                      className="flex-1 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs border-none cursor-pointer transition-colors" style={{ fontWeight: 600 }}>
+                      className="flex-1 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-[13px] border-none cursor-pointer transition-colors" style={{ fontWeight: 600 }}>
                       ${v}
                     </button>
                   ))}
-                  <button onClick={() => setAmount(String(balance))} className="flex-1 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs border-none cursor-pointer transition-colors" style={{ fontWeight: 600 }}>All</button>
+                  <button onClick={() => setAmount(String(balance))} className="flex-1 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-[13px] border-none cursor-pointer transition-colors" style={{ fontWeight: 600 }}>All</button>
                 </div>
               </div>
               <button onClick={() => { if (!amount || +amount <= 0 || +amount > balance) { toast.error('Enter a valid amount'); return; } setStep('confirm'); }}
-                className="w-full py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors" style={{ fontWeight: 700 }}>
+                className="pg-btn w-full">
                 Continue
               </button>
             </div>
@@ -589,7 +587,7 @@ function ChartTooltip({ active, payload, label, prefix = '$' }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white border border-gray-200 rounded-xl px-3 py-2.5 shadow-lg">
-      <p className="text-xs text-gray-400 mb-1">{label}</p>
+      <p className="text-[13px] text-gray-600 mb-1">{label}</p>
       {payload.map((p: any) => (
         <p key={p.dataKey} className="text-sm" style={{ fontWeight: 700, color: p.color }}>
           {prefix}{typeof p.value === 'number' ? p.value.toLocaleString() : p.value}
@@ -851,9 +849,9 @@ export function SellerDashboard() {
 
   const NAV: { id: Tab; icon: React.ElementType; label: string; badge?: number; badgeColor?: string }[] = [
     { id: 'overview',  icon: LayoutDashboard, label: 'Overview' },
-    { id: 'products',  icon: Package,         label: 'Products', badge: outOfStockCount > 0 ? outOfStockCount : undefined, badgeColor: '#856404' },
+    { id: 'products',  icon: Package,         label: 'Products', badge: outOfStockCount > 0 ? outOfStockCount : undefined, badgeColor: '#0a0a0a' },
     { id: 'orders',    icon: ShoppingBag,     label: 'Orders',   badge: needsActionCount > 0 ? needsActionCount : undefined, badgeColor: '#CE1126' },
-    { id: 'quotations', icon: MessageCircle,  label: 'Quotations', badge: pendingQuotationsCount > 0 ? pendingQuotationsCount : undefined, badgeColor: '#9333ea' },
+    { id: 'quotations', icon: MessageCircle,  label: 'Quotations', badge: pendingQuotationsCount > 0 ? pendingQuotationsCount : undefined, badgeColor: '#007f30' },
     { id: 'payments',  icon: Wallet,          label: 'Payments', badge: paymentsBadge > 0 ? paymentsBadge : undefined, badgeColor: '#009739' },
     { id: 'analytics',     icon: TrendingUp,      label: 'Analytics' },
     { id: 'notifications', icon: Bell,            label: 'Notifications', badge: unreadCount > 0 ? unreadCount : undefined, badgeColor: '#CE1126' },
@@ -867,8 +865,8 @@ export function SellerDashboard() {
   // Matches the admin dashboard's filter-pill styling exactly, for visual
   // consistency between the two dashboards' tab content.
   const filterTabCls = (active: boolean) =>
-    `px-3 py-1.5 rounded-lg text-xs cursor-pointer border transition-all ${
-      active ? 'bg-white border-[#EAEAEA] text-gray-900 shadow-sm' : 'bg-transparent border-transparent text-gray-500 hover:text-gray-700'
+    `px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+      active ? 'bg-[#0a0a0a] text-white' : 'text-gray-600 hover:text-[#0a0a0a]'
     }`;
 
   return (
@@ -903,7 +901,7 @@ export function SellerDashboard() {
         @media (min-width: 768px) { .seller-sidebar { transform: translateX(0) !important; } }
       `}</style>
       <aside
-        className="seller-sidebar fixed left-0 flex flex-col z-30 border-r border-[#EAEAEA] transition-transform duration-300 bg-white"
+        className="seller-sidebar fixed left-0 flex flex-col z-30 border-r border-gray-200 transition-transform duration-300 bg-white"
         style={{
           top: SELLER_HEADER_H,
           height: `calc(100vh - ${SELLER_HEADER_H}px)`,
@@ -914,16 +912,16 @@ export function SellerDashboard() {
         {/* Close button for mobile */}
         <button
           onClick={() => setShowMobileSidebar(false)}
-          className="md:hidden absolute top-4 right-3 p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10 border-none bg-transparent cursor-pointer"
+          className="md:hidden absolute top-4 right-3 p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 border-none bg-transparent cursor-pointer"
           aria-label="Close sidebar"
         >
           <X style={{ width: 16, height: 16 }} />
         </button>
 
         {/* Seller profile */}
-        <div className="px-5 py-5 border-b border-[#EAEAEA]">
+        <div className="px-5 py-5 border-b border-gray-200">
           <p className="text-gray-900 truncate" style={{ fontSize: '0.9rem', fontWeight: 800 }}>{user?.name ?? 'My Store'}</p>
-          <p style={{ fontSize: '0.7rem', color: '#009739', fontWeight: 600 }} className="mt-0.5">Seller</p>
+          <p style={{ fontSize: '0.8rem', color: '#009739', fontWeight: 600 }} className="mt-0.5">Seller</p>
         </div>
 
         {/* Nav items */}
@@ -934,15 +932,15 @@ export function SellerDashboard() {
               <button key={id} onClick={() => { setTab(id); setShowMobileSidebar(false); }}
                 className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
                 style={{
-                  background: active ? 'rgba(0,151,57,0.08)' : 'transparent',
-                  color: active ? '#009739' : '#6b7280',
+                  background: active ? '#0a0a0a' : 'transparent',
+                  color: active ? '#fff' : '#4b5563',
                   fontWeight: active ? 700 : 500,
                 }}>
                 <Icon style={{ width: 16, height: 16 }} className="shrink-0" />
                 {label}
                 {badge != null && (
                   <span className="ml-auto px-2 py-0.5 rounded-full text-white min-w-[20px] text-center"
-                    style={{ background: badgeColor, fontSize: '0.6rem', fontWeight: 700 }}>
+                    style={{ background: badgeColor, fontSize: '0.8rem', fontWeight: 700 }}>
                     {badge}
                   </span>
                 )}
@@ -950,12 +948,12 @@ export function SellerDashboard() {
             );
           })}
 
-          <div className="mt-2 pt-2 border-t border-[#EAEAEA]">
+          <div className="mt-2 pt-2 border-t border-gray-200">
             <button onClick={() => setTab('profile')}
               className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
               style={{
-                background: tab === 'profile' ? 'rgba(0,151,57,0.08)' : 'transparent',
-                color: tab === 'profile' ? '#009739' : '#6b7280',
+                background: tab === 'profile' ? '#0a0a0a' : 'transparent',
+                color: tab === 'profile' ? '#fff' : '#4b5563',
                 fontWeight: tab === 'profile' ? 700 : 500,
               }}>
               <UserCircle style={{ width: 16, height: 16 }} className="shrink-0" />
@@ -971,12 +969,12 @@ export function SellerDashboard() {
         </nav>
 
         {/* Currency toggle */}
-        <div className="px-4 py-4 border-t border-[#EAEAEA]">
+        <div className="px-4 py-4 border-t border-gray-200">
           <button onClick={toggleCurrency}
             className="w-full flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer border-none transition-all"
             style={{ background: '#f9fafb', border: '1px solid #e5e7eb' }}>
-            <span style={{ fontSize: '0.72rem', color: '#9ca3af', fontWeight: 500 }}>Currency</span>
-            <span className="flex items-center gap-1.5" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#009739' }}>
+            <span style={{ fontSize: '0.8rem', color: '#9ca3af', fontWeight: 500 }}>Currency</span>
+            <span className="flex items-center gap-1.5" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#009739' }}>
               {currency} <RefreshCw className="w-3 h-3" />
             </span>
           </button>
@@ -987,10 +985,10 @@ export function SellerDashboard() {
       <div className="flex-1 flex flex-col min-w-0 bg-white md:ml-64 ml-0">
 
         {/* Mobile sidebar toggle — the only thing that lived in the removed header with no other access point */}
-        <div className="md:hidden px-4 py-3 border-b border-[#EAEAEA]">
+        <div className="md:hidden px-4 py-3 border-b border-gray-200">
           <button
             onClick={() => setShowMobileSidebar(true)}
-            className="p-2 rounded-lg text-gray-600 hover:bg-gray-50 border border-[#EAEAEA] bg-white cursor-pointer"
+            className="p-2 rounded-lg text-gray-600 hover:bg-gray-50 border border-gray-200 bg-white cursor-pointer"
             aria-label="Open navigation"
           >
             <Menu className="w-5 h-5" />
@@ -1014,31 +1012,20 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'overview' && (
             <div className="flex flex-col gap-6">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.overview}</h2>
+              <h2 className="pg-h2">{TAB_LABELS.overview}</h2>
 
               {/* KPI cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { label: 'Total Revenue', value: formatPrice(totalSales), icon: DollarSign, color: '#009739', bg: 'rgba(0,151,57,0.08)', delta: '+12%' },
-                  { label: 'Net Earnings', value: formatPrice(netEarnings), icon: Wallet, color: '#009739', bg: 'rgba(0,151,57,0.08)', delta: '+12%' },
-                  { label: 'Active Orders', value: String(needsActionCount), icon: ShoppingBag, color: '#856404', bg: 'rgba(255,209,0,0.12)', delta: null },
-                  { label: 'Products Listed', value: String(sellerProducts.length), icon: Package, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)', delta: null },
+                  { label: 'Total Revenue', value: formatPrice(totalSales) },
+                  { label: 'Net Earnings', value: formatPrice(netEarnings) },
+                  { label: 'Active Orders', value: String(needsActionCount) },
+                  { label: 'Products Listed', value: String(sellerProducts.length) },
                 ].map(stat => {
-                  const Icon = stat.icon;
                   return (
-                    <div key={stat.label} className="bg-white border border-[#EAEAEA] rounded-2xl p-5 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: stat.bg }}>
-                          <Icon className="w-4 h-4" style={{ color: stat.color }} />
-                        </div>
-                        {stat.delta && (
-                          <span className="flex items-center gap-0.5 px-2 py-0.5 rounded-full" style={{ background: 'rgba(0,151,57,0.08)', fontSize: '0.65rem', fontWeight: 700, color: '#009739' }}>
-                            <ArrowUpRight className="w-3 h-3" />{stat.delta}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1.3rem' }}>{stat.value}</p>
-                      <p className="text-gray-400 mt-0.5" style={{ fontSize: '0.75rem' }}>{stat.label}</p>
+                    <div key={stat.label} className="pg-card p-5 min-w-0">
+                      <p className="pg-num">{stat.value}</p>
+                      <p className="text-gray-600 mt-0.5" style={{ fontSize: '0.8rem' }}>{stat.label}</p>
                     </div>
                   );
                 })}
@@ -1047,13 +1034,13 @@ export function SellerDashboard() {
               {/* Revenue sparkline + quick actions */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-full">
                 {/* Sparkline */}
-                <div className="md:col-span-2 bg-white border border-[#EAEAEA] rounded-2xl p-6 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                <div className="pg-card md:col-span-2 p-6 min-w-0">
                   <div className="flex items-center justify-between mb-5">
                     <div>
-                      <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Revenue Trend</p>
-                      <p className="text-gray-400 text-xs mt-0.5">Last 6 months</p>
+                      <h3 className="pg-h3">Revenue Trend</h3>
+                      <p className="text-gray-600 text-[13px] mt-0.5">Last 6 months</p>
                     </div>
-                    <button onClick={() => setTab('analytics')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                    <button onClick={() => setTab('analytics')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                       Full report <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1075,24 +1062,24 @@ export function SellerDashboard() {
                 </div>
 
                 {/* Quick actions */}
-                <div className="bg-white border border-[#EAEAEA] rounded-2xl p-5 flex flex-col gap-3" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                  <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Quick Actions</p>
+                <div className="pg-card p-5 flex flex-col gap-3">
+                  <h3 className="pg-h3">Quick Actions</h3>
                   {[
-                    { label: sellerApproved ? 'Add Product' : 'Awaiting approval', icon: Plus, color: sellerApproved ? '#009739' : '#9CA3AF', bg: sellerApproved ? 'rgba(0,151,57,0.08)' : 'rgba(229,231,235,0.3)', action: () => {
+                    { label: sellerApproved ? 'Add Product' : 'Awaiting approval', icon: Plus, action: () => {
                       if (!sellerApproved) {
                         toast.error('You can only add products after your seller application is approved.');
                       } else {
                         navigate('/seller/products/new');
                       }
                     } },
-                    { label: 'Withdraw Funds', icon: Zap, color: '#856404', bg: 'rgba(255,209,0,0.12)', action: () => setShowWithdrawal(true) },
-                    { label: 'View Orders', icon: ShoppingBag, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)', action: () => setTab('orders') },
-                    { label: 'Analytics', icon: TrendingUp, color: '#CE1126', bg: 'rgba(206,17,38,0.08)', action: () => setTab('analytics') },
-                  ].map(({ label, icon: Icon, color, bg, action }) => (
+                    { label: 'Withdraw Funds', icon: Zap, action: () => setShowWithdrawal(true) },
+                    { label: 'View Orders', icon: ShoppingBag, action: () => setTab('orders') },
+                    { label: 'Analytics', icon: TrendingUp, action: () => setTab('analytics') },
+                  ].map(({ label, icon: Icon, action }) => (
                     <button key={label} onClick={action}
                       className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors text-left cursor-pointer border-none bg-transparent w-full">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: bg }}>
-                        <Icon className="w-4 h-4" style={{ color }} />
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gray-100">
+                        <Icon className="w-5 h-5" />
                       </div>
                       <span className="text-gray-700 text-sm" style={{ fontWeight: 600 }}>{label}</span>
                       <ChevronRight className="w-3.5 h-3.5 text-gray-300 ml-auto" />
@@ -1102,10 +1089,10 @@ export function SellerDashboard() {
               </div>
 
               {/* Recent orders */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <div className="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
-                  <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Recent Orders</p>
-                  <button onClick={() => setTab('orders')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              <div className="pg-card overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                  <h3 className="pg-h3">Recent Orders</h3>
+                  <button onClick={() => setTab('orders')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
                     View all <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1118,20 +1105,18 @@ export function SellerDashboard() {
                         <img src={order.productImage || ''} alt={order.productName || ''} className="w-10 h-10 rounded-xl object-cover shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-gray-900 truncate" style={{ fontSize: '0.85rem', fontWeight: 600 }}>{order.productName || `Order #${order.orderId}`}</p>
-                          <p className="text-gray-400" style={{ fontSize: '0.72rem' }}>#{order.orderId} · {order.date}</p>
+                          <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>#{order.orderId} · {order.date}</p>
                         </div>
                         <StatusBadge status={status} />
                         <span className="text-gray-900 shrink-0" style={{ fontWeight: 700, fontSize: '0.88rem' }}>{formatPrice(order.price * order.quantity)}</span>
                         {qa ? (
                           <button onClick={() => { updateOrderStatus(order.orderId, qa.next); toast.success(`Order #${order.orderId} → ${ESCROW_META[qa.next]?.label}`); }}
-                            className="shrink-0 px-2.5 py-1 rounded-lg text-xs text-white border-none cursor-pointer bg-[#009739] hover:bg-[#007f30] transition-colors"
-                            style={{ fontWeight: 700 }}>
+                            className="pg-btn pg-btn-sm shrink-0">
                             {qa.label}
                           </button>
                         ) : (
                           <button onClick={() => openFulfillment(order)}
-                            className="shrink-0 px-2.5 py-1 rounded-lg text-xs text-white border-none cursor-pointer transition-colors"
-                            style={{ background: '#009739', fontWeight: 700 }}>
+                            className="pg-btn pg-btn-sm shrink-0">
                             Track
                           </button>
                         )}
@@ -1148,20 +1133,20 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'products' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.products}</h2>
+              <h2 className="pg-h2">{TAB_LABELS.products}</h2>
 
               {/* Stats strip */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-w-0 max-w-full">
                 {[
-                  { label: 'Total', value: sellerProducts.length, color: '#111' },
+                  { label: 'Total', value: sellerProducts.length, color: '#0a0a0a' },
                   { label: 'In Stock', value: inStockCount, color: '#009739' },
                   { label: 'Out of Stock', value: outOfStockCount, color: '#CE1126' },
-                  { label: 'Active Deals', value: sellerProducts.filter(p => p.isDeal).length, color: '#856404' },
+                  { label: 'Active Deals', value: sellerProducts.filter(p => p.isDeal).length, color: '#0a0a0a' },
                 ].map(s => (
-                  <div key={s.label} className="bg-white border border-[#EAEAEA] rounded-2xl px-5 py-4 flex items-center gap-3 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                  <div key={s.label} className="pg-card px-5 py-4 flex items-center gap-3 min-w-0">
                     <div className="flex-1">
-                      <p style={{ fontSize: '1.5rem', fontWeight: 900, color: s.color }}>{s.value}</p>
-                      <p className="text-gray-400" style={{ fontSize: '0.75rem' }}>{s.label}</p>
+                      <p className="pg-num" style={{ color: s.color }}>{s.value}</p>
+                      <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>{s.label}</p>
                     </div>
                   </div>
                 ))}
@@ -1181,8 +1166,8 @@ export function SellerDashboard() {
                   ))}
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                  <div className="flex items-center gap-2 border border-[#EAEAEA] rounded-xl px-3 py-2 bg-white flex-1 min-w-0">
-                    <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                  <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 bg-white flex-1 min-w-0">
+                    <Search className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                     <input placeholder="Search products…" value={productSearch}
                       onChange={e => setProductSearch(e.target.value)}
                       className="bg-transparent border-none outline-none text-sm text-gray-900 placeholder-gray-400 w-full min-w-0"
@@ -1192,34 +1177,33 @@ export function SellerDashboard() {
                     {(['list', 'grid'] as const).map(v => (
                       <button key={v} onClick={() => setProductView(v)}
                         className="p-2 transition-colors cursor-pointer border-none"
-                        style={{ background: productView === v ? '#f3f4f6' : '#fff', color: productView === v ? '#111' : '#9ca3af' }}>
+                        style={{ background: productView === v ? '#f3f4f6' : '#fff', color: productView === v ? '#0a0a0a' : '#9ca3af' }}>
                         {v === 'list' ? <List className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
                       </button>
                     ))}
                   </div>
                   <button onClick={() => navigate('/seller/products/new')}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-[#009739] hover:bg-[#007f30] text-white rounded-lg text-xs border-none cursor-pointer transition-colors shrink-0"
-                    style={{ fontWeight: 700 }}>
+                    className="pg-btn pg-btn-sm shrink-0">
                     <Plus className="w-3.5 h-3.5" /> Add
                   </button>
                 </div>
               </div>
 
               {/* Table */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+              <div className="pg-card overflow-hidden">
                 {filteredProducts.length === 0 ? (
                   <div className="px-6 py-16 text-center">
                     <Package className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                    <p className="text-gray-500 text-sm mb-3">No products found.</p>
+                    <p className="text-gray-600 text-sm mb-3">No products found.</p>
                     <button onClick={() => { setProductSearch(''); navigate('/seller/products/new'); }}
-                      className="px-4 py-2 bg-[#009739] text-white rounded-xl text-sm border-none cursor-pointer" style={{ fontWeight: 600 }}>
+                      className="pg-btn pg-btn-sm">
                       Add Product
                     </button>
                   </div>
                 ) : productView === 'grid' ? (
                   <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredProducts.map(p => (
-                      <div key={p.id} className="border border-[#EAEAEA] rounded-2xl overflow-hidden hover:shadow-md transition-shadow" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                      <div key={p.id} className="pg-card overflow-hidden hover:shadow-md transition-shadow">
                         <div className="relative" style={{ height: 140 }}>
                           <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
                           <div className="absolute top-2 right-2 flex gap-1">
@@ -1229,12 +1213,12 @@ export function SellerDashboard() {
                         </div>
                         <div className="p-3">
                           <p className="text-gray-900 truncate" style={{ fontSize: '0.82rem', fontWeight: 700 }}>{p.name}</p>
-                          <p className="text-gray-400" style={{ fontSize: '0.7rem' }}>{p.category}</p>
+                          <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>{p.category}</p>
                           <div className="flex items-center justify-between mt-2">
                             <span style={{ color: '#009739', fontWeight: 800, fontSize: '0.9rem' }}>{formatPrice(p.price)}</span>
                             <div className="flex gap-1">
-                              <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 cursor-pointer border-none bg-transparent"><Edit2 className="w-3.5 h-3.5" /></button>
-                              <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 cursor-pointer border-none bg-transparent"><Trash2 className="w-3.5 h-3.5" /></button>
+                              <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer border-none bg-transparent"><Edit2 className="w-3.5 h-3.5" /></button>
+                              <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 cursor-pointer border-none bg-transparent"><Trash2 className="w-3.5 h-3.5" /></button>
                             </div>
                           </div>
                         </div>
@@ -1252,18 +1236,18 @@ export function SellerDashboard() {
                             {p.isDeal && <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 text-[10px]" style={{ fontWeight: 700 }}>Deal</span>}
                             {p.isNew && <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 text-[10px]" style={{ fontWeight: 700 }}>New</span>}
                           </div>
-                          <p className="text-gray-400" style={{ fontSize: '0.72rem' }}>{p.category}</p>
+                          <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>{p.category}</p>
                         </div>
                         <button onClick={() => { toggleProductStock(p.id); toast.success(`${p.name} marked ${p.inStock ? 'out of stock' : 'in stock'}`); }}
                           className="flex items-center gap-1.5 px-2.5 py-1 rounded-full cursor-pointer border-none transition-colors"
-                          style={{ background: p.inStock ? 'rgba(0,151,57,0.08)' : '#f3f4f6', color: p.inStock ? '#009739' : '#6b7280', fontSize: '0.72rem', fontWeight: 600 }}>
+                          style={{ background: p.inStock ? 'rgba(0,151,57,0.08)' : '#f3f4f6', color: p.inStock ? '#fff' : '#4b5563', fontSize: '0.8rem', fontWeight: 600 }}>
                           <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? 'bg-[#009739]' : 'bg-gray-400'}`} />
                           {p.inStock ? 'In stock' : 'Out of stock'}
                         </button>
                         <span style={{ fontWeight: 800, color: '#009739', fontSize: '0.9rem', minWidth: 72, textAlign: 'right' }}>{formatPrice(p.price)}</span>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer border-none bg-transparent"><Edit2 className="w-4 h-4" /></button>
-                          <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors cursor-pointer border-none bg-transparent"><Trash2 className="w-4 h-4" /></button>
+                          <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors cursor-pointer border-none bg-transparent"><Edit2 className="w-4 h-4" /></button>
+                          <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition-colors cursor-pointer border-none bg-transparent"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </div>
                     ))}
@@ -1278,9 +1262,9 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'orders' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.orders}</h2>
+              <h2 className="pg-h2">{TAB_LABELS.orders}</h2>
               {ordersLoading && (
-                <div className="flex items-center justify-center py-12 gap-2 text-gray-400">
+                <div className="flex items-center justify-center py-12 gap-2 text-gray-500">
                   <Loader2 className="w-5 h-5 animate-spin" />
                   <span style={{ fontSize: '0.85rem' }}>Loading orders…</span>
                 </div>
@@ -1302,11 +1286,11 @@ export function SellerDashboard() {
               </div>
 
               {/* Order list */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+              <div className="pg-card overflow-hidden">
                 {filteredOrders.length === 0 ? (
                   <div className="py-16 text-center">
                     <ShoppingBag className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                    <p className="text-gray-400 text-sm">No orders in this stage.</p>
+                    <p className="text-gray-600 text-sm">No orders in this stage.</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-gray-50">
@@ -1322,11 +1306,11 @@ export function SellerDashboard() {
                               <div className="flex items-start justify-between gap-3 flex-wrap">
                                 <div>
                                   <p className="text-gray-900" style={{ fontSize: '0.9rem', fontWeight: 700 }}>{order.productName}</p>
-                                  <p className="text-gray-400 mt-0.5" style={{ fontSize: '0.72rem' }}>
+                                  <p className="text-gray-600 mt-0.5" style={{ fontSize: '0.8rem' }}>
                                     #{order.orderId} &nbsp;·&nbsp; Qty {order.quantity} &nbsp;·&nbsp; {order.deliveryMethod} &nbsp;·&nbsp; {order.date}
                                   </p>
                                   {order.trackingNumber && (
-                                    <p className="mt-1 flex items-center gap-1" style={{ fontSize: '0.72rem', color: '#009739', fontWeight: 600 }}>
+                                    <p className="mt-1 flex items-center gap-1" style={{ fontSize: '0.8rem', color: '#009739', fontWeight: 600 }}>
                                       <Truck className="w-3 h-3" /> {order.trackingNumber}
                                     </p>
                                   )}
@@ -1353,8 +1337,8 @@ export function SellerDashboard() {
                                 })}
                               </div>
                               <div className="flex items-center justify-between mt-1">
-                                <span className="text-[11px] text-gray-400">Awaiting Payment</span>
-                                <span className="text-[11px] text-gray-400">Paid Out</span>
+                                <span className="text-[11px] text-gray-600">Awaiting Payment</span>
+                                <span className="text-[11px] text-gray-600">Paid Out</span>
                               </div>
                             </div>
                           </div>
@@ -1363,23 +1347,23 @@ export function SellerDashboard() {
                           <div className="flex items-center gap-2 mt-4 pl-[72px]">
                             {qa && (
                               <button onClick={() => { updateOrderStatus(order.orderId, qa.next); }}
-                                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs border-none cursor-pointer transition-colors"
+                                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-[13px] border-none cursor-pointer transition-colors"
                                 style={{ background: '#009739', fontWeight: 700 }}>
                                 <ArrowRight className="w-3 h-3" /> {qa.label}
                               </button>
                             )}
                             <button onClick={() => openFulfillment(order)}
-                              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs border-none cursor-pointer transition-colors"
+                              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-[13px] border-none cursor-pointer transition-colors"
                               style={{ background: 'rgba(0,151,57,0.08)', color: '#009739', fontWeight: 700 }}>
                               <Eye className="w-3 h-3" /> Fulfillment
                             </button>
                             <button onClick={() => setUpdatingOrder(order)}
-                              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs border-none cursor-pointer transition-colors"
+                              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-[13px] border-none cursor-pointer transition-colors"
                               style={{ fontWeight: 600 }}>
                               <MoreVertical className="w-3 h-3" /> Update Status
                             </button>
                             {status === 'released' && (
-                              <span className="flex items-center gap-1 text-xs text-[#009739]" style={{ fontWeight: 600 }}>
+                              <span className="flex items-center gap-1 text-[13px] text-[#009739]" style={{ fontWeight: 600 }}>
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Funds paid to your EcoCash
                               </span>
                             )}
@@ -1398,18 +1382,16 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'payments' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.payments}</h2>
+              <h2 className="pg-h2">{TAB_LABELS.payments}</h2>
               {/* Wallet card */}
-              <div className="rounded-2xl p-7 text-white overflow-hidden relative" style={{ background: 'linear-gradient(135deg, #009739 0%, #006e2a 100%)' }}>
-                <div className="absolute right-0 top-0 w-64 h-64 rounded-full opacity-10" style={{ background: '#FFD100', transform: 'translate(30%, -40%)' }} />
+              <div className="rounded-[20px] p-7 text-white overflow-hidden relative bg-[#007f30]">
                 <div className="relative z-10">
-                  <p className="text-white/60 mb-2" style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Available Balance</p>
-                  <p className="text-white mb-1" style={{ fontSize: '2.8rem', fontWeight: 900, lineHeight: 1 }}>{formatPrice(releasedNet)}</p>
-                  <p className="text-white/50" style={{ fontSize: '0.8rem' }}>EcoCash · +263 77x xxx xxx</p>
+                  <p className="text-white mb-2" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Available Balance</p>
+                  <p className="pg-h1 mb-2">{formatPrice(releasedNet)}</p>
+                  <p className="text-white" style={{ fontSize: '0.8rem' }}>EcoCash · +263 77x xxx xxx</p>
                   <div className="flex gap-3 mt-5">
                     <button onClick={() => setShowWithdrawal(true)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all cursor-pointer border-none"
-                      style={{ background: 'white', color: '#009739', fontSize: '0.82rem', fontWeight: 700 }}>
+                      className="pg-btn">
                       <Zap className="w-4 h-4" /> Withdraw to EcoCash
                     </button>
                   </div>
@@ -1419,31 +1401,31 @@ export function SellerDashboard() {
               {/* Earnings breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
                 {[
-                  { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after platform fee', color: '#111' },
-                  { label: 'Pending payout', value: formatPrice(pendingPayoutNet), sub: 'Still held in escrow', color: '#C98A2D' },
+                  { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after platform fee', color: '#0a0a0a' },
+                  { label: 'Pending payout', value: formatPrice(pendingPayoutNet), sub: 'Still held in escrow', color: '#0a0a0a' },
                   { label: 'Available balance', value: formatPrice(releasedNet), sub: 'Ready to withdraw', color: '#009739' },
                 ].map(s => (
-                  <div key={s.label} className="bg-white border border-[#EAEAEA] rounded-2xl p-5" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 900, color: s.color }}>{s.value}</p>
+                  <div key={s.label} className="pg-card p-5">
+                    <p className="pg-num" style={{ color: s.color }}>{s.value}</p>
                     <p className="text-gray-900 mt-0.5" style={{ fontSize: '0.82rem', fontWeight: 600 }}>{s.label}</p>
-                    <p className="text-gray-400" style={{ fontSize: '0.72rem' }}>{s.sub}</p>
+                    <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>{s.sub}</p>
                   </div>
                 ))}
               </div>
 
-              <p className="text-gray-500" style={{ fontSize: '0.82rem' }}>
+              <p className="text-gray-600" style={{ fontSize: '0.82rem' }}>
                 Payout method: EcoCash {settingsEcocash ? `+263 ${settingsEcocash}` : ''}
               </p>
 
               {/* Payout history */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <div className="grid grid-cols-3 px-6 py-3 bg-gray-50 border-b border-[#EAEAEA]">
+              <div className="pg-card overflow-hidden">
+                <div className="grid grid-cols-3 px-6 py-3 bg-gray-50 border-b border-gray-200">
                   {['Date', 'Amount', 'Status'].map(h => (
-                    <p key={h} className="text-gray-400" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</p>
+                    <p key={h} className="text-gray-600" style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</p>
                   ))}
                 </div>
                 {releasedOrders.length === 0 ? (
-                  <p className="px-6 py-8 text-center text-gray-400" style={{ fontSize: '0.85rem' }}>No payouts yet.</p>
+                  <p className="px-6 py-8 text-center text-gray-600" style={{ fontSize: '0.85rem' }}>No payouts yet.</p>
                 ) : (
                   <div className="divide-y divide-gray-50">
                     {releasedOrders.map(order => (
@@ -1464,7 +1446,7 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'analytics' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.analytics}</h2>
+              <h2 className="pg-h2">{TAB_LABELS.analytics}</h2>
               {/* KPI row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
                 {[
@@ -1472,19 +1454,19 @@ export function SellerDashboard() {
                   { label: 'Orders completed', value: String(allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released').length), icon: CheckCircle2, color: '#009739', bg: 'rgba(0,151,57,0.08)' },
                   { label: 'Avg. order value', value: formatPrice(totalSales / Math.max(allOrders.length, 1)), icon: DollarSign, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)' },
                 ].map(({ label, value, icon: Icon, color, bg }) => (
-                  <div key={label} className="bg-white border border-[#EAEAEA] rounded-2xl p-5 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                  <div key={label} className="pg-card p-5 min-w-0">
                     <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-4" style={{ background: bg }}>
                       <Icon className="w-4 h-4" style={{ color }} />
                     </div>
                     <p className="text-gray-900" style={{ fontWeight: 900, fontSize: '1.3rem' }}>{value}</p>
-                    <p className="text-gray-500" style={{ fontSize: '0.78rem', fontWeight: 600 }}>{label}</p>
+                    <p className="text-gray-600" style={{ fontSize: '0.8rem', fontWeight: 600 }}>{label}</p>
                   </div>
                 ))}
               </div>
 
               {/* Weekly sales chart */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl p-6" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-900 mb-5" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Sales, last 7 days</p>
+              <div className="pg-card p-6">
+                <h3 className="pg-h3 mb-5">Sales, last 7 days</h3>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={WEEKLY_SALES_DATA} margin={{ top: 5, right: 5, bottom: 0, left: -25 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
@@ -1503,10 +1485,10 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'profile' && (
             <div className="max-w-3xl flex flex-col gap-6">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.profile}</h2>
+              <h2 className="pg-h2">{TAB_LABELS.profile}</h2>
 
               {/* ── Cover + Avatar card ── */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+              <div className="pg-card overflow-hidden">
                 {/* Cover image */}
                 <div className="relative h-44 bg-gradient-to-br from-[#009739]/20 to-[#009739]/5 overflow-hidden group">
                   {settingsBanner ? (
@@ -1527,7 +1509,7 @@ export function SellerDashboard() {
                       setSettingsBanner(url);
                       toast.success('Cover photo ready — click Save Profile to apply');
                     }} />
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 px-3 py-1.5 bg-white/90 rounded-lg text-gray-800 text-xs" style={{ fontWeight: 600 }}>
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 px-3 py-1.5 bg-white/90 rounded-lg text-gray-800 text-[13px]" style={{ fontWeight: 600 }}>
                       <Camera className="w-3.5 h-3.5" /> Change cover
                     </span>
                   </label>
@@ -1565,7 +1547,7 @@ export function SellerDashboard() {
                       href={`/store/${sellerDbId}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 px-4 py-2 border border-[#009739] text-[#009739] rounded-xl text-xs no-underline hover:bg-[#009739] hover:text-white transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 border border-[#009739] text-[#009739] rounded-xl text-[13px] no-underline hover:bg-[#009739] hover:text-white transition-colors"
                       style={{ fontWeight: 600 }}
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> View store
@@ -1576,18 +1558,18 @@ export function SellerDashboard() {
                   <div className="flex items-center gap-6 mb-1">
                     <div>
                       <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{settingsName || user?.name}</p>
-                      <p className="text-gray-400 flex items-center gap-1" style={{ fontSize: '0.78rem' }}>
+                      <p className="text-gray-600 flex items-center gap-1" style={{ fontSize: '0.8rem' }}>
                         <BadgeCheck className="w-3.5 h-3.5 text-[#009739]" /> Verified seller
                       </p>
                     </div>
                     <div className="ml-auto flex items-center gap-4 text-center">
                       <div>
                         <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>{sellerProducts.length}</p>
-                        <p className="text-gray-400" style={{ fontSize: '0.7rem' }}>Products</p>
+                        <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>Products</p>
                       </div>
                       <div>
                         <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>{allOrders.length}</p>
-                        <p className="text-gray-400" style={{ fontSize: '0.7rem' }}>Orders</p>
+                        <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>Orders</p>
                       </div>
                       <div className="flex items-center gap-0.5">
                         <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
@@ -1599,21 +1581,21 @@ export function SellerDashboard() {
               </div>
 
               {/* ── Store info ── */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl p-6" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-900 mb-5" style={{ fontWeight: 700, fontSize: '0.95rem' }}>Store Information</p>
+              <div className="pg-card p-6">
+                <h3 className="pg-h3 mb-5">Store Information</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Store Name</label>
+                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Store Name</label>
                     <div className="relative">
-                      <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                       <input type="text" value={settingsName} onChange={e => setSettingsName(e.target.value)}
                         placeholder="e.g. TechHaven ZW"
-                        className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
+                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Categories</label>
+                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Categories</label>
                     <div className="relative">
                       <button
                         type="button"
@@ -1621,13 +1603,13 @@ export function SellerDashboard() {
                         className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-left flex items-center justify-between cursor-pointer"
                         style={{ fontSize: '0.85rem' }}
                       >
-                        <span className={settingsCategory.length ? 'text-gray-900' : 'text-gray-400'}>
+                        <span className={settingsCategory.length ? 'text-gray-900' : 'text-gray-600'}>
                           {settingsCategory.length ? settingsCategory.join(', ') : 'Select categories…'}
                         </span>
-                        <svg className={`w-4 h-4 text-gray-400 transition-transform ${catDropOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                        <svg className={`w-4 h-4 text-gray-500 transition-transform ${catDropOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                       </button>
                       {catDropOpen && (
-                        <div className="absolute z-30 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-y-auto" style={{ maxHeight: 220 }}>
+                        <div className="pg-card absolute z-30 left-0 right-0 mt-1 shadow-lg overflow-y-auto" style={{ maxHeight: 220 }}>
                           {categories.map(c => {
                             const selected = settingsCategory.includes(c.name);
                             return (
@@ -1641,7 +1623,7 @@ export function SellerDashboard() {
                                   className="w-4 h-4 rounded accent-[#009739] cursor-pointer"
                                 />
                                 <span className="flex items-center gap-1.5" style={{ fontSize: '0.85rem', color: '#374151' }}>
-                                  <c.icon className="w-3.5 h-3.5 text-gray-400" /> {c.name}
+                                  <c.icon className="w-3.5 h-3.5 text-gray-500" /> {c.name}
                                 </span>
                               </label>
                             );
@@ -1651,55 +1633,55 @@ export function SellerDashboard() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Location</label>
+                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Location</label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                       <input type="text" value={settingsLocation} onChange={e => setSettingsLocation(e.target.value)}
                         placeholder="e.g. Harare CBD, Zimbabwe"
-                        className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
+                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Store Description</label>
+                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Store Description</label>
                     <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)}
                       rows={3}
                       placeholder="Tell buyers what makes your store unique…"
-                      className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50 resize-none"
+                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white resize-none"
                       style={{ fontSize: '0.85rem' }} />
                   </div>
                 </div>
               </div>
 
               {/* ── Contact & payments ── */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl p-6" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-900 mb-5" style={{ fontWeight: 700, fontSize: '0.95rem' }}>Contact & Payments</p>
+              <div className="pg-card p-6">
+                <h3 className="pg-h3 mb-5">Contact & Payments</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>EcoCash Number</label>
+                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>EcoCash Number</label>
                     <div className="flex gap-2">
                       <select value={ecocashCode} onChange={e => setEcocashCode(e.target.value)}
-                        className="border border-gray-200 rounded-xl bg-gray-50 text-gray-900 focus:outline-none focus:border-[#009739] transition-colors px-2"
+                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors px-2"
                         style={{ fontSize: '0.85rem', width: 90, flexShrink: 0 }}>
                         {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
                       </select>
                       <input type="tel" value={settingsEcocash} onChange={e => setSettingsEcocash(e.target.value)}
                         placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
+                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>WhatsApp Number</label>
+                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: '0.8rem', fontWeight: 600 }}>WhatsApp Number</label>
                     <div className="flex gap-2">
                       <select value={whatsappCode} onChange={e => setWhatsappCode(e.target.value)}
-                        className="border border-gray-200 rounded-xl bg-gray-50 text-gray-900 focus:outline-none focus:border-[#009739] transition-colors px-2"
+                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors px-2"
                         style={{ fontSize: '0.85rem', width: 90, flexShrink: 0 }}>
                         {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
                       </select>
                       <input type="tel" value={settingsWhatsapp} onChange={e => setSettingsWhatsapp(e.target.value)}
                         placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
+                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
                         style={{ fontSize: '0.85rem' }} />
                     </div>
                   </div>
@@ -1707,11 +1689,10 @@ export function SellerDashboard() {
               </div>
 
               {/* ── Save button ── */}
-              <div className="flex items-center justify-between bg-white border border-[#EAEAEA] rounded-2xl px-6 py-4" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-400" style={{ fontSize: '0.78rem' }}>Changes are visible to buyers on your store page.</p>
+              <div className="pg-card flex items-center justify-between px-6 py-4">
+                <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>Changes are visible to buyers on your store page.</p>
                 <button onClick={saveSettings} disabled={settingsSaving}
-                  className="px-6 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl transition-colors border-none cursor-pointer disabled:opacity-60 flex items-center gap-2"
-                  style={{ fontSize: '0.85rem', fontWeight: 700 }}>
+                  className="pg-btn">
                   {settingsSaving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : 'Save Profile'}
                 </button>
               </div>
@@ -1733,16 +1714,16 @@ export function SellerDashboard() {
                 case 'order':     return { bg: 'rgba(0,151,57,0.1)',  color: '#009739', label: 'Order' };
                 case 'system':    return { bg: 'rgba(59,130,246,0.1)', color: '#2563eb', label: 'System' };
                 case 'promo':     return { bg: 'rgba(245,158,11,0.1)', color: '#d97706', label: 'Promo' };
-                case 'quotation': return { bg: 'rgba(147,51,234,0.1)', color: '#9333ea', label: 'Quotation' };
+                case 'quotation': return { bg: 'rgba(147,51,234,0.1)', color: '#007f30', label: 'Quotation' };
                 default:          return { bg: '#f3f4f6', color: '#6b7280', label: type };
               }
             };
             return (
               <div>
                 <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                  <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.notifications}</h2>
+                  <h2 className="pg-h2">{TAB_LABELS.notifications}</h2>
                   <button onClick={markAllRead}
-                    className="text-xs px-3 py-1.5 rounded-lg border border-[#EAEAEA] text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
+                    className="text-[13px] px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
                     style={{ fontWeight: 600 }}>
                     Mark all read
                   </button>
@@ -1757,7 +1738,7 @@ export function SellerDashboard() {
                     { id: 'promo',     label: 'Promos' },
                   ] as const).map(f => (
                     <button key={f.id} onClick={() => setNotifFilter(f.id)}
-                      className="px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer border-none"
+                      className="px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer border-none"
                       style={{ background: notifFilter === f.id ? '#009739' : '#f3f4f6', color: notifFilter === f.id ? '#fff' : '#6b7280', fontWeight: notifFilter === f.id ? 700 : 500 }}>
                       {f.label}
                     </button>
@@ -1766,11 +1747,11 @@ export function SellerDashboard() {
                 {filtered.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-20 text-center">
                     <Bell className="w-10 h-10 text-gray-300 mb-3" />
-                    <p className="text-gray-900" style={{ fontWeight: 700 }}>No notifications</p>
-                    <p className="text-sm text-gray-400 mt-1">{notifFilter === 'unread' ? "You're all caught up." : "Nothing here yet."}</p>
+                    <h3 className="pg-h3">No notifications</h3>
+                    <p className="text-sm text-gray-600 mt-1">{notifFilter === 'unread' ? "You're all caught up." : "Nothing here yet."}</p>
                   </div>
                 ) : (
-                  <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                  <div className="pg-card overflow-hidden">
                     {filtered.map((n, idx) => {
                       const badge = typeBadge(n.type);
                       const goesTo: Tab | null = n.type === 'quotation' ? 'quotations' : n.type === 'order' ? 'orders' : null;
@@ -1786,10 +1767,10 @@ export function SellerDashboard() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                               <p className="text-sm text-gray-900 truncate" style={{ fontWeight: n.read ? 500 : 700 }}>{n.title}</p>
-                              <span className="px-2 py-0.5 rounded-full shrink-0" style={{ fontSize: '0.65rem', fontWeight: 700, background: badge.bg, color: badge.color }}>{badge.label}</span>
+                              <span className="px-2 py-0.5 rounded-full shrink-0" style={{ fontSize: '0.8rem', fontWeight: 700, background: badge.bg, color: badge.color }}>{badge.label}</span>
                             </div>
-                            <p className="text-sm text-gray-500 leading-relaxed">{n.body}</p>
-                            <p className="text-xs text-gray-400 mt-1">{n.time}</p>
+                            <p className="text-sm text-gray-600 leading-relaxed">{n.body}</p>
+                            <p className="text-[13px] text-gray-600 mt-1">{n.time}</p>
                           </div>
                           {goesTo && <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />}
                         </button>
@@ -1818,9 +1799,9 @@ export function SellerDashboard() {
             return (
               <div>
                 <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                  <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.quotations}</h2>
+                  <h2 className="pg-h2">{TAB_LABELS.quotations}</h2>
                   <button onClick={refreshQuotations}
-                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-[#EAEAEA] text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
+                    className="flex items-center gap-1.5 text-[13px] px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
                     style={{ fontWeight: 600 }}>
                     <RefreshCw className="w-3.5 h-3.5" /> Refresh
                   </button>
@@ -1836,7 +1817,7 @@ export function SellerDashboard() {
                     { id: 'declined' as const, label: `Declined (${sellerQuotations.filter(q => q.status === 'declined').length})` },
                   ]).map(f => (
                     <button key={f.id} onClick={() => setQuotationFilter(f.id)}
-                      className="px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer border-none"
+                      className="px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer border-none"
                       style={{ background: quotationFilter === f.id ? '#009739' : '#f3f4f6', color: quotationFilter === f.id ? '#fff' : '#6b7280', fontWeight: quotationFilter === f.id ? 700 : 500 }}>
                       {f.label}
                     </button>
@@ -1851,40 +1832,40 @@ export function SellerDashboard() {
                   <div className="flex flex-col items-center justify-center py-20 text-center">
                     <MessageCircle className="w-10 h-10 text-gray-300 mb-3" />
                     <p className="text-gray-900" style={{ fontWeight: 700 }}>{quotationFilter === 'all' ? 'No quotation requests yet' : 'No quotations match this filter'}</p>
-                    <p className="text-sm text-gray-400 mt-1">{quotationFilter === 'all' ? 'Buyers who request a custom quote on your products will show up here.' : 'Try a different filter.'}</p>
+                    <p className="text-sm text-gray-600 mt-1">{quotationFilter === 'all' ? 'Buyers who request a custom quote on your products will show up here.' : 'Try a different filter.'}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {filteredQuotations.map(q => {
                       const meta = QUOTE_STATUS_META[q.status] || QUOTE_STATUS_META.pending;
                       return (
-                        <div key={q.id} className="bg-white border border-[#EAEAEA] rounded-2xl p-5" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                        <div key={q.id} className="pg-card p-5">
                           <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
                             <div className="flex items-center gap-3 min-w-0">
                               {q.productImage && <img src={q.productImage} alt={q.productName} className="w-12 h-12 rounded-lg object-cover shrink-0 bg-gray-100" />}
                               <div className="min-w-0">
                                 <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 700 }}>{q.productName}</p>
-                                <p className="text-xs text-gray-400">Qty: {q.quantity} · {q.date}</p>
+                                <p className="text-[13px] text-gray-600">Qty: {q.quantity} · {q.date}</p>
                               </div>
                             </div>
-                            <span className="px-2.5 py-1 rounded-full shrink-0" style={{ fontSize: '0.65rem', fontWeight: 700, background: meta.bg, color: meta.color }}>{meta.label}</span>
+                            <span className="px-2.5 py-1 rounded-full shrink-0" style={{ fontSize: '0.8rem', fontWeight: 700, background: meta.bg, color: meta.color }}>{meta.label}</span>
                           </div>
 
                           <div className="mb-3">
                             <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{q.buyerName}</p>
-                            {q.message && <p className="text-sm text-gray-500 mt-0.5 leading-relaxed">"{q.message}"</p>}
+                            {q.message && <p className="text-sm text-gray-600 mt-0.5 leading-relaxed">"{q.message}"</p>}
                           </div>
 
                           <div className="flex items-center gap-2 flex-wrap">
                             {q.buyerPhone && (
                               <>
                                 <a href={`tel:${q.buyerPhone}`}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-[#EAEAEA] text-gray-700 hover:bg-gray-50 transition-colors no-underline"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors no-underline"
                                   style={{ fontWeight: 600 }}>
                                   <Phone className="w-3.5 h-3.5" /> Call
                                 </a>
                                 <a href={waLink(q.buyerPhone, q.productName)} target="_blank" rel="noopener noreferrer"
-                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-[#EAEAEA] text-gray-700 hover:bg-gray-50 transition-colors no-underline"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors no-underline"
                                   style={{ fontWeight: 600 }}>
                                   <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                                 </a>
@@ -1893,12 +1874,11 @@ export function SellerDashboard() {
                             {q.status === 'pending' && (
                               <>
                                 <button onClick={() => respondToQuotation(q.id, 'replied')}
-                                  className="px-3 py-1.5 rounded-lg text-xs bg-[#009739] hover:bg-[#007f30] text-white transition-colors cursor-pointer border-none"
-                                  style={{ fontWeight: 600 }}>
+                                  className="pg-btn pg-btn-sm">
                                   Mark as Replied
                                 </button>
                                 <button onClick={() => respondToQuotation(q.id, 'declined')}
-                                  className="px-3 py-1.5 rounded-lg text-xs text-gray-500 hover:bg-gray-50 transition-colors cursor-pointer border-none bg-transparent"
+                                  className="px-3 py-1.5 rounded-lg text-[13px] text-gray-500 hover:bg-gray-50 transition-colors cursor-pointer border-none bg-transparent"
                                   style={{ fontWeight: 600 }}>
                                   Decline
                                 </button>
