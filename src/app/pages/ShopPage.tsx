@@ -147,7 +147,7 @@ export const ShopPage = () => {
           View all <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
         {items.map(product => <ProductCard key={product.id} product={product} />)}
       </div>
     </section>
@@ -359,7 +359,7 @@ export const ShopPage = () => {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                     {pagedProducts.map(product => <ProductCard key={product.id} product={product} />)}
                   </div>
                   {totalPages > 1 && (

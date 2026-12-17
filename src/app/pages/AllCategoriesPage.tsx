@@ -289,7 +289,7 @@ function ProductSection({
             View all <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
           {items.map(product => <ProductCard key={product.id} product={product} />)}
         </div>
       </div>

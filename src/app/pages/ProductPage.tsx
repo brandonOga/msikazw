@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { getDeliveryEstimate, getSmartBadge } from '../data/mockData';
+import { getDeliveryEstimate } from '../data/mockData';
+import '../../styles/product-card.css';
+import { getDiscount, getProductBadge } from '../../lib/productBadge';
 import { useProductById } from '../../lib/hooks/useProducts';
 import { useStore } from '../context/StoreContext';
 import {
   Star, Truck, Plus, Minus, ShoppingBag, Heart, CheckCircle, Clock,
   Shield, Share2, Package, CreditCard, Zap, ChevronRight, ChevronLeft,
-  FileText, DollarSign, Loader2, X, Bell, Flame, TrendingUp,
+  FileText, DollarSign, Loader2, X, Bell,
   PackageX, MessageSquare,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -86,11 +88,9 @@ export const ProductPage = () => {
   }
 
   const wishlisted = isWishlisted(product.id);
-  const discount = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
+  const discount = getDiscount(product);
   const deliveryEst = getDeliveryEstimate(product.deliveryBadge);
-  const smartBadge = getSmartBadge(product);
+  const badge = getProductBadge(product);
 
   const handleAddToCart = () => {
     const variants = CATEGORY_VARIANTS[product.category];
@@ -186,26 +186,8 @@ export const ProductPage = () => {
                       ))}
                     </div>
 
-                    {/* Badges */}
-                    <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                      {discount > 0 && (
-                        <span className="bg-[#CE1126] text-white text-xs px-2.5 py-1 rounded-lg" style={{ fontWeight: 700 }}>
-                          -{discount}%
-                        </span>
-                      )}
-                      {product.isNew && (
-                        <span className="bg-[#009739] text-white text-xs px-2.5 py-1 rounded-lg" style={{ fontWeight: 700 }}>
-                          New
-                        </span>
-                      )}
-                      {smartBadge && !product.isNew && (
-                        <span className="text-white text-xs px-2.5 py-1 rounded-lg inline-flex items-center gap-1" style={{ fontWeight: 700, background: smartBadge.color }}>
-                          {smartBadge.label.includes('Best') && <TrendingUp className="w-3 h-3" />}
-                          {smartBadge.label.includes('Hot') && <Flame className="w-3 h-3" />}
-                          {smartBadge.label}
-                        </span>
-                      )}
-                    </div>
+                    {/* Badge: same rule and style as the product card */}
+                    {badge && <span className={`pc-tag pc-tag-${badge.kind}`}>{badge.label}</span>}
 
                     {/* Prev / Next arrows — only when multiple images */}
                     {allImages.length > 1 && (

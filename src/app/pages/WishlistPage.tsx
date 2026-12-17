@@ -8,11 +8,14 @@ import { useProducts } from '../../lib/hooks/useProducts';
 export const WishlistPage = () => {
   const { wishlist, toggleWishlist, addToCart, formatPrice } = useStore();
   const navigate = useNavigate();
-  const { products } = useProducts();
+  const { products, loading } = useProducts({ ids: wishlist, limit: wishlist.length, skip: wishlist.length === 0 });
 
   const wishlistProducts = wishlist
     .map(id => products.find(p => p.id === id))
     .filter(Boolean) as typeof products;
+  const available = wishlistProducts.filter(p => p.inStock);
+
+  if (loading && wishlist.length > 0 && products.length === 0) return <div className="min-h-[60vh]" aria-busy="true" />;
 
   if (wishlistProducts.length === 0) {
     return (
@@ -54,30 +57,30 @@ export const WishlistPage = () => {
         </div>
 
         {/* Product grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 mb-10">
           {wishlistProducts.map(product => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
         {/* Quick add all to cart */}
-        <div className="bg-white border border-[#EAEAEA] rounded-xl p-5 flex items-center justify-between" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+        {available.length > 0 && <div className="bg-white border border-[#EAEAEA] rounded-xl p-5 flex items-center justify-between" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
           <div>
             <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Add all to cart</p>
             <p className="text-xs text-gray-500 mt-0.5">
-              Total: {formatPrice(wishlistProducts.reduce((s, p) => s + p.price, 0))} · {wishlistProducts.length} items
+              Total: {formatPrice(available.reduce((s, p) => s + p.price, 0))} · {available.length} item{available.length !== 1 ? 's' : ''}
             </p>
           </div>
           <button
             onClick={() => {
-              wishlistProducts.forEach(p => addToCart(p, 1));
+              available.forEach(p => addToCart(p, 1));
             }}
             className="flex items-center gap-2 px-5 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors"
             style={{ fontWeight: 700 }}
           >
             <ShoppingBag className="w-4 h-4" /> Add All to Cart
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );

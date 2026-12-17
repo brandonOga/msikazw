@@ -199,7 +199,7 @@ interface StoreContextType {
   updateProfile: (data: Partial<User>) => void;
 
   cart: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
+  addToCart: (product: Product, quantity?: number, options?: { openCart?: boolean }) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
@@ -671,13 +671,13 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const openCart  = () => setIsCartOpen(true);
   const closeCart = () => setIsCartOpen(false);
 
-  const addToCart = (product: Product, quantity = 1) => {
+  const addToCart = (product: Product, quantity = 1, { openCart: showCart = true }: { openCart?: boolean } = {}) => {
     setCart(prev => {
       const existing = prev.find(i => i.product.id === product.id);
       if (existing) return prev.map(i => i.product.id === product.id ? { ...i, quantity: i.quantity + quantity } : i);
       return [...prev, { product, quantity }];
     });
-    setIsCartOpen(true);
+    if (showCart) setIsCartOpen(true);
     // Sync to Supabase
     if (user?.id && isSupabaseConfigured) {
       supabase.from('cart_items').upsert(

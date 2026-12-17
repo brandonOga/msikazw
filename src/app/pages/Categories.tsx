@@ -8,7 +8,7 @@ import {
 import { useSearchParams, useNavigate } from 'react-router';
 import {
   categories, products as mockProducts, Product,
-  getRecentPurchaseCount, getSmartBadge,
+  getRecentPurchaseCount,
 } from '../data/mockData';
 import { useProducts } from '../../lib/hooks/useProducts';
 import { ProductCard } from '../components/ProductCard';
@@ -260,7 +260,7 @@ function CategorySection({
           </button>
         )}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
         {items.map((product: Product) => (
           <ProductCard key={product.id} product={product} />
         ))}
@@ -603,7 +603,7 @@ export function Categories() {
                           View all <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                         {row.items.map(product => <ProductCard key={product.id} product={product} />)}
                       </div>
                     </section>
@@ -645,7 +645,7 @@ export function Categories() {
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                       {visibleProducts.slice(0, ITEMS_PER_PAGE).map(product => (
                         <ProductCard key={product.id} product={product} />
                       ))}
@@ -662,14 +662,14 @@ export function Categories() {
                             View all <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                           {popularInZim.map(p => <ProductCard key={`pop-${p.id}`} product={p} />)}
                         </div>
                       </div>
                     )}
 
                     {visibleProducts.length > ITEMS_PER_PAGE && (
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 mt-4">
                         {visibleProducts.slice(ITEMS_PER_PAGE).map(product => (
                           <ProductCard key={product.id} product={product} />
                         ))}

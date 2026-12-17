@@ -53,7 +53,7 @@
 .hp-mosaic .hp-tile:nth-child(1) { grid-row: span 2; }
 .hp-mosaic .hp-tile:nth-child(2) { grid-column: span 2; }
 
-.hp-products { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.hp-products { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .hp-products > * { color: #0a0a0a; }
 
 /* Seller section: the hero's market stall at full width */
@@ -115,9 +115,10 @@
 .hp-whatsapp:hover .hp-whatsapp-btn { background: #007f30; }
 
 @media (max-width: 1180px) {
-  .hp-products { display: flex; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: var(--gutter); }
+  /* The vertical padding leaves room for the card shadows */
+  .hp-products { display: flex; margin: -32px calc(var(--gutter) * -1); padding: 32px var(--gutter); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: var(--gutter); }
   .hp-products::-webkit-scrollbar { display: none; }
-  .hp-products > * { flex: 0 0 min(78vw, 310px); height: auto; scroll-snap-align: start; }
+  .hp-products > * { flex: 0 0 310px; height: auto; scroll-snap-align: start; }
   .hp-stall-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hp-pitch { grid-column: 1 / -1; padding: 0 0 64px; }
   .hp-roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -157,4 +158,9 @@
   .hp-ticker-track { animation: none; }
   .hp *, .hp *::after { transition: none !important; }
   .hp-tile:hover img { transform: none; }
+}
+
+/* Phones show product cards two across */
+@media (max-width: 560px) {
+  .hp-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 -8px; padding: 0; overflow: visible; }
 }
