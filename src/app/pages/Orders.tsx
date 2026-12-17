@@ -199,7 +199,7 @@ function PlacedOrderCard({ order }: { order: PlacedOrder }) {
           {/* Escrow */}
           <button onClick={() => navigate('/trust-center')}
             className="pg-btn pg-btn-line pg-btn-sm">
-            <ShieldCheck className="w-3.5 h-3.5" /> Escrow
+            <ShieldCheck className="w-3.5 h-3.5" /> Buyer protection
           </button>
 
           {/* Confirm delivery (if in transit) */}
@@ -336,7 +336,7 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
 
           <button onClick={() => navigate('/trust-center')}
             className="pg-btn pg-btn-line pg-btn-sm">
-            <ShieldCheck className="w-3.5 h-3.5" /> Escrow
+            <ShieldCheck className="w-3.5 h-3.5" /> Buyer protection
           </button>
 
           {(escrowStatus === 'delivery_confirmed' || escrowStatus === 'released') && (
