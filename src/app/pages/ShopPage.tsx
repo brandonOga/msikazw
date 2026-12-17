@@ -1,6 +1,6 @@
-import React, { useState, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router';
-import { categories } from '../data/mockData';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { categories, type Product } from '../data/mockData';
 import { useProducts, useSellers } from '../../lib/hooks/useProducts';
 import {
   Search, X, ArrowRight, Star,
@@ -18,7 +18,17 @@ const SORT_OPTIONS = [
   { label: 'Price: High - Low', value: 'price-desc' },
   { label: 'Top Rated',       value: 'rating'     },
   { label: 'Newest',          value: 'new'        },
+  { label: 'Most Popular',    value: 'popular'    },
+  { label: 'Biggest Discount', value: 'discount'  },
 ];
+
+// Links such as /shop?filter=deals open the shop with a matching sort order.
+const LINK_SORTS: Record<string, string> = {
+  'top-rated': 'rating', rating: 'rating', new: 'new', deals: 'discount', popular: 'popular', trending: 'popular',
+};
+
+const discountOf = (p: Product) =>
+  p.originalPrice && p.originalPrice > p.price ? 1 - p.price / p.originalPrice : 0;
 
 const PRICE_OPTIONS = [
   { label: 'Any Price',   value: 'all'      },
@@ -46,7 +56,11 @@ export const ShopPage = () => {
   const [page,               setPage]               = useState(1);
   const [showMobileFilters,  setShowMobileFilters]  = useState(false);
 
-  const { products: allProducts } = useProducts();
+  const [searchParams] = useSearchParams();
+  const linkSort = LINK_SORTS[searchParams.get('filter') ?? searchParams.get('sort') ?? ''] ?? 'default';
+  useEffect(() => { setSortBy(linkSort); setPage(1); }, [linkSort]);
+
+  const { products: allProducts } = useProducts({ limit: 500 });
   const { sellers } = useSellers();
 
   // ── Derived shelves for the default browse view ───────────────────────────
@@ -92,7 +106,9 @@ export const ShopPage = () => {
       case 'price-asc':  return filtered.sort((a, b) => a.price - b.price);
       case 'price-desc': return filtered.sort((a, b) => b.price - a.price);
       case 'rating':     return filtered.sort((a, b) => b.rating - a.rating);
-      case 'new':        return filtered.sort((a) => (a.isNew ? -1 : 1));
+      case 'new':        return filtered.sort((a, b) => Number(b.isNew ?? false) - Number(a.isNew ?? false));
+      case 'popular':    return filtered.sort((a, b) => b.reviewCount - a.reviewCount);
+      case 'discount':   return filtered.sort((a, b) => discountOf(b) - discountOf(a));
       default:           return filtered;
     }
   }, [allProducts, search, activeCategories, priceRange, ratingFilter, sortBy]);
