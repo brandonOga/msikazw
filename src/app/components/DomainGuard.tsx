@@ -96,7 +96,7 @@ export const DomainGuard: React.FC<DomainGuardProps> = ({ children }) => {
         </div>
 
         {/* Header */}
-        <h1 className="text-2xl font-extrabold text-white mb-2 tracking-tight">
+        <h1 className="text-h3 font-extrabold text-white mb-2 tracking-tight">
           Unauthorized Hostname
         </h1>
         <p className="text-gray-400 text-sm mb-6 leading-relaxed">

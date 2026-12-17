@@ -95,7 +95,7 @@ function BuyerProfileForm() {
             inputClassName="rounded-xl py-2.5"
             selectClassName="rounded-xl py-2.5"
           />
-          <p className="text-[13px] text-gray-600 mt-1 flex items-center gap-1"><Wallet className="w-3 h-3" />Used to pre-fill EcoCash/OneMoney at checkout</p>
+          <p className="text-xs text-gray-600 mt-1 flex items-center gap-1"><Wallet className="w-3 h-3" />Used to pre-fill EcoCash/OneMoney at checkout</p>
         </div>
 
         <div className="flex items-center gap-3 pt-1">
@@ -224,7 +224,7 @@ export function BuyerDashboard() {
                   {t.label}
                   {badge != null && (
                     <span className="px-1.5 py-0 rounded-full text-white min-w-[18px] text-center"
-                      style={{ background: 'var(--color-brand-red)', fontSize: '0.65rem', fontWeight: 700 }}>
+                      style={{ background: 'var(--color-brand-red)', fontSize: 'var(--text-xs)', fontWeight: 700 }}>
                       {badge}
                     </span>
                   )}

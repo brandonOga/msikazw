@@ -48,7 +48,7 @@ function Field({ k, label, placeholder, type = 'text', required = false, form, s
         placeholder={placeholder}
         className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white transition-colors ${errors[k] ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
       />
-      {errors[k] && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors[k]}</p>}
+      {errors[k] && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors[k]}</p>}
     </div>
   );
 }
@@ -61,7 +61,7 @@ function Toggle({ k, label, description, form, setForm }: {
     <div className="flex items-start justify-between gap-4">
       <div>
         <p className="text-sm font-medium text-gray-700">{label}</p>
-        {description && <p className="text-[13px] text-gray-600 mt-0.5">{description}</p>}
+        {description && <p className="text-xs text-gray-600 mt-0.5">{description}</p>}
       </div>
       <button
         type="button"
@@ -320,7 +320,7 @@ export function SellerProductEdit() {
                   rows={5}
                   className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-300'}`}
                 />
-                {errors.description && <p className="text-[13px] text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
+                {errors.description && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
               </div>
             </section>
 
@@ -329,7 +329,7 @@ export function SellerProductEdit() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="pg-h3">Media</h2>
                 {(form.images.length + Object.keys(uploading).length) > 0 && (
-                  <span className="text-[13px] text-gray-600">
+                  <span className="text-xs text-gray-600">
                     {form.images.length + Object.keys(uploading).length}/8 · first image is featured
                   </span>
                 )}
@@ -354,7 +354,7 @@ export function SellerProductEdit() {
                         </div>
                         <div className="text-center">
                           <p className="text-sm font-semibold text-gray-700">Add media</p>
-                          <p className="text-[13px] text-gray-600 mt-0.5">or drop files to upload</p>
+                          <p className="text-xs text-gray-600 mt-0.5">or drop files to upload</p>
                         </div>
                         <span className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:border-brand-green hover:text-brand-green transition-colors">
                           Add files
@@ -378,7 +378,7 @@ export function SellerProductEdit() {
                                 onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                               />
                               {idx === 0 && (
-                                <span className="absolute top-1 left-1 bg-gray-900/75 text-white rounded px-1.5 py-0.5 text-[9px] font-bold leading-none">
+                                <span className="absolute top-1 left-1 bg-gray-900/75 text-white rounded px-1.5 py-0.5 text-xs font-bold leading-none">
                                   Featured
                                 </span>
                               )}
@@ -410,7 +410,7 @@ export function SellerProductEdit() {
                               <img src={preview} alt="" className="w-full h-full object-cover opacity-40" />
                               {/* Dark overlay */}
                               <div className="absolute inset-0 bg-black/30 flex flex-col items-center justify-center gap-1.5 px-2">
-                                <span className="text-white text-[10px] font-semibold">{progress}%</span>
+                                <span className="text-white text-xs font-semibold">{progress}%</span>
                                 {/* Progress bar */}
                                 <div className="w-full h-1 bg-white/30 rounded-full overflow-hidden">
                                   <div
@@ -429,14 +429,14 @@ export function SellerProductEdit() {
                             <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileInput} />
                           </label>
                         ) : (
-                          <p className="text-[13px] text-gray-600 text-center py-1">Maximum 8 images reached</p>
+                          <p className="text-xs text-gray-600 text-center py-1">Maximum 8 images reached</p>
                         )}
                       </div>
                     )}
                   </div>
                 );
               })()}
-              <p className="text-[13px] text-gray-600 mt-2">Accepts JPG, PNG, WebP · Max 5 MB each · Drag thumbnails to reorder</p>
+              <p className="text-xs text-gray-600 mt-2">Accepts JPG, PNG, WebP · Max 5 MB each · Drag thumbnails to reorder</p>
             </section>
 
             {/* Pricing */}
@@ -455,7 +455,7 @@ export function SellerProductEdit() {
                       className={`w-full pl-7 pr-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-300'}`}
                     />
                   </div>
-                  {errors.price && <p className="text-[13px] text-red-500 mt-1">{errors.price}</p>}
+                  {errors.price && <p className="text-xs text-red-500 mt-1">{errors.price}</p>}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Compare-at price</label>
@@ -469,7 +469,7 @@ export function SellerProductEdit() {
                       className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                     />
                   </div>
-                  <p className="text-[13px] text-gray-600 mt-1">Shown crossed out, with the discount on the badge</p>
+                  <p className="text-xs text-gray-600 mt-1">Shown crossed out, with the discount on the badge</p>
                 </div>
               </div>
             </section>
@@ -517,7 +517,7 @@ export function SellerProductEdit() {
                   <option value="">Select category…</option>
                   {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                 </select>
-                {errors.category && <p className="text-[13px] text-red-500 mt-1">{errors.category}</p>}
+                {errors.category && <p className="text-xs text-red-500 mt-1">{errors.category}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Tags</label>
@@ -528,14 +528,14 @@ export function SellerProductEdit() {
                   placeholder="wireless, electronics…"
                   className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                 />
-                <p className="text-[13px] text-gray-600 mt-1">Comma-separated</p>
+                <p className="text-xs text-gray-600 mt-1">Comma-separated</p>
               </div>
             </section>
 
             {/* Platform badges info */}
             <section className="pg-card p-5">
               <h2 className="pg-h3 mb-2">Badges</h2>
-              <p className="text-[13px] text-gray-600 mb-3 leading-relaxed">
+              <p className="text-xs text-gray-600 mb-3 leading-relaxed">
                 Badges are added for you. A product shows the first one that fits.
               </p>
               <div className="space-y-2.5">

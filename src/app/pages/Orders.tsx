@@ -168,7 +168,7 @@ function PlacedOrderCard({ order }: { order: PlacedOrder }) {
             )}
           </div>
           <div className="flex-1 min-w-0 max-sm:basis-[60%]">
-            <p className="text-gray-900 sm:truncate" style={{ fontWeight: 700, fontSize: '1.05rem' }}>
+            <p className="text-gray-900 sm:truncate" style={{ fontWeight: 700, fontSize: 'var(--text-base)' }}>
               {firstItem?.product.name}
               {order.items.length > 1 && (
                 <span className="text-gray-600 text-sm" style={{ fontWeight: 500 }}>
@@ -297,14 +297,14 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-gray-900 truncate" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                  <p className="text-gray-900 truncate" style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>
                     {order.productName}
                   </p>
                   <p className="text-gray-600 text-sm mt-0.5">
                     {order.sellerName} · Qty {order.quantity} · {order.date}
                   </p>
                 </div>
-                <p style={{ fontWeight: 900, fontSize: '1rem', color: 'var(--color-brand-green)', flexShrink: 0 }}>
+                <p style={{ fontWeight: 900, fontSize: 'var(--text-base)', color: 'var(--color-brand-green)', flexShrink: 0 }}>
                   ${(order.price * order.quantity).toFixed(2)}
                 </p>
               </div>

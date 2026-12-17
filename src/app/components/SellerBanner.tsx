@@ -22,7 +22,7 @@ export function SellerBanner({
       }}
       aria-hidden="true"
     >
-      <span style={{ color: 'rgba(255,255,255,0.25)', fontWeight: 900, fontSize: '3.5rem', letterSpacing: '0.05em' }}>
+      <span style={{ color: 'rgba(255,255,255,0.25)', fontWeight: 900, fontSize: 'var(--text-h2)', letterSpacing: '0.05em' }}>
         {getInitials(name)}
       </span>
     </div>

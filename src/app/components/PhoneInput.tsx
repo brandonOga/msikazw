@@ -77,7 +77,7 @@ export function PhoneInput({
         className={`border-2 rounded-xl bg-white text-gray-900 focus:outline-none transition-colors px-2.5 shrink-0 ${
           error ? 'border-red-400' : 'border-gray-200 focus:border-brand-black'
         } ${selectClassName}`}
-        style={{ minWidth: 108, fontSize: '0.85rem' }}
+        style={{ minWidth: 108, fontSize: 'var(--text-sm)' }}
       >
         {AFRICAN_CODES.map(c => (
           <option key={c.code} value={c.code}>{c.flag} {c.code}</option>

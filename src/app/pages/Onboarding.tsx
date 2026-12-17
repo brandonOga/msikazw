@@ -548,7 +548,7 @@ export function Onboarding() {
                   className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none resize-none bg-white transition-all placeholder-gray-400 ${errors.description ? 'border-red-400' : 'border-gray-200 focus:border-brand-black'}`} />
                 <div className="flex items-center justify-between mt-0.5">
                   <FieldError msg={errors.description} />
-                  <span className="text-[13px] text-gray-600 ml-auto">{sellerForm.description.length}/300</span>
+                  <span className="text-xs text-gray-600 ml-auto">{sellerForm.description.length}/300</span>
                 </div>
               </div>
             </div>
@@ -704,7 +704,7 @@ export function Onboarding() {
                   (document.getElementById(`onb-otp-${Math.min(pasted.length, 5)}`) as HTMLInputElement)?.focus();
                   e.preventDefault();
                 }}
-                className="w-11 h-12 text-center text-xl border-2 rounded-xl outline-none transition-all"
+                className="w-11 h-12 text-center text-h4 border-2 rounded-xl outline-none transition-all"
                 style={{ fontWeight: 800, borderColor: otpError ? 'var(--color-brand-red)' : otp[i] ? 'var(--color-brand-green)' : 'var(--color-gray-200)', background: otp[i] ? 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' : '#fafafa' }}
               />
             ))}

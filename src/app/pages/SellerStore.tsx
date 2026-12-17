@@ -48,7 +48,7 @@ function StarInput({ value, onChange }: { value: number; onChange: (v: number) =
           />
         </button>
       ))}
-      <span className="ml-2 text-gray-500" style={{ fontSize: '0.8rem' }}>
+      <span className="ml-2 text-gray-500" style={{ fontSize: 'var(--text-xs)' }}>
         {(hovered || value) > 0 && ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent!'][(hovered || value)]}
       </span>
     </div>
@@ -251,13 +251,13 @@ export function SellerStore() {
 
               {/* Score card */}
               <div className="pg-card p-6 text-center">
-                <div className="text-gray-900 mb-1" style={{ fontSize: '3.5rem', fontWeight: 900, lineHeight: 1 }}>{avgRating}</div>
+                <div className="text-gray-900 mb-1" style={{ fontSize: 'var(--text-h2)', fontWeight: 900, lineHeight: 1 }}>{avgRating}</div>
                 <div className="flex items-center justify-center gap-1 mb-2">
                   {[1,2,3,4,5].map(n => (
                     <Star key={n} className="w-4 h-4" style={{ color: n <= Math.round(parseFloat(avgRating)) ? 'var(--color-brand-yellow)' : 'var(--color-gray-200)', fill: n <= Math.round(parseFloat(avgRating)) ? 'var(--color-brand-yellow)' : 'none' }} />
                   ))}
                 </div>
-                <p className="text-gray-400" style={{ fontSize: '0.78rem' }}>{reviews.length} review{reviews.length !== 1 ? 's' : ''}</p>
+                <p className="text-gray-400" style={{ fontSize: 'var(--text-xs)' }}>{reviews.length} review{reviews.length !== 1 ? 's' : ''}</p>
 
                 {/* Bar breakdown */}
                 <div className="mt-5 space-y-2">
@@ -266,11 +266,11 @@ export function SellerStore() {
                     const pct = reviews.length ? Math.round((count / reviews.length) * 100) : 0;
                     return (
                       <div key={star} className="flex items-center gap-2">
-                        <span className="text-gray-500 shrink-0" style={{ fontSize: '0.72rem', fontWeight: 600, width: '20px', textAlign: 'right' }}>{star}★</span>
+                        <span className="text-gray-500 shrink-0" style={{ fontSize: 'var(--text-xs)', fontWeight: 600, width: '20px', textAlign: 'right' }}>{star}★</span>
                         <div className="flex-1 rounded-full overflow-hidden" style={{ height: '6px', background: 'var(--color-gray-100)' }}>
                           <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: pct > 0 ? 'var(--color-brand-yellow)' : 'var(--color-gray-200)' }} />
                         </div>
-                        <span className="text-gray-400 shrink-0" style={{ fontSize: '0.68rem', width: '28px' }}>{count}</span>
+                        <span className="text-gray-400 shrink-0" style={{ fontSize: 'var(--text-xs)', width: '28px' }}>{count}</span>
                       </div>
                     );
                   })}
@@ -286,37 +286,37 @@ export function SellerStore() {
                       <CheckCircle className="w-6 h-6 text-brand-green" />
                     </div>
                     <p className="text-gray-900" style={{ fontWeight: 700 }}>Review submitted!</p>
-                    <p className="text-gray-500 mt-1" style={{ fontSize: '0.82rem' }}>Thank you for your feedback.</p>
+                    <p className="text-gray-500 mt-1" style={{ fontSize: 'var(--text-xs)' }}>Thank you for your feedback.</p>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmitReview} className="space-y-4">
                     <div>
-                      <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Rating</label>
+                      <label className="block text-gray-500 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Rating</label>
                       <StarInput value={newReview.rating} onChange={v => setNewReview(p => ({ ...p, rating: v }))} />
                     </div>
                     <div>
-                      <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Name</label>
+                      <label className="block text-gray-500 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Name</label>
                       <input
                         type="text"
                         placeholder="e.g. Tatenda M."
                         value={newReview.name}
                         onChange={e => setNewReview(p => ({ ...p, name: e.target.value }))}
                         className="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-brand-black transition-colors"
-                        style={{ fontSize: '0.875rem' }}
+                        style={{ fontSize: 'var(--text-sm)' }}
                       />
                     </div>
                     <div>
-                      <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Review</label>
+                      <label className="block text-gray-500 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your Review</label>
                       <textarea
                         placeholder="How was your experience buying from this shop?"
                         value={newReview.comment}
                         onChange={e => setNewReview(p => ({ ...p, comment: e.target.value }))}
                         rows={4}
                         className="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-brand-black transition-colors resize-none"
-                        style={{ fontSize: '0.875rem' }}
+                        style={{ fontSize: 'var(--text-sm)' }}
                       />
                     </div>
-                    {reviewError && <p className="text-brand-red" style={{ fontSize: '0.78rem' }}>{reviewError}</p>}
+                    {reviewError && <p className="text-brand-red" style={{ fontSize: 'var(--text-xs)' }}>{reviewError}</p>}
                     <button
                       type="submit"
                       className="pg-btn w-full"
@@ -334,7 +334,7 @@ export function SellerStore() {
                 <div className="pg-card p-12 text-center">
                   <MessageCircle className="w-6 h-6 text-gray-300 mx-auto mb-2" />
                   <p className="text-gray-900" style={{ fontWeight: 700 }}>No reviews yet</p>
-                  <p className="text-gray-500 mt-1" style={{ fontSize: '0.85rem' }}>Be the first to share your experience.</p>
+                  <p className="text-gray-500 mt-1" style={{ fontSize: 'var(--text-sm)' }}>Be the first to share your experience.</p>
                 </div>
               ) : (
                 reviews.map(review => (
@@ -343,20 +343,20 @@ export function SellerStore() {
                       <img src={review.avatar} alt={review.user} className="w-10 h-10 rounded-full object-cover shrink-0" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <span className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>{review.user}</span>
+                          <span className="text-gray-900" style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>{review.user}</span>
                           {review.verified && (
-                            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full" style={{ fontSize: '0.62rem', fontWeight: 700, background: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)', color: 'var(--color-brand-green)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
+                            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)', color: 'var(--color-brand-green)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                               <BadgeCheck className="w-3 h-3" /> Verified buyer
                             </span>
                           )}
-                          <span className="text-gray-400 ml-auto shrink-0" style={{ fontSize: '0.72rem' }}>{review.date}</span>
+                          <span className="text-gray-400 ml-auto shrink-0" style={{ fontSize: 'var(--text-xs)' }}>{review.date}</span>
                         </div>
                         <div className="flex items-center gap-0.5 mb-2">
                           {[1,2,3,4,5].map(n => (
                             <Star key={n} className="w-3.5 h-3.5" style={{ color: n <= review.rating ? 'var(--color-brand-yellow)' : 'var(--color-gray-200)', fill: n <= review.rating ? 'var(--color-brand-yellow)' : 'none' }} />
                           ))}
                         </div>
-                        <p className="text-gray-600 leading-relaxed" style={{ fontSize: '0.875rem' }}>{review.comment}</p>
+                        <p className="text-gray-600 leading-relaxed" style={{ fontSize: 'var(--text-sm)' }}>{review.comment}</p>
                         <div className="flex items-center gap-2 mt-3">
                           <button
                             onClick={() => {
@@ -367,7 +367,7 @@ export function SellerStore() {
                             }}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all cursor-pointer bg-transparent"
                             style={{
-                              fontSize: '0.72rem', fontWeight: 600,
+                              fontSize: 'var(--text-xs)', fontWeight: 600,
                               borderColor: helpfulClicked.has(review.id) ? 'var(--color-brand-green)' : 'var(--color-gray-200)',
                               color: helpfulClicked.has(review.id) ? 'var(--color-brand-green)' : 'var(--color-gray-500)',
                               background: helpfulClicked.has(review.id) ? 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' : 'transparent',

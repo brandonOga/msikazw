@@ -95,7 +95,7 @@ export function ContactBand({ children }: { children: React.ReactNode }) {
         <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="pg-btn">
           <MessageCircle aria-hidden="true" /> Message us on WhatsApp
         </a>
-        <p className="mt-4" style={{ fontSize: 15 }}>Mon to Sat, 8 am to 8 pm.</p>
+        <p className="mt-4" style={{ fontSize: 'var(--text-base)' }}>Mon to Sat, 8 am to 8 pm.</p>
       </div>
     </section>
   );

@@ -44,7 +44,7 @@ function RadioCard({
     >
       {badge && (
         <span className="absolute -top-2 right-3 px-2 py-0.5 rounded-full text-white"
-          style={{ fontSize: '0.6rem', fontWeight: 800, background: 'var(--color-brand-green)' }}>{badge}</span>
+          style={{ fontSize: 'var(--text-xs)', fontWeight: 800, background: 'var(--color-brand-green)' }}>{badge}</span>
       )}
       <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{ border: `2px solid ${checked ? 'var(--color-brand-green)' : '#ccc'}` }}>
         {checked && <div className="w-2 h-2 rounded-full bg-brand-green" />}
@@ -75,8 +75,8 @@ function EcoCashModal({
       <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
         <div className="bg-brand-green px-6 py-5 text-center">
           <Smartphone className="w-8 h-8 text-white mx-auto mb-2" />
-          <p className="text-white" style={{ fontWeight: 800, fontSize: '1rem' }}>EcoCash Payment</p>
-          <p className="text-green-100 mt-0.5" style={{ fontSize: '0.8rem' }}>Escrow-protected transaction</p>
+          <p className="text-white" style={{ fontWeight: 800, fontSize: 'var(--text-base)' }}>EcoCash Payment</p>
+          <p className="text-green-100 mt-0.5" style={{ fontSize: 'var(--text-xs)' }}>Escrow-protected transaction</p>
         </div>
         <div className="px-6 py-5">
           <div className="bg-gray-50 rounded-lg p-3 mb-4 space-y-1.5">
@@ -99,12 +99,12 @@ function EcoCashModal({
             type="password" inputMode="numeric" maxLength={4}
             value={pin} onChange={e => { setPin(e.target.value); setPinError(''); }}
             placeholder="• • • •"
-            className="w-full text-center tracking-widest text-2xl py-3 rounded-xl border-2 focus:outline-none focus:border-brand-black transition-colors bg-white"
+            className="w-full text-center tracking-widest text-h3 py-3 rounded-xl border-2 focus:outline-none focus:border-brand-black transition-colors bg-white"
             style={{ border: pinError ? '1.5px solid var(--color-brand-red)' : '1.5px solid #e5e5e5', letterSpacing: '0.5em' }}
             onKeyDown={e => e.key === 'Enter' && submit()}
           />
           {pinError && <p className="text-sm text-red-500 mt-1">{pinError}</p>}
-          <p className="text-[13px] text-gray-600 mt-2 text-center">
+          <p className="text-xs text-gray-600 mt-2 text-center">
             Demo: enter any 4 digits to confirm
           </p>
 
@@ -162,8 +162,8 @@ function DriverShareModal({
       <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
         <div className="px-6 py-5 text-center" style={{ background: '#25D366' }}>
           <MessageCircle className="w-8 h-8 text-white mx-auto mb-2" />
-          <p className="text-white" style={{ fontWeight: 800, fontSize: '1rem' }}>Share with Driver</p>
-          <p className="text-white/80 mt-0.5" style={{ fontSize: '0.8rem' }}>Send delivery details via WhatsApp</p>
+          <p className="text-white" style={{ fontWeight: 800, fontSize: 'var(--text-base)' }}>Share with Driver</p>
+          <p className="text-white/80 mt-0.5" style={{ fontSize: 'var(--text-xs)' }}>Send delivery details via WhatsApp</p>
         </div>
         <div className="px-6 py-5 space-y-4">
           <div className="bg-gray-50 rounded-lg p-3 space-y-2 text-sm">
@@ -398,7 +398,7 @@ export const CheckoutPage = () => {
           <div className="w-16 h-16 rounded-full bg-green-50 border-4 border-brand-green flex items-center justify-center mx-auto mb-5">
             <Loader2 className="w-7 h-7 text-brand-green animate-spin" />
           </div>
-          <p className="text-gray-900 mb-1" style={{ fontWeight: 700, fontSize: '1.1rem' }}>Processing your order…</p>
+          <p className="text-gray-900 mb-1" style={{ fontWeight: 700, fontSize: 'var(--text-lg)' }}>Processing your order…</p>
           <p className="text-gray-600 text-sm">Securing funds in EcoCash escrow</p>
         </div>
       </div>
@@ -465,7 +465,7 @@ export const CheckoutPage = () => {
                 <Lock className="w-4 h-4" style={{ color: '#856404' }} />
                 <p className="text-sm" style={{ fontWeight: 700, color: '#856404' }}>Delivery PIN</p>
               </div>
-              <p className="text-center text-3xl tracking-widest" style={{ fontWeight: 900, color: '#856404', letterSpacing: '0.3em' }}>
+              <p className="text-center text-h3 tracking-widest" style={{ fontWeight: 900, color: '#856404', letterSpacing: '0.3em' }}>
                 {successOrder.confirmationPIN}
               </p>
               <p className="text-sm text-yellow-700 mt-2 text-center">
@@ -612,7 +612,7 @@ export const CheckoutPage = () => {
                             <opt.icon className="w-5 h-5" style={{ color: deliveryOption === opt.key ? 'var(--color-brand-green)' : 'var(--color-gray-400)' }} />
                           </div>
                           <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{opt.label}</p>
-                          <p className="text-[13px] text-gray-600">{opt.sub}</p>
+                          <p className="text-xs text-gray-600">{opt.sub}</p>
                         </button>
                       ))}
                     </div>
@@ -636,7 +636,7 @@ export const CheckoutPage = () => {
                         ))}
                         <div className="flex items-center gap-2 mt-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                           <Eye className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
-                          <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
+                          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
                             Transparent pricing — no hidden fees. Real-time tracking included.
                           </p>
                         </div>
@@ -707,7 +707,7 @@ export const CheckoutPage = () => {
                         {driverVerified && (
                           <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                             <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0" />
-                            <p style={{ fontSize: '0.78rem', color: 'var(--color-brand-green)', fontWeight: 700 }}>
+                            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green)', fontWeight: 700 }}>
                               {driverName} verified ✓ — They'll receive order details after checkout
                             </p>
                           </div>
@@ -715,7 +715,7 @@ export const CheckoutPage = () => {
 
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-yellow) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-yellow) 20%, transparent)' }}>
                           <MessageCircle className="w-3.5 h-3.5 shrink-0" style={{ color: '#856404' }} />
-                          <p style={{ fontSize: '0.72rem', color: '#856404', fontWeight: 600 }}>
+                          <p style={{ fontSize: 'var(--text-xs)', color: '#856404', fontWeight: 600 }}>
                             After checkout, you can share the order link with your driver via WhatsApp.
                           </p>
                         </div>
@@ -739,7 +739,7 @@ export const CheckoutPage = () => {
                         </div>
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                           <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
-                          <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
+                          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
                             No delivery cost — collect directly from the seller.
                           </p>
                         </div>
@@ -766,7 +766,7 @@ export const CheckoutPage = () => {
                 {(selectedPayment === 'ecocash' || selectedPayment === 'onemoney' || selectedPayment === 'innbucks') && (
                   <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                     <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
-                    <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
+                    <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
                       You'll be asked to confirm with your PIN before payment is processed.
                     </p>
                   </div>
@@ -784,7 +784,7 @@ export const CheckoutPage = () => {
                       <img src={product.image} alt={product.name} className="w-10 h-10 rounded-md object-cover shrink-0" loading="lazy" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{product.name}</p>
-                        <p className="text-[13px] text-gray-600">{product.sellerName} · x{quantity}</p>
+                        <p className="text-xs text-gray-600">{product.sellerName} · x{quantity}</p>
                       </div>
                       <span className="text-sm text-gray-900 shrink-0" style={{ fontWeight: 700 }}>${(product.price * quantity).toFixed(2)}</span>
                     </div>
@@ -817,7 +817,7 @@ export const CheckoutPage = () => {
                 <div className="border-t border-gray-100 pt-3 mb-5">
                   <div className="flex justify-between items-baseline">
                     <span className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Total</span>
-                    <span className="text-xl text-gray-900" style={{ fontWeight: 900 }}>${grandTotal.toFixed(2)}</span>
+                    <span className="text-h4 text-gray-900" style={{ fontWeight: 900 }}>${grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -826,7 +826,7 @@ export const CheckoutPage = () => {
                   <Shield className="w-4 h-4 text-brand-green shrink-0" />
                   <div>
                     <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Buyer Protection</p>
-                    <p className="text-[13px] text-gray-600">Funds held in escrow until you confirm delivery.</p>
+                    <p className="text-xs text-gray-600">Funds held in escrow until you confirm delivery.</p>
                   </div>
                 </div>
 
@@ -839,7 +839,7 @@ export const CheckoutPage = () => {
                     : <><ArrowRight className="w-4 h-4" /> Place order</>
                   }
                 </button>
-                <p className="text-[13px] text-gray-600 text-center mt-2">
+                <p className="text-xs text-gray-600 text-center mt-2">
                   By placing your order you agree to our{' '}
                   <Link to="/terms" className="underline hover:text-brand-green transition-colors">Terms of Service</Link>.
                 </p>

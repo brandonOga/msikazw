@@ -148,7 +148,7 @@ export const CartPage = () => {
                       {/* Details */}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-brand-green-dark font-semibold mb-0.5">{item.product.category}</p>
-                        <h3 className="text-base sm:text-lg font-bold mb-0.5">
+                        <h3 className="font-sans normal-case leading-snug text-base sm:text-lg font-bold mb-0.5">
                           <button
                             onClick={() => navigate(`/product/${item.product.id}`)}
                             className="bg-transparent border-none cursor-pointer p-0 text-left text-gray-900 hover:text-brand-green transition-colors"
@@ -272,7 +272,7 @@ export const CartPage = () => {
                 <Shield className="w-4 h-4 text-brand-green shrink-0" />
                 <div>
                   <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Buyer Protection</p>
-                  <p className="text-[13px] text-gray-600">EcoCash escrow. Funds released on delivery.</p>
+                  <p className="text-xs text-gray-600">EcoCash escrow. Funds released on delivery.</p>
                 </div>
               </div>
 
@@ -285,8 +285,8 @@ export const CartPage = () => {
 
               {/* Sign-in hint */}
               {!user && (
-                <p className="text-[13px] text-gray-600 text-center mt-3">
-                  <button onClick={() => navigate('/login?redirect=checkout')} className="text-brand-green-dark text-[13px] bg-transparent border-none cursor-pointer p-0 underline" style={{ fontWeight: 600 }}>
+                <p className="text-xs text-gray-600 text-center mt-3">
+                  <button onClick={() => navigate('/login?redirect=checkout')} className="text-brand-green-dark text-xs bg-transparent border-none cursor-pointer p-0 underline" style={{ fontWeight: 600 }}>
                     Sign in
                   </button>
                   {' '}to save cart and track orders.
@@ -295,10 +295,10 @@ export const CartPage = () => {
 
               {/* Payment methods */}
               <div className="mt-4 pt-4 border-t border-gray-100">
-                <p className="text-[13px] text-gray-600 mb-2" style={{ fontWeight: 600 }}>Accepted payments</p>
+                <p className="text-xs text-gray-600 mb-2" style={{ fontWeight: 600 }}>Accepted payments</p>
                 <div className="flex flex-wrap gap-1">
                   {['EcoCash', 'OneMoney', 'Innbucks', 'COD', 'Bank'].map(m => (
-                    <span key={m} className="text-[13px] text-gray-600 bg-gray-50 px-2 py-1 rounded">{m}</span>
+                    <span key={m} className="text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded">{m}</span>
                   ))}
                 </div>
               </div>
@@ -379,7 +379,7 @@ function NewsletterSection() {
           {subscribed ? (
             <div className="flex items-center gap-2">
               <Shield className="w-5 h-5" />
-              <p style={{ fontWeight: 700, fontSize: '0.9rem' }}>You're subscribed! Check your inbox.</p>
+              <p style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>You're subscribed! Check your inbox.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>

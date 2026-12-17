@@ -60,8 +60,8 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
           <Bell className="w-5 h-5" />
           {unreadCount > 0 && (
             <span
-              className="absolute top-0 right-0 bg-brand-red text-white rounded-full min-w-[16px] h-[16px] flex items-center justify-center"
-              style={{ fontSize: '9px', fontWeight: 700, padding: '0 3px' }}
+              className="absolute top-0 right-0 bg-brand-red text-white rounded-full min-w-[19px] h-[19px] flex items-center justify-center"
+              style={{ fontSize: 'var(--text-xs)', fontWeight: 700, padding: '0 3px' }}
             >
               {unreadCount}
             </span>
@@ -97,7 +97,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
                     <div>
                       <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{n.title}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{n.body}</p>
-                      <p className="text-[11px] text-gray-500 mt-1">{n.time}</p>
+                      <p className="text-xs text-gray-500 mt-1">{n.time}</p>
                     </div>
                   </button>
                 ))}

@@ -182,7 +182,7 @@ export const Navbar = () => {
                               <div>
                                 <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{n.title}</p>
                                 <p className="text-xs text-gray-500 mt-0.5">{n.body}</p>
-                                <p className="text-[11px] text-gray-400 mt-1">{n.time}</p>
+                                <p className="text-xs text-gray-400 mt-1">{n.time}</p>
                               </div>
                             </button>
                           ))}
@@ -202,7 +202,7 @@ export const Navbar = () => {
                   >
                     {user.avatar
                       ? <img src={user.avatar} alt={user.name} className="w-9 h-9 rounded-[10px] object-cover shrink-0" />
-                      : <div className="w-9 h-9 rounded-[10px] bg-brand-green-dark flex items-center justify-center text-white shrink-0" style={{ fontSize: '13px', fontWeight: 700 }}>
+                      : <div className="w-9 h-9 rounded-[10px] bg-brand-green-dark flex items-center justify-center text-white shrink-0" style={{ fontSize: 'var(--text-xs)', fontWeight: 700 }}>
                           {user.name.charAt(0)}
                         </div>
                     }

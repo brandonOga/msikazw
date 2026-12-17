@@ -80,7 +80,7 @@ export function CartDrawer() {
               Your Cart
             </span>
             {cartItemsCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-brand-green text-white" style={{ fontSize: '0.85rem', fontWeight: 700 }}>
+              <span className="px-2 py-0.5 rounded-full bg-brand-green text-white" style={{ fontSize: 'var(--text-sm)', fontWeight: 700 }}>
                 {cartItemsCount}
               </span>
             )}
@@ -97,7 +97,7 @@ export function CartDrawer() {
         {/* Escrow trust bar */}
         <div className="flex items-center gap-2 px-5 py-2.5" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', borderBottom: '1px solid color-mix(in srgb, var(--color-brand-green) 10%, transparent)' }}>
           <Lock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
-          <p style={{ fontSize: '0.85rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
             EcoCash Escrow Protected — funds held until delivery confirmed
           </p>
         </div>
@@ -111,7 +111,7 @@ export function CartDrawer() {
               </div>
               <div>
                 <p className="pg-h3 mb-2">Your cart is empty</p>
-                <p className="text-gray-600" style={{ fontSize: '0.85rem' }}>Browse products and add items to get started</p>
+                <p className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>Browse products and add items to get started</p>
               </div>
               <button
                 onClick={() => { closeCart(); navigate('/shop'); }}
@@ -139,21 +139,21 @@ export function CartDrawer() {
                     <div className="flex-1 min-w-0">
                       <p
                         className="text-gray-900 leading-snug line-clamp-1 cursor-pointer hover:text-brand-green transition-colors"
-                        style={{ fontSize: '0.9rem', fontWeight: 600 }}
+                        style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}
                         onClick={() => { closeCart(); navigate(`/product/${product.id}`); }}
                       >
                         {product.name}
                       </p>
-                      <p className="text-gray-600 mt-0.5" style={{ fontSize: '0.85rem' }}>{product.sellerName}</p>
+                      <p className="text-gray-600 mt-0.5" style={{ fontSize: 'var(--text-sm)' }}>{product.sellerName}</p>
 
                       {/* Trust + delivery badges */}
                       <div className="flex gap-1.5 mt-1 flex-wrap">
                         {product.paymentMethods.includes('EcoCash') && (
-                          <span className="px-1.5 py-0.5 rounded bg-green-50 text-brand-green" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                          <span className="px-1.5 py-0.5 rounded bg-green-50 text-brand-green" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>
                             Escrow
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-gray-50 text-gray-600" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-gray-50 text-gray-600" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>
                           <Truck className="w-2.5 h-2.5" /> {deliveryEst}
                         </span>
                       </div>
@@ -171,7 +171,7 @@ export function CartDrawer() {
                           >
                             <Minus className="w-4 h-4 text-gray-600" />
                           </button>
-                          <span className="w-7 text-center text-gray-900" style={{ fontSize: '0.9rem', fontWeight: 700 }}>{quantity}</span>
+                          <span className="w-7 text-center text-gray-900" style={{ fontSize: 'var(--text-sm)', fontWeight: 700 }}>{quantity}</span>
                           <button
                             onClick={() => updateQuantity(product.id, quantity + 1)}
                             className="w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
@@ -222,12 +222,12 @@ export function CartDrawer() {
                         </div>
                         <p
                           className="text-gray-700 line-clamp-1"
-                          style={{ fontSize: '0.85rem', fontWeight: 600 }}
+                          style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}
                           onClick={() => { closeCart(); navigate(`/product/${product.id}`); }}
                         >
                           {product.name}
                         </p>
-                        <p style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
+                        <p style={{ fontSize: 'var(--text-sm)', fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
                       </div>
                     ))}
                   </div>
@@ -243,15 +243,15 @@ export function CartDrawer() {
             {/* Order summary */}
             <div className="flex flex-col gap-1.5 mb-4">
               <div className="flex justify-between">
-                <span className="text-gray-600" style={{ fontSize: '0.9rem' }}>Subtotal</span>
-                <span className="text-gray-900" style={{ fontSize: '0.9rem', fontWeight: 600 }}>{formatPrice(cartTotal)}</span>
+                <span className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>Subtotal</span>
+                <span className="text-gray-900" style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>{formatPrice(cartTotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600" style={{ fontSize: '0.85rem' }}>Buyer Protection Fee (2%)</span>
-                <span className="text-gray-600" style={{ fontSize: '0.85rem' }}>{formatPrice(platformFee)}</span>
+                <span className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>Buyer Protection Fee (2%)</span>
+                <span className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>{formatPrice(platformFee)}</span>
               </div>
               <div className="flex justify-between pt-2" style={{ borderTop: '1px solid #f0f0f0' }}>
-                <span className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Total</span>
+                <span className="text-gray-900" style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>Total</span>
                 <span className="pg-num">{formatPrice(total)}</span>
               </div>
             </div>
@@ -260,8 +260,8 @@ export function CartDrawer() {
             {!user ? (
               <div>
                 <div className="rounded-xl p-3.5 mb-3" style={{ background: 'color-mix(in srgb, var(--color-brand-yellow) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-yellow) 30%, transparent)' }}>
-                  <p className="text-gray-800 mb-1" style={{ fontSize: '0.8rem', fontWeight: 700 }}>Almost there!</p>
-                  <p className="text-gray-600" style={{ fontSize: '0.85rem' }}>
+                  <p className="text-gray-800 mb-1" style={{ fontSize: 'var(--text-xs)', fontWeight: 700 }}>Almost there!</p>
+                  <p className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>
                     Create a free account to confirm payment securely via EcoCash escrow.
                   </p>
                 </div>
@@ -288,7 +288,7 @@ export function CartDrawer() {
             {/* Verified trust line */}
             <div className="flex items-center justify-center gap-1.5 mt-3">
               <ShieldCheck className="w-3.5 h-3.5 text-brand-green" />
-              <span className="text-gray-600" style={{ fontSize: '0.8rem' }}>
+              <span className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>
                 Funds held in escrow until delivery confirmed by DHL / InDrive
               </span>
             </div>

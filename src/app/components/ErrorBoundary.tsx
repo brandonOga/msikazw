@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mb-5">
             <AlertTriangle className="w-7 h-7 text-red-500" />
           </div>
-          <h2 className="text-xl text-gray-900 mb-2" style={{ fontWeight: 800 }}>
+          <h2 className="text-h4 text-gray-900 mb-2" style={{ fontWeight: 800 }}>
             Something went wrong
           </h2>
           <p className="text-sm text-gray-500 mb-6 max-w-sm">

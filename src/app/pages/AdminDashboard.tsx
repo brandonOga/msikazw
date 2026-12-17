@@ -80,7 +80,7 @@ const EmptyState = ({ icon: Icon, title, sub }: { icon: React.ElementType; title
       <Icon className="w-6 h-6 text-gray-500" />
     </div>
     <p className="text-gray-700 text-sm mb-1" style={{ fontWeight: 700 }}>{title}</p>
-    <p className="text-gray-600 text-[13px] max-w-xs">{sub}</p>
+    <p className="text-gray-600 text-xs max-w-xs">{sub}</p>
   </div>
 );
 
@@ -293,7 +293,7 @@ export const AdminDashboard = () => {
     }`;
 
   const TH = ({ label }: { label: string }) => (
-    <p className="text-[13px] text-gray-600" style={{ fontWeight: 700 }}>{label}</p>
+    <p className="text-xs text-gray-600" style={{ fontWeight: 700 }}>{label}</p>
   );
 
   return (
@@ -303,13 +303,13 @@ export const AdminDashboard = () => {
       <div className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-200 px-4 py-2 flex gap-2 overflow-x-auto">
         {NAV.map(n => (
           <button key={n.id} onClick={() => navTo(n.id)}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[13px] whitespace-nowrap cursor-pointer border-none transition-all"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs whitespace-nowrap cursor-pointer border-none transition-all"
             style={{ background: view === n.id ? 'var(--color-brand-black)' : 'var(--color-gray-100)', color: view === n.id ? '#fff' : 'var(--color-gray-500)', fontWeight: view === n.id ? 700 : 500 }}
           >
             <n.Icon className="w-3 h-3" />{n.label}
-            {n.id === 'stores' && pendingCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: '0.55rem', fontWeight: 700, background: 'var(--color-brand-red)' }}>{pendingCount}</span>}
-            {n.id === 'disputes' && openDisputeCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: '0.55rem', fontWeight: 700, background: 'var(--color-brand-red)' }}>{openDisputeCount}</span>}
-            {n.id === 'notifications' && unreadCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: '0.55rem', fontWeight: 700, background: 'var(--color-brand-red)' }}>{unreadCount}</span>}
+            {n.id === 'stores' && pendingCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{pendingCount}</span>}
+            {n.id === 'disputes' && openDisputeCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{openDisputeCount}</span>}
+            {n.id === 'notifications' && unreadCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{unreadCount}</span>}
           </button>
         ))}
       </div>
@@ -319,7 +319,7 @@ export const AdminDashboard = () => {
         style={{ top: ADMIN_HEADER_H, height: `calc(100vh - ${ADMIN_HEADER_H}px)` }}>
         <div className="p-6 border-b border-gray-200">
           <h1 className="pg-h1">Admin</h1>
-          <p className="text-[13px] text-gray-600 mt-0.5">Marketplace Control</p>
+          <p className="text-xs text-gray-600 mt-0.5">Marketplace Control</p>
         </div>
         <nav className="p-4 space-y-0.5 overflow-y-auto flex-1">
           {NAV.map(n => (
@@ -329,9 +329,9 @@ export const AdminDashboard = () => {
             >
               <n.Icon className="w-4 h-4" />
               <span className="flex-1">{n.label}</span>
-              {n.id === 'stores' && pendingCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: '0.8rem', fontWeight: 700, background: 'var(--color-brand-red)' }}>{pendingCount}</span>}
-              {n.id === 'disputes' && openDisputeCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: '0.8rem', fontWeight: 700, background: 'var(--color-brand-red)' }}>{openDisputeCount}</span>}
-              {n.id === 'notifications' && unreadCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: '0.8rem', fontWeight: 700, background: 'var(--color-brand-red)' }}>{unreadCount}</span>}
+              {n.id === 'stores' && pendingCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{pendingCount}</span>}
+              {n.id === 'disputes' && openDisputeCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{openDisputeCount}</span>}
+              {n.id === 'notifications' && unreadCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{unreadCount}</span>}
             </button>
           ))}
         </nav>
@@ -354,7 +354,7 @@ export const AdminDashboard = () => {
               ].map(s => (
                 <div key={s.label} className="pg-card p-5">
                   <div className="flex items-center justify-between mb-3">
-                    <p className="text-[13px] text-gray-600" style={{ fontWeight: 600 }}>{s.label}</p>
+                    <p className="text-xs text-gray-600" style={{ fontWeight: 600 }}>{s.label}</p>
                   </div>
                   <p className="pg-num">{s.value}</p>
                 </div>
@@ -366,18 +366,18 @@ export const AdminDashboard = () => {
               <div className="pg-card p-5">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="pg-h3">GMV — last 7 days</h3>
-                  <p className="text-[13px] text-gray-600">USD</p>
+                  <p className="text-xs text-gray-600">USD</p>
                 </div>
                 {chartData.length === 0 ? (
                   <div className="flex items-center justify-center" style={{ height: 120 }}>
-                    <p className="text-[13px] text-gray-600">No sales data yet</p>
+                    <p className="text-xs text-gray-600">No sales data yet</p>
                   </div>
                 ) : (
                   <div className="flex items-end gap-2" style={{ height: 120 }}>
                     {chartData.map((d, i) => (
                       <div key={d.label} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
                         <div className="w-full rounded-t" style={{ height: chartMax > 0 ? `${(d.value / chartMax) * 96}px` : '2px', background: i === chartData.length - 1 ? 'var(--color-brand-green)' : 'color-mix(in srgb, var(--color-brand-green) 20%, transparent)', minHeight: 2 }} />
-                        <span className="text-gray-600" style={{ fontSize: 10 }}>{d.label}</span>
+                        <span className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>{d.label}</span>
                       </div>
                     ))}
                   </div>
@@ -393,12 +393,12 @@ export const AdminDashboard = () => {
                   <div className="flex flex-col gap-3">
                     {applications.slice(0, 5).map(a => (
                       <div key={a.id} className="flex items-center gap-3">
-                        {a.logo ? <img src={a.logo} alt={a.businessName} className="w-8 h-8 rounded-full object-cover flex-shrink-0" /> : <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white flex-shrink-0" style={{ fontWeight: 700, fontSize: '0.8rem' }}>{a.businessName.charAt(0)}</div>}
+                        {a.logo ? <img src={a.logo} alt={a.businessName} className="w-8 h-8 rounded-full object-cover flex-shrink-0" /> : <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white flex-shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>{a.businessName.charAt(0)}</div>}
                         <div className="flex-1 min-w-0">
-                          <p className="text-[13px] text-gray-900 truncate" style={{ fontWeight: 600 }}>{a.businessName}</p>
-                          <p className="text-[13px] text-gray-600">{a.sellerName} · {a.city}</p>
+                          <p className="text-xs text-gray-900 truncate" style={{ fontWeight: 600 }}>{a.businessName}</p>
+                          <p className="text-xs text-gray-600">{a.sellerName} · {a.city}</p>
                         </div>
-                        <span className={`px-2 py-0.5 rounded-full text-[13px] capitalize ${appStatusCls(a.status)}`} style={{ fontWeight: 700 }}>{a.status}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-xs capitalize ${appStatusCls(a.status)}`} style={{ fontWeight: 700 }}>{a.status}</span>
                       </div>
                     ))}
                   </div>
@@ -425,11 +425,11 @@ export const AdminDashboard = () => {
                   const cancelledPct = pct(cancelled);
                   return (
                     <div className="flex items-center gap-4">
-                      <div className="w-20 h-20 rounded-full flex-shrink-0 flex items-center justify-center"
+                      <div className="w-24 h-24 rounded-full flex-shrink-0 flex items-center justify-center"
                         style={{ background: `conic-gradient(var(--color-brand-green) 0% ${deliveredPct}%, var(--color-brand-yellow) ${deliveredPct}% ${deliveredPct + confirmedPct}%, var(--color-brand-red) ${deliveredPct + confirmedPct}% ${deliveredPct + confirmedPct + cancelledPct}%, var(--color-gray-300) ${deliveredPct + confirmedPct + cancelledPct}% 100%)` }}>
-                        <div className="w-12 h-12 bg-white rounded-full flex flex-col items-center justify-center">
-                          <span className="text-gray-900 leading-none" style={{ fontSize: 13, fontWeight: 800 }}>{total}</span>
-                          <span className="text-gray-600" style={{ fontSize: 9 }}>orders</span>
+                        <div className="w-[68px] h-[68px] bg-white rounded-full flex flex-col items-center justify-center">
+                          <span className="text-gray-900 leading-none" style={{ fontSize: 'var(--text-xs)', fontWeight: 800 }}>{total}</span>
+                          <span className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>orders</span>
                         </div>
                       </div>
                       <div className="flex flex-col gap-2 flex-1">
@@ -439,7 +439,7 @@ export const AdminDashboard = () => {
                           { label: 'Pending',   pct: pendingPct,   color: 'var(--color-gray-300)' },
                           { label: 'Cancelled', pct: cancelledPct, color: 'var(--color-brand-red)' },
                         ].map(l => (
-                          <div key={l.label} className="flex items-center justify-between text-[13px]">
+                          <div key={l.label} className="flex items-center justify-between text-xs">
                             <div className="flex items-center gap-1.5">
                               <div className="w-2 h-2 rounded-full" style={{ background: l.color }} />
                               <span className="text-gray-600">{l.label}</span>
@@ -462,7 +462,7 @@ export const AdminDashboard = () => {
                   <div className="flex flex-col gap-3">
                     {applications.filter(a => a.status === 'approved').slice(0, 5).map((a, i, arr) => (
                       <div key={a.id}>
-                        <div className="flex justify-between text-[13px] mb-1">
+                        <div className="flex justify-between text-xs mb-1">
                           <span className="text-gray-900 truncate mr-2" style={{ fontWeight: 600 }}>{a.businessName}</span>
                         </div>
                         <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -492,7 +492,7 @@ export const AdminDashboard = () => {
                         { label: 'Admins',  count: adms,    color: 'var(--color-gray-500)' },
                       ].map(r => (
                         <div key={r.label}>
-                          <div className="flex justify-between text-[13px] mb-1">
+                          <div className="flex justify-between text-xs mb-1">
                             <span className="text-gray-600">{r.label}</span>
                             <span className="text-gray-900" style={{ fontWeight: 700 }}>{r.count}</span>
                           </div>
@@ -501,7 +501,7 @@ export const AdminDashboard = () => {
                           </div>
                         </div>
                       ))}
-                      <p className="text-[13px] text-gray-600 mt-1">Total: {total} users</p>
+                      <p className="text-xs text-gray-600 mt-1">Total: {total} users</p>
                     </div>
                   );
                 })()}
@@ -535,13 +535,13 @@ export const AdminDashboard = () => {
                   ) : filteredStores.map(app => (
                     <div key={app.id} className="px-5 py-4 grid grid-cols-6 gap-4 items-center border-b border-gray-200 last:border-0 hover:bg-gray-50/50 transition-colors">
                       <div className="flex items-center gap-2">
-                        {app.logo ? <img src={app.logo} alt={app.businessName} className="w-8 h-8 rounded-full object-cover shrink-0" /> : <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white shrink-0" style={{ fontWeight: 700, fontSize: '0.8rem' }}>{app.businessName.charAt(0)}</div>}
+                        {app.logo ? <img src={app.logo} alt={app.businessName} className="w-8 h-8 rounded-full object-cover shrink-0" /> : <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>{app.businessName.charAt(0)}</div>}
                         <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{app.businessName}</p>
                       </div>
                       <p className="text-sm text-gray-700 truncate">{app.sellerName}</p>
                       <p className="text-sm text-gray-600">{app.city || '—'}</p>
-                      <p className="text-[13px] text-gray-600 truncate">{app.category || '—'}</p>
-                      <span className={`px-2.5 py-1 rounded-full text-[13px] capitalize w-fit ${appStatusCls(app.status)}`} style={{ fontWeight: 700 }}>{app.status}</span>
+                      <p className="text-xs text-gray-600 truncate">{app.category || '—'}</p>
+                      <span className={`px-2.5 py-1 rounded-full text-xs capitalize w-fit ${appStatusCls(app.status)}`} style={{ fontWeight: 700 }}>{app.status}</span>
                       <button onClick={() => setSelectedApp(app)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-brand-green hover:bg-brand-green/5 transition-colors border-none bg-transparent cursor-pointer" style={{ fontWeight: 600 }}>
                         <Eye className="w-3.5 h-3.5" /> Review
                       </button>
@@ -561,12 +561,12 @@ export const AdminDashboard = () => {
             </button>
             <div className="max-w-2xl">
               <div className="flex items-center gap-4 mb-6">
-                {selectedApp.logo ? <img src={selectedApp.logo} alt={selectedApp.businessName} className="w-14 h-14 rounded-2xl object-cover" /> : <div className="w-14 h-14 rounded-2xl bg-brand-green flex items-center justify-center text-white" style={{ fontWeight: 800, fontSize: '1.3rem' }}>{selectedApp.sellerName.charAt(0)}</div>}
+                {selectedApp.logo ? <img src={selectedApp.logo} alt={selectedApp.businessName} className="w-14 h-14 rounded-2xl object-cover" /> : <div className="w-14 h-14 rounded-2xl bg-brand-green flex items-center justify-center text-white" style={{ fontWeight: 800, fontSize: 'var(--text-h4)' }}>{selectedApp.sellerName.charAt(0)}</div>}
                 <div>
                   <h2 className="pg-h2">{selectedApp.businessName}</h2>
                   <p className="text-sm text-gray-600">by {selectedApp.sellerName} · Applied {selectedApp.submittedAt}</p>
                 </div>
-                <span className={`ml-auto px-3 py-1 rounded-full text-[13px] capitalize ${appStatusCls(selectedApp.status)}`} style={{ fontWeight: 700 }}>{selectedApp.status}</span>
+                <span className={`ml-auto px-3 py-1 rounded-full text-xs capitalize ${appStatusCls(selectedApp.status)}`} style={{ fontWeight: 700 }}>{selectedApp.status}</span>
               </div>
               <div className="pg-card p-6 mb-6">
                 <div className="grid grid-cols-2 gap-4 mb-4">
@@ -579,24 +579,24 @@ export const AdminDashboard = () => {
                     <div key={f.label} className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center shrink-0"><f.Icon className="w-3.5 h-3.5 text-gray-500" /></div>
                       <div>
-                        <p className="text-[11px] text-gray-600">{f.label}</p>
+                        <p className="text-xs text-gray-600">{f.label}</p>
                         <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{f.value}</p>
                       </div>
                     </div>
                   ))}
                 </div>
                 <div className="pt-4 border-t border-gray-100">
-                  <p className="text-[11px] text-gray-600 mb-1">Category</p>
+                  <p className="text-xs text-gray-600 mb-1">Category</p>
                   <p className="text-sm text-gray-900 mb-3" style={{ fontWeight: 600 }}>{selectedApp.category || '—'}</p>
-                  <p className="text-[11px] text-gray-600 mb-1">Description</p>
+                  <p className="text-xs text-gray-600 mb-1">Description</p>
                   <p className="text-sm text-gray-600 leading-relaxed">{selectedApp.description || 'No description provided.'}</p>
                 </div>
                 {selectedApp.documents.length > 0 && (
                   <div className="pt-4 mt-4 border-t border-gray-100">
-                    <p className="text-[11px] text-gray-600 mb-2">Documents ({selectedApp.documents.length})</p>
+                    <p className="text-xs text-gray-600 mb-2">Documents ({selectedApp.documents.length})</p>
                     <div className="flex gap-2 flex-wrap">
                       {selectedApp.documents.map(d => (
-                        <span key={d} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-[13px] text-gray-700" style={{ fontWeight: 600 }}>
+                        <span key={d} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-700" style={{ fontWeight: 600 }}>
                           <FileText className="w-3 h-3 text-gray-500" /> {d}
                         </span>
                       ))}
@@ -652,13 +652,13 @@ export const AdminDashboard = () => {
                   ) : filteredUsers.map(u => (
                     <div key={u.id} className="px-5 py-4 grid grid-cols-5 gap-4 items-center border-b border-gray-200 last:border-0 hover:bg-gray-50/50 transition-colors">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white shrink-0" style={{ fontWeight: 700, fontSize: '0.8rem' }}>{u.name.charAt(0)}</div>
+                        <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>{u.name.charAt(0)}</div>
                         <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{u.name}</p>
                       </div>
                       <p className="text-sm text-gray-600 truncate">{u.email || '—'}</p>
                       <p className="text-sm text-gray-600">{u.city || '—'}</p>
-                      <span className={`px-2.5 py-1 rounded-full text-[13px] capitalize w-fit ${userRoleCls(u.role)}`} style={{ fontWeight: 700 }}>{u.role}</span>
-                      <p className="text-[13px] text-gray-600">{u.createdAt}</p>
+                      <span className={`px-2.5 py-1 rounded-full text-xs capitalize w-fit ${userRoleCls(u.role)}`} style={{ fontWeight: 700 }}>{u.role}</span>
+                      <p className="text-xs text-gray-600">{u.createdAt}</p>
                     </div>
                   ))}
                 </div>
@@ -695,8 +695,8 @@ export const AdminDashboard = () => {
                       <p className="text-sm text-gray-700 truncate">{o.buyer}</p>
                       <p className="text-sm text-gray-700 truncate">{o.seller}</p>
                       <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>${o.amount.toFixed(2)}</p>
-                      <span className={`px-2.5 py-1 rounded-full text-[13px] capitalize w-fit ${orderStatusCls(o.status)}`} style={{ fontWeight: 700 }}>{o.status}</span>
-                      <span className="px-2.5 py-1 rounded-full text-[13px] capitalize w-fit text-gray-600 bg-gray-100" style={{ fontWeight: 700 }}>{o.escrowStatus.replace(/_/g, ' ')}</span>
+                      <span className={`px-2.5 py-1 rounded-full text-xs capitalize w-fit ${orderStatusCls(o.status)}`} style={{ fontWeight: 700 }}>{o.status}</span>
+                      <span className="px-2.5 py-1 rounded-full text-xs capitalize w-fit text-gray-600 bg-gray-100" style={{ fontWeight: 700 }}>{o.escrowStatus.replace(/_/g, ' ')}</span>
                     </div>
                   ))}
                 </div>
@@ -722,8 +722,8 @@ export const AdminDashboard = () => {
                   <p className="text-sm text-gray-900 font-mono" style={{ fontWeight: 700 }}>{d.orderId}</p>
                   <p className="text-sm text-gray-700">{d.buyerName}</p>
                   <p className="text-sm text-gray-700">{d.sellerName}</p>
-                  <p className="text-[13px] text-gray-600">{REASON_LABELS[d.reason] || d.reason}</p>
-                  <span className={`px-2.5 py-1 rounded-full text-[13px] w-fit ${disputeCls(d.status)}`} style={{ fontWeight: 700 }}>{d.status.replace(/_/g, ' ')}</span>
+                  <p className="text-xs text-gray-600">{REASON_LABELS[d.reason] || d.reason}</p>
+                  <span className={`px-2.5 py-1 rounded-full text-xs w-fit ${disputeCls(d.status)}`} style={{ fontWeight: 700 }}>{d.status.replace(/_/g, ' ')}</span>
                   <button onClick={() => setSelectedDispute(d)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-brand-green hover:bg-brand-green/5 transition-colors border-none bg-transparent cursor-pointer" style={{ fontWeight: 600 }}>
                     <Eye className="w-3.5 h-3.5" /> View
                   </button>
@@ -746,24 +746,24 @@ export const AdminDashboard = () => {
                 <h2 className="pg-h2">Dispute: {selectedDispute.orderId}</h2>
                 <p className="text-sm text-gray-600">Filed {selectedDispute.createdAt} · ${selectedDispute.amount} at stake</p>
               </div>
-              <span className={`px-3 py-1 rounded-full text-[13px] ${disputeCls(selectedDispute.status)}`} style={{ fontWeight: 700 }}>{selectedDispute.status.replace(/_/g, ' ')}</span>
+              <span className={`px-3 py-1 rounded-full text-xs ${disputeCls(selectedDispute.status)}`} style={{ fontWeight: 700 }}>{selectedDispute.status.replace(/_/g, ' ')}</span>
             </div>
             <div className="pg-card p-6 mb-6">
               <div className="grid grid-cols-2 gap-4 mb-4">
-                <div><p className="text-[11px] text-gray-600 mb-0.5">Buyer</p><p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{selectedDispute.buyerName}</p></div>
-                <div><p className="text-[11px] text-gray-600 mb-0.5">Seller</p><p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{selectedDispute.sellerName}</p></div>
+                <div><p className="text-xs text-gray-600 mb-0.5">Buyer</p><p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{selectedDispute.buyerName}</p></div>
+                <div><p className="text-xs text-gray-600 mb-0.5">Seller</p><p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{selectedDispute.sellerName}</p></div>
               </div>
               <div className="mb-4">
-                <p className="text-[11px] text-gray-600 mb-0.5">Reason</p>
+                <p className="text-xs text-gray-600 mb-0.5">Reason</p>
                 <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{REASON_LABELS[selectedDispute.reason] || selectedDispute.reason}</p>
               </div>
               <div className="p-3 bg-gray-50 rounded-xl">
-                <p className="text-[11px] text-gray-600 mb-1">Buyer's Description</p>
+                <p className="text-xs text-gray-600 mb-1">Buyer's Description</p>
                 <p className="text-sm text-gray-700 leading-relaxed">{selectedDispute.description}</p>
               </div>
               {selectedDispute.resolution && (
                 <div className="mt-4 p-3 rounded-xl" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
-                  <p className="text-[11px] text-brand-green mb-1" style={{ fontWeight: 700 }}>Resolution</p>
+                  <p className="text-xs text-brand-green mb-1" style={{ fontWeight: 700 }}>Resolution</p>
                   <p className="text-sm text-gray-700">{selectedDispute.resolution}</p>
                 </div>
               )}
@@ -801,10 +801,10 @@ export const AdminDashboard = () => {
                 { label: 'USD → ZiG Rate', value: '1 : 360', editable: true },
               ].map(s => (
                 <div key={s.label} className="pg-card p-5">
-                  <p className="text-[13px] text-gray-600 mb-2" style={{ fontWeight: 600 }}>{s.label}</p>
+                  <p className="text-xs text-gray-600 mb-2" style={{ fontWeight: 600 }}>{s.label}</p>
                   <div className="flex items-center gap-2">
                     <p className="pg-num">{s.value}</p>
-                    {s.editable && <button className="text-[13px] text-brand-green border-none bg-transparent cursor-pointer p-0" style={{ fontWeight: 600 }}>edit</button>}
+                    {s.editable && <button className="text-xs text-brand-green border-none bg-transparent cursor-pointer p-0" style={{ fontWeight: 600 }}>edit</button>}
                   </div>
                 </div>
               ))}
@@ -839,7 +839,7 @@ export const AdminDashboard = () => {
                     <div key={s.label} className="flex items-center justify-between gap-4">
                       <div className="min-w-0">
                         <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{s.label}</p>
-                        <p className="text-[13px] text-gray-600 mt-0.5">{s.sub}</p>
+                        <p className="text-xs text-gray-600 mt-0.5">{s.sub}</p>
                       </div>
                       <Toggle val={s.val} set={s.set} />
                     </div>
@@ -847,14 +847,14 @@ export const AdminDashboard = () => {
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Escrow auto-release</p>
-                      <p className="text-[13px] text-gray-600 mt-0.5">Days after delivery before auto-release</p>
+                      <p className="text-xs text-gray-600 mt-0.5">Days after delivery before auto-release</p>
                     </div>
                     <input value={autoReleaseDays} onChange={e => setAutoReleaseDays(e.target.value)} className="w-14 text-center px-2 py-1.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black" style={{ fontWeight: 600 }} />
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Platform commission</p>
-                      <p className="text-[13px] text-gray-600 mt-0.5">Percentage taken per completed sale</p>
+                      <p className="text-xs text-gray-600 mt-0.5">Percentage taken per completed sale</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <input value={commissionPct} onChange={e => setCommissionPct(e.target.value)} className="w-14 text-center px-2 py-1.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black" style={{ fontWeight: 600 }} />
@@ -877,13 +877,13 @@ export const AdminDashboard = () => {
                     { label: 'Confirm new password', val: pwConfirm, set: setPwConfirm },
                   ].map(f => (
                     <div key={f.label}>
-                      <label className="block text-[13px] text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>{f.label}</label>
+                      <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>{f.label}</label>
                       <input type="password" value={f.val} onChange={e => f.set(e.target.value)} placeholder="••••••••"
                         className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black transition-colors" />
                     </div>
                   ))}
-                  {pwError   && <p className="text-[13px] text-brand-red" style={{ fontWeight: 600 }}>{pwError}</p>}
-                  {pwSuccess && <p className="text-[13px] text-brand-green" style={{ fontWeight: 600 }}>Password updated successfully.</p>}
+                  {pwError   && <p className="text-xs text-brand-red" style={{ fontWeight: 600 }}>{pwError}</p>}
+                  {pwSuccess && <p className="text-xs text-brand-green" style={{ fontWeight: 600 }}>Password updated successfully.</p>}
                   <button onClick={handleSavePassword} className="pg-btn self-start mt-1">
                     Update Password
                   </button>
@@ -896,7 +896,7 @@ export const AdminDashboard = () => {
                   <h3 className="pg-h3">Admin Roles</h3>
                   <button
                     onClick={() => { setAddAdminOpen(true); setAddAdminEmail(''); setAddAdminError(''); }}
-                    className="flex items-center gap-1.5 text-[13px] text-brand-green border border-brand-green/30 bg-brand-green/5 hover:bg-brand-green/10 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs text-brand-green border border-brand-green/30 bg-brand-green/5 hover:bg-brand-green/10 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
                     style={{ fontWeight: 600 }}
                   >
                     <UserPlus className="w-3.5 h-3.5" /> Add Admin
@@ -909,16 +909,16 @@ export const AdminDashboard = () => {
                     {admins.map(r => (
                       <div key={r.id} className="flex items-center justify-between py-3 border-t border-gray-100 gap-4">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white flex-shrink-0" style={{ fontWeight: 700, fontSize: '0.8rem' }}>{r.name.charAt(0)}</div>
+                          <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white flex-shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>{r.name.charAt(0)}</div>
                           <div className="min-w-0">
                             <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{r.name}</p>
-                            <p className="text-[13px] text-gray-600 truncate">{r.email}</p>
+                            <p className="text-xs text-gray-600 truncate">{r.email}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3 flex-shrink-0">
-                          <span className="px-2.5 py-1 rounded-full text-[13px] text-brand-green bg-brand-green/10" style={{ fontWeight: 700 }}>{r.role}</span>
+                          <span className="px-2.5 py-1 rounded-full text-xs text-brand-green bg-brand-green/10" style={{ fontWeight: 700 }}>{r.role}</span>
                           {r.id !== user?.id && (
-                            <button onClick={() => handleRemoveAdmin(r.id)} className="text-[13px] text-brand-red hover:text-red-700 border-none bg-transparent cursor-pointer p-0" style={{ fontWeight: 600 }}>Remove</button>
+                            <button onClick={() => handleRemoveAdmin(r.id)} className="text-xs text-brand-red hover:text-red-700 border-none bg-transparent cursor-pointer p-0" style={{ fontWeight: 600 }}>Remove</button>
                           )}
                         </div>
                       </div>
@@ -955,7 +955,7 @@ export const AdminDashboard = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={markAllRead}
-                    className="text-[13px] px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
+                    className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
                     style={{ fontWeight: 600 }}
                   >
                     Mark all read
@@ -975,7 +975,7 @@ export const AdminDashboard = () => {
                   <button
                     key={f.id}
                     onClick={() => setNotifFilter(f.id)}
-                    className="px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer border-none"
+                    className="px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer border-none"
                     style={{
                       background: notifFilter === f.id ? 'var(--color-brand-green)' : 'var(--color-gray-100)',
                       color: notifFilter === f.id ? '#fff' : 'var(--color-gray-500)',
@@ -1011,12 +1011,12 @@ export const AdminDashboard = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                             <p className="text-sm text-gray-900 truncate" style={{ fontWeight: n.read ? 500 : 700 }}>{n.title}</p>
-                            <span className="px-2 py-0.5 rounded-full shrink-0" style={{ fontSize: '0.8rem', fontWeight: 700, background: badge.bg, color: badge.color }}>
+                            <span className="px-2 py-0.5 rounded-full shrink-0" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: badge.bg, color: badge.color }}>
                               {badge.label}
                             </span>
                           </div>
                           <p className="text-sm text-gray-600 leading-relaxed">{n.body}</p>
-                          <p className="text-[13px] text-gray-600 mt-1">{n.time}</p>
+                          <p className="text-xs text-gray-600 mt-1">{n.time}</p>
                         </div>
                         {goesToStores && <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />}
                       </button>
@@ -1042,20 +1042,20 @@ export const AdminDashboard = () => {
             </div>
             <div className="flex flex-col gap-4">
               <div>
-                <label className="block text-[13px] text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Full name</label>
+                <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Full name</label>
                 <input type="text" value={addAdminName} onChange={e => { setAddAdminName(e.target.value); setAddAdminError(''); }}
                   placeholder="e.g. Rudo Chirairo"
                   className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black transition-colors"
                   autoFocus />
               </div>
               <div>
-                <label className="block text-[13px] text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Email</label>
+                <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Email</label>
                 <input type="email" value={addAdminEmail} onChange={e => { setAddAdminEmail(e.target.value); setAddAdminError(''); }}
                   placeholder="name@msika.co.zw"
                   className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black transition-colors" />
               </div>
               <div>
-                <label className="block text-[13px] text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Role</label>
+                <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Role</label>
                 <div className="flex flex-wrap gap-2">
                   {['Super Admin', 'Finance', 'Moderator', 'Support'].map(r => (
                     <button key={r} type="button" onClick={() => setAddAdminRole(r)}
@@ -1067,12 +1067,12 @@ export const AdminDashboard = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-[13px] text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Temporary password</label>
+                <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Temporary password</label>
                 <input type="password" value={addAdminPassword} onChange={e => { setAddAdminPassword(e.target.value); setAddAdminError(''); }}
                   placeholder="Set a temporary password"
                   className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black transition-colors" />
               </div>
-              {addAdminError && <p className="text-[13px] text-brand-red" style={{ fontWeight: 600 }}>{addAdminError}</p>}
+              {addAdminError && <p className="text-xs text-brand-red" style={{ fontWeight: 600 }}>{addAdminError}</p>}
             </div>
             <div className="flex gap-2 mt-5">
               <button onClick={() => setAddAdminOpen(false)} className="flex-1 py-2.5 border border-gray-200 text-gray-700 rounded-xl text-sm cursor-pointer bg-white hover:bg-gray-50 transition-colors" style={{ fontWeight: 600 }}>Cancel</button>

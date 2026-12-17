@@ -13,7 +13,7 @@
 .pc-photos img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .pc:hover .pc-photos img { transform: scale(1.1); }
 
-.pc-tag { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 7px 10px 6px; border-radius: 9px; background: #fff; font: 800 18px/1 var(--font-display); text-transform: uppercase; pointer-events: none; }
+.pc-tag { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 7px 10px 6px; border-radius: 9px; background: #fff; font: 800 var(--text-badge)/1 var(--font-display); text-transform: uppercase; pointer-events: none; }
 .pc-tag-discount { background: var(--color-brand-yellow); }
 
 .pc-save { position: absolute; z-index: 3; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #fff; transition: transform .15s, color .2s; }
@@ -36,7 +36,7 @@
 .pc-buy::before, .pc-buy::after { content: ''; position: absolute; width: 18px; height: 18px; background: radial-gradient(circle at 0 0, transparent 17.5px, #fff 18px); }
 .pc-buy::before { right: 0; bottom: calc(100% - 1px); }
 .pc-buy::after { bottom: 0; right: calc(100% - 1px); }
-.pc-add, .pc-step { display: flex; align-items: center; height: 48px; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 700; }
+.pc-add, .pc-step { display: flex; align-items: center; height: 48px; border-radius: 14px; color: #fff; font-size: var(--text-sm); font-weight: 700; }
 .pc-add { gap: 9px; padding: 0 18px 0 15px; background: var(--color-brand-black); white-space: nowrap; transition: background-color .2s, color .2s; }
 .pc-add:hover, .pc:hover .pc-add { background: var(--color-brand-green-dark); }
 .pc-add svg, .pc-step svg { width: 19px; height: 19px; stroke-width: 2.2; }
@@ -50,9 +50,9 @@
 .pc-step output { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 
 .pc-info { flex: 1; display: flex; flex-direction: column; padding: 14px 6px 0; }
-.pc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 900 44px/.9 var(--font-display); letter-spacing: -.01em; }
-.pc-price s { font: 500 16px/1 var(--font-sans); letter-spacing: 0; color: var(--color-gray-500); }
-.pc-name { margin-top: 18px; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; transition: color .2s; }
+.pc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 900 var(--text-price)/.9 var(--font-display); letter-spacing: -.01em; }
+.pc-price s { font: 500 var(--text-base)/1 var(--font-sans); letter-spacing: 0; color: var(--color-gray-500); }
+.pc-name { margin-top: 18px; font-family: var(--font-sans); text-transform: none; font-size: var(--text-base); font-weight: 600; line-height: 1.35; text-wrap: balance; transition: color .2s; }
 .pc:hover .pc-name { color: var(--color-brand-green-dark); }
 .pc-name a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 /* Makes the whole card open the product */
@@ -60,27 +60,27 @@
 .pc-name a:focus-visible { outline: none; }
 .pc-name a:focus-visible::after { outline: 3px solid var(--color-brand-green); outline-offset: 2px; }
 .hp-green .pc-name a:focus-visible::after { outline-color: var(--color-brand-yellow); }
-.pc-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 8px; font-size: 14px; color: var(--color-gray-600); }
+.pc-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 8px; font-size: var(--text-sm); color: var(--color-gray-600); }
 .pc-seller { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-rating { flex: none; display: flex; align-items: center; gap: 5px; font-weight: 600; color: var(--color-brand-black); }
 .pc-rating svg { width: 15px; height: 15px; fill: var(--color-star); stroke: none; }
-.pc-rating small { font-size: 14px; font-weight: 400; color: var(--color-gray-600); }
+.pc-rating small { font-size: var(--text-sm); font-weight: 400; color: var(--color-gray-600); }
 
 .pc-out .pc-photos img { filter: grayscale(1); opacity: .55; }
 .pc-out .pc-price { color: var(--color-gray-500); }
 
 /* Narrow cards, such as two across on a phone */
 @container (max-width: 210px) {
-  .pc-tag { top: 8px; left: 8px; padding: 6px 8px 5px; font-size: 16px; }
+  .pc-tag { top: 8px; left: 8px; padding: 6px 8px 5px; font-size: var(--text-base); }
   .pc-save { top: 4px; right: 4px; }
   .pc-dots { bottom: 10px; left: 8px; }
   .pc-add { justify-content: center; width: 48px; padding: 0; }
   .pc-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .pc-step button { width: 40px; }
-  .pc-price { font-size: 28px; gap: 4px 7px; }
-  .pc-price s { font-size: 14px; }
-  .pc-name { margin-top: 12px; font-size: 15px; }
-  .pc-meta { font-size: 13px; }
+  .pc-price { font-size: var(--text-price-sm); gap: 4px 7px; }
+  .pc-price s { font-size: var(--text-sm); }
+  .pc-name { margin-top: 12px; font-size: var(--text-sm); }
+  .pc-meta { font-size: var(--text-xs); }
   .pc-rating small { display: none; }
 }
 

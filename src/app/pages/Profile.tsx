@@ -200,7 +200,7 @@ function NotifsPanel({ onClose }: { onClose: () => void }) {
                 <div>
                   <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{n.title}</p>
                   <p className="text-sm text-gray-600 mt-0.5">{n.body}</p>
-                  <p className="text-[13px] text-gray-600 mt-1">{n.time}</p>
+                  <p className="text-xs text-gray-600 mt-1">{n.time}</p>
                 </div>
               </div>
             </div>
@@ -280,7 +280,7 @@ export function Profile() {
           <div>
             <div className="pg-card p-5 mb-4">
               <div className="flex items-start justify-between mb-4">
-                <div className="w-14 h-14 rounded-2xl bg-brand-green-dark flex items-center justify-center text-white text-xl" style={{ fontWeight: 800 }}>
+                <div className="w-14 h-14 rounded-2xl bg-brand-green-dark flex items-center justify-center text-white text-h4" style={{ fontWeight: 800 }}>
                   {(user?.name || 'T').charAt(0)}
                 </div>
                 <button

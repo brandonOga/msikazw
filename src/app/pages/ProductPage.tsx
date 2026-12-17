@@ -479,7 +479,7 @@ export const ProductPage = () => {
               <h2 className="pg-h2 mb-8">Sold by</h2>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center border border-gray-200">
-                  <span className="text-xl font-bold text-gray-600">{product.sellerName?.charAt(0) ?? 'S'}</span>
+                  <span className="text-h4 font-bold text-gray-600">{product.sellerName?.charAt(0) ?? 'S'}</span>
                 </div>
                 <div>
                   <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{product.sellerName}</p>
@@ -539,7 +539,7 @@ export const ProductPage = () => {
                         </div>
                       </div>
                       <p className="text-sm text-gray-600 leading-relaxed">{review.comment}</p>
-                      <p className="text-[13px] text-gray-600 mt-1">{review.date}</p>
+                      <p className="text-xs text-gray-600 mt-1">{review.date}</p>
                     </div>
                   ))}
                 </div>
@@ -562,7 +562,7 @@ export const ProductPage = () => {
                             {review.user.charAt(0)}
                           </div>
                           <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{review.user}</p>
-                          <span className="text-[13px] text-brand-green bg-green-50 px-1.5 py-0.5 rounded" style={{ fontWeight: 600 }}>Verified Buyer</span>
+                          <span className="text-xs text-brand-green bg-green-50 px-1.5 py-0.5 rounded" style={{ fontWeight: 600 }}>Verified Buyer</span>
                         </div>
                         <div className="flex items-center gap-1">
                           {[1,2,3,4,5].map(s => (
@@ -571,7 +571,7 @@ export const ProductPage = () => {
                         </div>
                       </div>
                       <p className="text-sm text-gray-600 leading-relaxed">{review.comment}</p>
-                      <p className="text-[13px] text-gray-600 mt-1">{review.date}</p>
+                      <p className="text-xs text-gray-600 mt-1">{review.date}</p>
                     </div>
                   ))}
                 </div>
@@ -688,7 +688,7 @@ export const ProductPage = () => {
             <img src={product.image} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
             <div className="min-w-0">
               <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 700 }}>{product.name}</p>
-              <p style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
+              <p style={{ fontSize: 'var(--text-sm)', fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
             </div>
           </div>
           <p className="sm:hidden flex-1 text-sm truncate" style={{ fontWeight: 800, color: 'var(--color-brand-green)' }}>{formatPrice(product.price)}</p>
@@ -819,7 +819,7 @@ function QuotationModal({
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : 'Send Quotation Request'}
           </button>
-          <p className="text-[13px] text-gray-600 text-center mt-2">
+          <p className="text-xs text-gray-600 text-center mt-2">
             The seller will respond with a custom price via Msika notifications.
           </p>
         </div>
@@ -856,8 +856,8 @@ function PreOrderModal({
       <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
         <div className="px-6 py-5 text-center" style={{ background: 'var(--color-brand-yellow)' }}>
           <DollarSign className="w-8 h-8 mx-auto mb-2" style={{ color: '#856404' }} />
-          <p style={{ fontWeight: 800, fontSize: '1rem', color: '#856404' }}>Pre-order with Deposit</p>
-          <p style={{ fontSize: '0.8rem', color: '#856404' }}>Reserve this product with 30% down</p>
+          <p style={{ fontWeight: 800, fontSize: 'var(--text-base)', color: '#856404' }}>Pre-order with Deposit</p>
+          <p style={{ fontSize: 'var(--text-xs)', color: '#856404' }}>Reserve this product with 30% down</p>
         </div>
         <div className="px-5 py-5">
           <div className="flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded-xl">
@@ -875,7 +875,7 @@ function PreOrderModal({
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Deposit (30%)</span>
-              <span style={{ fontWeight: 800, color: 'var(--color-brand-green)', fontSize: '0.9rem' }}>{formatPrice(deposit)}</span>
+              <span style={{ fontWeight: 800, color: 'var(--color-brand-green)', fontSize: 'var(--text-sm)' }}>{formatPrice(deposit)}</span>
             </div>
             <div className="border-t border-gray-200 pt-2 flex justify-between text-sm">
               <span className="text-gray-600">Remaining on delivery</span>
@@ -885,7 +885,7 @@ function PreOrderModal({
 
           <div className="flex items-center gap-2 p-3 rounded-lg mb-4" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
             <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
-            <p style={{ fontSize: '0.72rem', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
               Your deposit is held in EcoCash escrow. Refundable if seller can't fulfill.
             </p>
           </div>

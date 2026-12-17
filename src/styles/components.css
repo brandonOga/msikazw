@@ -1,24 +1,28 @@
 /* Shared building blocks: type, buttons, search, sort, cards. Colours, fonts and sizes come from theme.css.
    In the components layer so Tailwind utilities (margins, hidden, w-full) still win. */
 @layer components {
-  /* Type */
-  .pg-h1, .pg-h2, .pg-h3, .pg-num { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; }
-  .pg-h1 { font-size: var(--text-title); line-height: .86; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
-  .pg-h2 { font-size: var(--text-heading); line-height: .9; letter-spacing: -.01em; text-wrap: balance; }
-  .pg-h3 { font-size: var(--text-subheading); line-height: 1; }
+  /* Type. The tags work alone; add a class to give a heading, or any text, another level's look. */
+  :where(h1, h2, h3, h4), .pg-h1, .pg-h2, .pg-h3, .pg-h4, .pg-num { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; }
+  :where(h1), .pg-h1 { font-size: var(--text-h1); line-height: .86; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+  :where(h2), .pg-h2 { font-size: var(--text-h2); line-height: .9; letter-spacing: -.01em; text-wrap: balance; }
+  :where(h3), .pg-h3 { font-size: var(--text-h3); line-height: 1; }
+  :where(h4), .pg-h4 { font-size: var(--text-h4); line-height: 1.05; }
+  :where(h5, h6) { font-family: var(--font-sans); font-weight: 700; line-height: 1.4; }
+  :where(h5) { font-size: var(--text-h5); }
+  :where(h6) { font-size: var(--text-h6); }
   .pg-num { font-size: var(--text-number); line-height: .95; }
-  .pg-compact .pg-h1, .pg-compact .pg-h2 { font-size: 40px; }
-  .pg-compact .pg-h3 { font-size: 24px; }
-  .pg-product-name { font-size: clamp(44px, 4.8vw, 80px); line-height: .9; }
-  .pg-product-price { font-size: 64px; }
+  /* Dashboards use smaller titles at every width */
+  .pg-compact { --text-h1: 40px; --text-h2: 40px; --text-h3: 24px; }
+  .pg-product-name { font-size: var(--text-product); line-height: .9; }
+  .pg-product-price { font-size: var(--text-price-lg); }
 
   /* Buttons */
-  .pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 2px solid var(--color-brand-black); border-radius: var(--radius-control); background: var(--color-brand-black); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
+  .pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 2px solid var(--color-brand-black); border-radius: var(--radius-control); background: var(--color-brand-black); color: #fff; font-size: var(--text-base); font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
   .pg-btn:hover:not(:disabled) { border-color: var(--color-brand-green-dark); background: var(--color-brand-green-dark); }
   .pg-btn:active:not(:disabled) { transform: scale(.98); }
   .pg-btn:disabled { opacity: .5; }
   .pg-btn svg { flex: none; width: 18px; height: 18px; }
-  .pg-btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
+  .pg-btn-sm { min-height: 44px; padding: 0 16px; font-size: var(--text-sm); }
   .pg-btn-green { border-color: var(--color-brand-green-dark); background: var(--color-brand-green-dark); }
   .pg-btn-green:hover:not(:disabled) { border-color: var(--color-brand-black); background: var(--color-brand-black); }
   .pg-btn-line { background: #fff; color: var(--color-brand-black); }
@@ -31,7 +35,7 @@
   /* Surfaces: the product card's shadow instead of grey outlines */
   .pg-card { border-radius: var(--radius-card); background: #fff; box-shadow: var(--shadow-card); }
   .pg-empty { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 96px 20px; text-align: center; }
-  .pg-empty p { max-width: 28rem; font-size: 17px; line-height: 1.55; color: var(--color-gray-600); }
+  .pg-empty p { max-width: 28rem; font-size: var(--text-lg); line-height: 1.55; color: var(--color-gray-600); }
 
   /* Each control has its own shape: search is a grey pill, sort is plain text, buttons are square and black */
   .pg-field { position: relative; display: flex; align-items: center; min-height: 52px; border: 1px solid var(--color-control-border); border-radius: 99px; background: var(--color-gray-100); transition: border-color .2s, background-color .2s, box-shadow .2s; }
@@ -39,13 +43,13 @@
   .pg-field:focus-within { border-color: var(--color-brand-green-dark); background: #fff; box-shadow: 0 0 0 1px var(--color-brand-green-dark); }
   .pg-field-sm { min-height: 44px; }
   .pg-field > svg { flex: none; width: 20px; height: 20px; margin-left: 18px; color: var(--color-gray-600); }
-  .pg-field input { flex: 1; min-width: 0; padding: 0 12px; border: 0; outline: 0; background: none; font-size: 16px; }
+  .pg-field input { flex: 1; min-width: 0; padding: 0 12px; border: 0; outline: 0; background: none; font-size: var(--text-base); }
   .pg-field input::placeholder { color: var(--color-gray-500); }
   .pg-field button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 99px; }
   .pg-field button[type='submit'] { width: auto; padding: 0 24px; }
-  .pg-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--color-brand-yellow); color: var(--color-brand-black); font-size: 14px; font-weight: 700; }
-  .pg-sort { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 400; color: var(--color-gray-600); white-space: nowrap; }
-  .pg-sort select { field-sizing: content; min-height: 44px; padding: 0 24px 0 6px; border: 0; background: none; color: var(--color-brand-black); font-size: 15px; font-weight: 700; appearance: none; cursor: pointer; }
+  .pg-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--color-brand-yellow); color: var(--color-brand-black); font-size: var(--text-sm); font-weight: 700; }
+  .pg-sort { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-sm); font-weight: 400; color: var(--color-gray-600); white-space: nowrap; }
+  .pg-sort select { field-sizing: content; min-height: 44px; padding: 0 24px 0 6px; border: 0; background: none; color: var(--color-brand-black); font-size: var(--text-sm); font-weight: 700; appearance: none; cursor: pointer; }
   .pg-sort svg { position: absolute; right: 0; width: 18px; height: 18px; color: var(--color-brand-black); pointer-events: none; }
   .pg-sort:hover select { color: var(--color-brand-green-dark); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
   .pg-sort select:focus-visible { border-radius: 6px; outline: 3px solid var(--color-brand-green); }
@@ -57,11 +61,6 @@
   .pg-awning span:nth-child(odd) { background: var(--color-brand-green-dark); }
 
   @media (max-width: 820px) {
-    .pg-product-name { font-size: 46px; }
-    .pg-product-price { font-size: 52px; }
     .pg-awning span:nth-child(n + 12) { display: none; }
-  }
-  @media (max-width: 620px) {
-    .pg-product-name { font-size: 12vw; }
   }
 }
