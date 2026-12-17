@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Msika hero options</title>
+<style>body{margin:0;height:100dvh;display:flex;flex-direction:column;font:600 14px Inter,system-ui,sans-serif;background:#111;color:#fff}
+nav{display:flex;gap:4px;padding:6px;overflow-x:auto}a{color:#d1d5db;text-decoration:none;padding:12px 16px;border-radius:8px;white-space:nowrap}a[aria-current]{background:#fff;color:#0a0a0a}iframe{flex:1;border:0;background:#fff}</style></head>
+<body><nav aria-label="Hero options"><a href="hero.html" target="v" aria-current="true">1. Colour scenes</a><a href="hero-2-market-wall.html" target="v">2. Market wall</a><a href="hero-3-woven-letters.html" target="v">3. Woven letters</a><a href="hero-4-two-doors.html" target="v">4. Two doors</a></nav>
+<iframe name="v" src="hero.html" title="Hero mockup"></iframe>
+<script>const l=document.querySelectorAll('a');l.forEach(a=>a.onclick=()=>l.forEach(x=>x===a?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')))</script></body></html>
