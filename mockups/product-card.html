@@ -101,7 +101,7 @@ h2{margin:0 0 64px;font:900 clamp(56px,8vw,118px)/.82 'Barlow Condensed',Inter,s
 <section class="deals"><h2>Good deals</h2><div class="row" data-cards="dress,bag,phones,jacket"></div></section>
 <section class="plain"><h2>Every state</h2><div class="row" id="states"></div></section>
 <section class="plain"><h2>Now and new</h2><div class="compare">
-  <div class="state"><h3>Current card</h3><div class="old"><div class="ph"><img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&h=600&q=80&fit=crop" alt="Red maxi dress"><span>Best Seller</span></div><div class="b"><b>Red Flowing Maxi Dress</b><div>Fashion &amp; Clothing · ★ 4.7 134 reviews</div><div><b>$42</b> <s>$58</s> <em>28% off</em></div><div class="bt"><i>View Details</i><i>Add to Cart</i></div></div></div></div>
+  <div class="state"><h3>Current card</h3><div class="old"><div class="ph"><img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800&h=600&q=80&fit=crop" alt="Floral platform heels"><span>Best Seller</span></div><div class="b"><b>Floral Platform Heels</b><div>Heels &amp; Sandals · ★ 4.7 58 reviews</div><div><b>$48</b> <s>$65</s> <em>26% off</em></div><div class="bt"><i>View Details</i><i>Add to Cart</i></div></div></div></div>
   <div class="state" id="after"><h3>New card</h3></div>
 </div></section>
 <script>
@@ -111,6 +111,7 @@ lotion:['Marula & Shea Body Lotion',12,0,4.9,210,'Marula Glow','1597931752949-98
 bowl:['Handwoven Bowl Basket',18,0,4.9,82,'Binga Weavers','1771971882340-990a6cd89760','Best seller'],
 plates:['Colourful Woven Wall Plates (Set of 3)',32,40,4.9,45,'Binga Weavers','1596626417050-39c7f6ddd2c9'],
 dress:['Red Flowing Maxi Dress',42,58,4.7,134,'Ruva Boutique','1595777457583-95e059d581b8'],
+heels:['Floral Platform Heels',48,65,4.7,58,'Shoe Corner Byo','1543163521-1bf539c55dd2'],
 bag:['Tan Leather Handbag',45,60,4.6,33,'Ruva Boutique','1760624294504-211e763ee0fb'],
 phones:['Wireless Over-Ear Headphones',49,65,4.7,164,'Joina Tech Hub','1505740420928-5e560c06d30e'],
 jacket:['Pre-Loved Leather Biker Jacket',40,55,4.7,36,'Second Chance Thrift','1551028719-00167b16eac5'],
@@ -126,7 +127,7 @@ function card(k,{q=0,saved=false,cls=''}={}){
  const [n,p,was,r,c,s,ph,t]=P[k],out=t==='Sold out',el=document.createElement('article');
  el.className='card '+cls+(out?' out':'');
  const off=was&&Math.round((was-p)/was*100);
- el.innerHTML=`<div class="photo"><img src="https://images.unsplash.com/photo-${ph}?w=800&h=1000&q=80&fit=crop" alt="">
+ el.innerHTML=`<div class="photo"><img src="https://images.unsplash.com/photo-${ph}?w=720&h=900&q=80&fit=crop" alt="">
  ${off?`<span class="tag off">${off}% off</span>`:t?`<span class="tag">${t}</span>`:''}
  <button class="save" aria-pressed="${saved}" aria-label="Save ${n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
  <div class="buy">${buy(n,q,out)}</div></div>
@@ -142,7 +143,7 @@ function card(k,{q=0,saved=false,cls=''}={}){
 document.querySelectorAll('[data-cards]').forEach(r=>r.append(...r.dataset.cards.split(',').map(k=>card(k))));
 for(const [label,k,o] of [['Pointing at it','sandals',{cls:'hover'}],['In the cart','nuts',{q:2}],['Saved','bag',{saved:true}],['Sold out','watch',{}]]){
  const d=document.createElement('div');d.className='state';d.innerHTML=`<h3>${label}</h3>`;d.append(card(k,o));states.append(d)}
-after.append(card('dress'));
+after.append(card('heels'));
 </script>
 </body>
 </html>
