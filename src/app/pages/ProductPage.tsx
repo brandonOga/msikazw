@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { Link, useParams, useNavigate } from 'react-router';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { getDeliveryEstimate } from '../data/mockData';
 import '../../styles/product-card.css';
@@ -13,25 +13,19 @@ import {
   PackageX, MessageSquare,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ProductCard } from '../components/ProductCard';
 import { StarRating } from '../components/StarRating';
+import { ContactBand } from '../components/page';
 
 // ── Variant data by category ──────────────────────────────────────────────────
 const CATEGORY_VARIANTS: Record<string, { sizes?: string[]; colors?: { name: string; hex: string }[] }> = {
-  'Thrift Clothes': { sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: [{ name: 'Blue', hex: '#3B82F6' }, { name: 'Black', hex: '#111' }, { name: 'Grey', hex: '#6B7280' }] },
+  'Thrift Clothes': { sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: [{ name: 'Blue', hex: '#3B82F6' }, { name: 'Black', hex: '#0a0a0a' }, { name: 'Grey', hex: '#6B7280' }] },
   'Traditional Wear': { sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: [{ name: 'Multi', hex: '#E11D48' }, { name: 'Blue', hex: '#2563EB' }, { name: 'Green', hex: '#16A34A' }] },
-  "Men's Fashion": { sizes: ['M', 'L', 'XL', 'XXL'], colors: [{ name: 'Black', hex: '#111' }, { name: 'White', hex: '#F9FAFB' }, { name: 'Grey', hex: '#6B7280' }] },
-  'Sneakers & Shoes': { sizes: ['7', '8', '9', '10', '11', '12'], colors: [{ name: 'White', hex: '#F9FAFB' }, { name: 'Black', hex: '#111' }] },
+  "Men's Fashion": { sizes: ['M', 'L', 'XL', 'XXL'], colors: [{ name: 'Black', hex: '#0a0a0a' }, { name: 'White', hex: '#F9FAFB' }, { name: 'Grey', hex: '#6B7280' }] },
+  'Sneakers & Shoes': { sizes: ['7', '8', '9', '10', '11', '12'], colors: [{ name: 'White', hex: '#F9FAFB' }, { name: 'Black', hex: '#0a0a0a' }] },
   'Baby & Kids': { sizes: ['0-3m', '3-6m', '6-12m'], colors: [{ name: 'Yellow', hex: '#FBBF24' }, { name: 'Green', hex: '#34D399' }, { name: 'White', hex: '#F9FAFB' }] },
-  'Bags & Accessories': { colors: [{ name: 'Brown', hex: '#92400E' }, { name: 'Black', hex: '#111' }, { name: 'Tan', hex: '#D97706' }] },
+  'Bags & Accessories': { colors: [{ name: 'Brown', hex: '#92400E' }, { name: 'Black', hex: '#0a0a0a' }, { name: 'Tan', hex: '#D97706' }] },
   'Jewelry & Watches': { colors: [{ name: 'Gold', hex: '#D97706' }, { name: 'Silver', hex: '#9CA3AF' }, { name: 'Multi', hex: '#E11D48' }] },
   'Sports & Outdoors': { sizes: ['S', 'M', 'L', 'XL'] },
-};
-
-const DISPLAY_FONT: React.CSSProperties = {
-  fontFamily: "'Barlow Condensed', 'Inter', sans-serif",
-  textTransform: 'uppercase',
-  letterSpacing: '-0.01em',
 };
 
 export const ProductPage = () => {
@@ -70,7 +64,7 @@ export const ProductPage = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 gap-4">
         <div className="w-10 h-10 border-4 border-[#009739] border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-gray-500">Loading product…</p>
+        <p className="text-sm text-gray-600">Loading product…</p>
       </div>
     );
   }
@@ -79,8 +73,8 @@ export const ProductPage = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8">
         <PackageX className="w-10 h-10 text-gray-300 mb-3" />
-        <h2 className="text-xl text-gray-900 mb-3" style={{ fontWeight: 700 }}>Product not found</h2>
-        <button onClick={() => navigate('/shop')} className="px-6 py-2.5 bg-[#009739] text-white rounded-lg text-sm" style={{ fontWeight: 600 }}>
+        <h2 className="pg-h2 mb-3">Product not found</h2>
+        <button onClick={() => navigate('/shop')} className="pg-btn">
           Browse products
         </button>
       </div>
@@ -120,24 +114,9 @@ export const ProductPage = () => {
     toast.success('Link copied!', { description: 'Product link copied to clipboard.' });
   };
 
-  // -- Section header helper --
-  const SectionHeader = ({ overline, title, viewAllTo }: { overline: string; title: string; viewAllTo?: string }) => (
-    <div className="flex items-end justify-between mb-6">
-      <div>
-        <p className="text-[#009739] mb-0.5" style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{overline}</p>
-        <h2 className="text-gray-900" style={{ fontSize: '1.25rem', fontWeight: 800 }}>{title}</h2>
-      </div>
-      {viewAllTo && (
-        <button onClick={() => navigate(viewAllTo)} className="flex items-center gap-1 text-[#009739] hover:text-[#007f30] transition-colors" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-          View all <ChevronRight className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </div>
-  );
-
   return (
-    <div className="w-full bg-white min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="pg">
+      <div className="pg-wrap pt-7">
 
         <Breadcrumbs
           className="mb-6"
@@ -148,7 +127,7 @@ export const ProductPage = () => {
           ]}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 mb-24">
           {/* ─── Images ─── */}
           <div>
             {(() => {
@@ -158,8 +137,8 @@ export const ProductPage = () => {
                 <>
                   {/* Main image with swipe */}
                   <div
-                    className="relative rounded-2xl overflow-hidden bg-gray-100 mb-3 select-none"
-                    style={{ aspectRatio: '4/3' }}
+                    className="relative rounded-[26px] overflow-hidden bg-gray-100 mb-3 select-none"
+                    style={{ aspectRatio: '1/1' }}
                     onPointerDown={e => { galleryDragStart.current = e.clientX; }}
                     onPointerUp={e => {
                       if (galleryDragStart.current === null) return;
@@ -178,7 +157,7 @@ export const ProductPage = () => {
                           <img
                             src={src}
                             alt={`${product.name} ${i + 1}`}
-                            className="absolute inset-0 w-full h-full object-contain p-6"
+                            className="absolute inset-0 w-full h-full object-cover"
                             loading="lazy"
                             draggable={false}
                           />
@@ -193,14 +172,16 @@ export const ProductPage = () => {
                     {allImages.length > 1 && (
                       <>
                         <button
+                          aria-label="Previous photo"
                           onClick={() => goTo(activeImage - 1)}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-white transition-colors z-10"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-white flex items-center justify-center hover:bg-white transition-colors z-10"
                         >
                           <ChevronLeft className="w-5 h-5 text-gray-700" />
                         </button>
                         <button
+                          aria-label="Next photo"
                           onClick={() => goTo(activeImage + 1)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-white transition-colors z-10"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-white flex items-center justify-center hover:bg-white transition-colors z-10"
                         >
                           <ChevronRight className="w-5 h-5 text-gray-700" />
                         </button>
@@ -209,13 +190,14 @@ export const ProductPage = () => {
                           {allImages.map((_, i) => (
                             <button
                               key={i}
+                              aria-label={`Photo ${i + 1}`}
                               onClick={() => goTo(i)}
                               className="transition-all duration-200"
                               style={{
                                 width: i === activeImage ? '20px' : '6px',
                                 height: '6px',
                                 borderRadius: '9999px',
-                                background: i === activeImage ? '#009739' : '#D1D5DB',
+                                background: i === activeImage ? '#FFD100' : '#fff',
                                 border: 'none',
                                 padding: 0,
                               }}
@@ -232,11 +214,12 @@ export const ProductPage = () => {
                       {allImages.map((img, idx) => (
                         <button
                           key={idx}
+                          aria-label={`Show photo ${idx + 1}`}
                           onClick={() => setActiveImage(idx)}
-                          className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-gray-100 p-0 transition-all"
-                          style={{ border: `2px solid ${activeImage === idx ? '#009739' : '#e5e5e5'}`, outline: 'none' }}
+                          className="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-gray-100 p-0 transition-all"
+                          style={{ border: `2px solid ${activeImage === idx ? '#0a0a0a' : 'transparent'}`, outline: 'none' }}
                         >
-                          <img src={img} alt="" className="w-full h-full object-contain p-1" loading="lazy" />
+                          <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
                         </button>
                       ))}
                     </div>
@@ -244,69 +227,18 @@ export const ProductPage = () => {
                 </>
               );
             })()}
-
-            {/* ─── Delivery Options (below image) ─── */}
-            <div className="bg-gray-50 border border-[#EAEAEA] rounded-xl p-4 mb-3">
-              <p className="text-xs text-gray-900 mb-3" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Delivery Options</p>
-              <div className="space-y-2.5">
-                {[
-                  { icon: Truck,   label: 'Same-Day (InDrive)', time: 'Order before 12pm', price: '$5',   highlight: product.deliveryBadge === 'Same-Day Delivery' },
-                  { icon: Package, label: 'Home Delivery',       time: '1-3 business days', price: '$2',   highlight: product.deliveryBadge === 'Home Delivery' },
-                  { icon: Package, label: 'Free Delivery',       time: 'Tomorrow',           price: 'Free', highlight: product.deliveryBadge === 'Free Delivery' },
-                ].map((opt, i) => (
-                  <div key={i} className="flex items-center gap-3" style={{ opacity: opt.highlight ? 1 : 0.45 }}>
-                    <opt.icon className="w-4 h-4 shrink-0" style={{ color: opt.highlight ? '#009739' : '#9ca3af' }} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{opt.label}</p>
-                      <p className="text-xs text-gray-400">{opt.time}</p>
-                    </div>
-                    <span className="text-xs shrink-0" style={{ fontWeight: 700, color: opt.price === 'Free' ? '#009739' : '#374151' }}>{opt.price}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ─── Payment & Protection (below image) ─── */}
-            <div className="bg-gray-50 border border-[#EAEAEA] rounded-xl p-4">
-              <p className="text-xs text-gray-900 mb-3" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Payment & Protection</p>
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <CreditCard className="w-4 h-4 text-[#009739] shrink-0" />
-                  <div>
-                    <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{product.paymentMethods.join(' · ')}</p>
-                    <p className="text-xs text-gray-400">Secure payments via Msika</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Shield className="w-4 h-4 text-[#009739] shrink-0" />
-                  <div>
-                    <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>Buyer Protection</p>
-                    <p className="text-xs text-gray-400">EcoCash escrow — funds released on delivery</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Clock className="w-4 h-4 text-[#009739] shrink-0" />
-                  <div>
-                    <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>Estimated Delivery</p>
-                    <p className="text-xs text-gray-400">
-                      {deliveryEst === 'Today' ? 'Today if ordered before 12pm' : deliveryEst === 'Tomorrow' ? 'Tomorrow — free shipping' : '1-3 business days'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* ─── Product Info ─── */}
           <div>
-            <p className="text-xs text-[#009739] uppercase tracking-wide mb-2" style={{ fontWeight: 600 }}>{product.category}</p>
-            <h1 className="text-2xl lg:text-3xl text-gray-900 mb-3" style={{ fontWeight: 800 }}>{product.name}</h1>
+            <Link to={`/store/${product.sellerId}`} className="inline-block mb-4 font-semibold text-[#007f30] hover:underline underline-offset-4">{product.sellerName}</Link>
+            <h1 className="pg-h1 pg-product-name mb-6">{product.name}</h1>
 
             {/* Rating */}
             <div className="flex items-center gap-2 flex-wrap mb-4">
               <StarRating size={16} />
               <span className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{product.rating}</span>
-              <span className="text-sm text-gray-400">{product.reviewCount} reviews</span>
+              <span className="text-sm text-gray-600">{product.reviewCount} reviews</span>
               <span className="w-px h-3 bg-gray-200" />
               <span className="text-sm" style={{ fontWeight: 600, color: product.inStock ? '#009739' : '#dc2626' }}>
                 {product.inStock ? 'In stock' : 'Out of stock'}
@@ -314,11 +246,11 @@ export const ProductPage = () => {
             </div>
 
             {/* Price */}
-            <div className="flex items-baseline gap-2.5 mb-4 pb-4 border-b border-gray-100">
-              <span className="text-3xl text-gray-900" style={{ fontWeight: 900 }}>{formatPrice(product.price)}</span>
+            <div className="flex items-baseline flex-wrap gap-x-3 mt-8 mb-6">
+              <span className="pg-num pg-product-price">{formatPrice(product.price)}</span>
               {product.originalPrice && (
                 <>
-                  <span className="text-lg text-gray-400 line-through">{formatPrice(product.originalPrice)}</span>
+                  <span className="text-lg text-gray-600 line-through">{formatPrice(product.originalPrice)}</span>
                   <span className="text-sm text-[#009739]" style={{ fontWeight: 700 }}>Save {formatPrice(product.originalPrice - product.price)}</span>
                 </>
               )}
@@ -326,12 +258,12 @@ export const ProductPage = () => {
 
 
             {/* Description */}
-            <p className="text-sm text-gray-600 leading-relaxed mb-5">{product.description}</p>
+            <p className="text-lg text-gray-700 leading-relaxed mb-6">{product.description}</p>
 
             {/* Tags */}
             <div className="flex flex-wrap gap-1.5 mb-5">
               {product.tags.map(tag => (
-                <span key={tag} className="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-200">#{tag}</span>
+                <span key={tag} className="text-sm text-gray-700 bg-gray-100 px-3 py-1.5 rounded-lg">#{tag}</span>
               ))}
             </div>
 
@@ -354,9 +286,9 @@ export const ProductPage = () => {
                             className="min-w-[40px] h-10 px-3 rounded-lg text-sm cursor-pointer transition-all"
                             style={{
                               fontWeight: 600,
-                              border: selectedSize === size ? '2px solid #009739' : '1px solid #e5e7eb',
-                              background: selectedSize === size ? '#f0faf4' : '#fff',
-                              color: selectedSize === size ? '#009739' : '#374151',
+                              border: selectedSize === size ? '2px solid #0a0a0a' : '2px solid #e5e7eb',
+                              background: selectedSize === size ? '#FFD100' : '#fff',
+                              color: '#0a0a0a',
                             }}
                           >
                             {size}
@@ -378,9 +310,9 @@ export const ProductPage = () => {
                             className="flex items-center gap-2 px-3 h-10 rounded-lg text-sm cursor-pointer transition-all"
                             style={{
                               fontWeight: 600,
-                              border: selectedColor === color.name ? '2px solid #009739' : '1px solid #e5e7eb',
-                              background: selectedColor === color.name ? '#f0faf4' : '#fff',
-                              color: selectedColor === color.name ? '#009739' : '#374151',
+                              border: selectedColor === color.name ? '2px solid #0a0a0a' : '2px solid #e5e7eb',
+                              background: selectedColor === color.name ? '#FFD100' : '#fff',
+                              color: '#0a0a0a',
                             }}
                           >
                             <span
@@ -400,16 +332,16 @@ export const ProductPage = () => {
             {/* Quantity */}
             <div className="flex items-center gap-4 mb-5">
               <span className="text-sm text-gray-600" style={{ fontWeight: 600 }}>Quantity</span>
-              <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
-                <button onClick={() => setQuantity(q => Math.max(1, q - 1))} className="w-9 h-9 flex items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors border-none cursor-pointer">
+              <div className="flex items-center border-2 border-[#0a0a0a] rounded-xl overflow-hidden">
+                <button onClick={() => setQuantity(q => Math.max(1, q - 1))} aria-label="One less" className="w-11 h-11 flex items-center justify-center bg-white hover:bg-gray-100 transition-colors border-none cursor-pointer">
                   <Minus className="w-4 h-4 text-gray-600" />
                 </button>
                 <span className="w-10 text-center text-sm" style={{ fontWeight: 700 }}>{quantity}</span>
-                <button onClick={() => setQuantity(q => q + 1)} className="w-9 h-9 flex items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors border-none cursor-pointer">
+                <button onClick={() => setQuantity(q => q + 1)} aria-label="One more" className="w-11 h-11 flex items-center justify-center bg-white hover:bg-gray-100 transition-colors border-none cursor-pointer">
                   <Plus className="w-4 h-4 text-gray-600" />
                 </button>
               </div>
-              <span className="text-sm text-gray-500">Total: <strong className="text-gray-900">{formatPrice(product.price * quantity)}</strong></span>
+              <span className="text-sm text-gray-600">Total: <strong className="text-gray-900">{formatPrice(product.price * quantity)}</strong></span>
             </div>
 
             {/* ─── CTA Row ─── */}
@@ -417,16 +349,14 @@ export const ProductPage = () => {
               <button
                 onClick={handleAddToCart}
                 disabled={!product.inStock}
-                className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#009739] text-white rounded-xl text-sm hover:bg-[#007f30] transition-colors cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ fontWeight: 700 }}
+                className="pg-btn flex-1"
               >
                 <ShoppingBag className="w-4 h-4" /> Add to Cart
               </button>
               <button
                 onClick={handleBuyNow}
                 disabled={!product.inStock}
-                className="flex-1 flex items-center justify-center gap-2 py-3.5 text-white rounded-xl text-sm transition-colors cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ fontWeight: 700, background: '#111' }}
+                className="pg-btn pg-btn-green flex-1"
               >
                 <Zap className="w-4 h-4" /> Buy Now
               </button>
@@ -445,7 +375,7 @@ export const ProductPage = () => {
                 style={{
                   fontWeight: 700,
                   background: isBackInStockNotified(product.id) ? 'rgba(0,151,57,0.08)' : '#FFD100',
-                  color: isBackInStockNotified(product.id) ? '#009739' : '#111',
+                  color: isBackInStockNotified(product.id) ? '#009739' : '#0a0a0a',
                   border: isBackInStockNotified(product.id) ? '1px solid rgba(0,151,57,0.2)' : 'none',
                 }}
               >
@@ -457,69 +387,116 @@ export const ProductPage = () => {
             <div className="flex gap-2.5 mb-5">
               <button
                 onClick={() => { toggleWishlist(product.id); toast(wishlisted ? 'Removed from wishlist' : 'Saved!'); }}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-colors cursor-pointer text-sm"
-                style={{ fontWeight: 600, color: wishlisted ? '#CE1126' : '#666' }}
+                className="pg-btn pg-btn-line flex-1"
               >
-                <Heart className="w-4 h-4" fill="none" color={wishlisted ? '#CE1126' : '#666'} /> {wishlisted ? 'Saved' : 'Save for Later'}
+                <Heart className="w-4 h-4" fill={wishlisted ? '#CE1126' : 'none'} color={wishlisted ? '#CE1126' : 'currentColor'} /> {wishlisted ? 'Saved' : 'Save for Later'}
               </button>
               <button
                 onClick={handleShare}
-                className="w-11 h-11 flex items-center justify-center rounded-xl bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-colors shrink-0 cursor-pointer"
+                className="pg-btn pg-btn-line shrink-0"
                 aria-label="Share product"
               >
-                <Share2 className="w-5 h-5 text-gray-500" />
+                <Share2 />
               </button>
             </div>
 
             {/* ─── Request Quotation & Pre-order Row ─── */}
-            <div className="flex gap-2.5 mb-5">
+            <div className="flex flex-wrap gap-2.5 mb-5">
               <button
                 onClick={() => setShowQuotationModal(true)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-gray-200 text-gray-700 hover:border-[#009739] hover:text-[#009739] transition-colors cursor-pointer text-sm bg-white"
-                style={{ fontWeight: 600 }}
+                className="pg-btn pg-btn-line flex-1"
               >
                 <FileText className="w-4 h-4" /> Request Quotation
               </button>
               {product.price >= 50 && (
                 <button
                   onClick={() => setShowPreOrderModal(true)}
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 text-sm cursor-pointer bg-white transition-colors"
-                  style={{ fontWeight: 600, borderColor: '#FFD100', color: '#856404' }}
+                  className="pg-btn pg-btn-line flex-1"
                 >
                   <DollarSign className="w-4 h-4" /> Pre-order (30% deposit)
                 </button>
               )}
             </div>
 
+            {/* ─── Delivery Options ─── */}
+            <div className="pg-card p-6 mt-8 mb-4">
+              <h2 className="pg-h3 mb-4">Delivery Options</h2>
+              <div className="space-y-2.5">
+                {[
+                  { icon: Truck,   label: 'Same-Day (InDrive)', time: 'Order before 12pm', price: '$5',   highlight: product.deliveryBadge === 'Same-Day Delivery' },
+                  { icon: Package, label: 'Home Delivery',       time: '1-3 business days', price: '$2',   highlight: product.deliveryBadge === 'Home Delivery' },
+                  { icon: Package, label: 'Free Delivery',       time: 'Tomorrow',           price: 'Free', highlight: product.deliveryBadge === 'Free Delivery' },
+                ].map((opt, i) => (
+                  <div key={i} className="flex items-center gap-3" style={{ opacity: opt.highlight ? 1 : 0.8 }}>
+                    <opt.icon className="w-4 h-4 shrink-0" style={{ color: opt.highlight ? '#009739' : '#9ca3af' }} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{opt.label}</p>
+                      <p className="text-sm text-gray-600">{opt.time}</p>
+                    </div>
+                    <span className="text-sm shrink-0" style={{ fontWeight: 700, color: opt.price === 'Free' ? '#009739' : '#374151' }}>{opt.price}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ─── Payment & Protection ─── */}
+            <div className="pg-card p-6">
+              <h2 className="pg-h3 mb-4">Payment & Protection</h2>
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <CreditCard className="w-4 h-4 text-[#009739] shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{product.paymentMethods.join(' · ')}</p>
+                    <p className="text-sm text-gray-600">Secure payments via Msika</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Shield className="w-4 h-4 text-[#009739] shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Buyer Protection</p>
+                    <p className="text-sm text-gray-600">EcoCash escrow — funds released on delivery</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Clock className="w-4 h-4 text-[#009739] shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Estimated Delivery</p>
+                    <p className="text-sm text-gray-600">
+                      {deliveryEst === 'Today' ? 'Today if ordered before 12pm' : deliveryEst === 'Tomorrow' ? 'Tomorrow — free shipping' : '1-3 business days'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* ─── Seller info & Reviews ─── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h2 className="text-base text-gray-900 mb-4" style={{ fontWeight: 700 }}>Seller Information</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-24">
+            <div className="pg-card p-7 self-start">
+              <h2 className="pg-h2 mb-8">Sold by</h2>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center border border-gray-200">
-                  <span className="text-xl font-bold text-gray-400">{product.sellerName?.charAt(0) ?? 'S'}</span>
+                  <span className="text-xl font-bold text-gray-600">{product.sellerName?.charAt(0) ?? 'S'}</span>
                 </div>
                 <div>
                   <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{product.sellerName}</p>
-                  <p className="text-xs text-gray-400">Independent seller on Msika</p>
+                  <p className="text-sm text-gray-600">Independent seller on Msika</p>
                 </div>
               </div>
-              <button onClick={() => navigate(`/store/${product.sellerId}`)} className="w-full py-2.5 bg-gray-100 text-gray-700 rounded-lg text-xs border border-gray-200 cursor-pointer hover:bg-gray-200 transition-colors" style={{ fontWeight: 600 }}>
+              <button onClick={() => navigate(`/store/${product.sellerId}`)} className="pg-btn pg-btn-line w-full">
                 Visit Store
               </button>
             </div>
 
             {/* Reviews */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base text-gray-900" style={{ fontWeight: 700 }}>Customer Reviews</h2>
+            <div className="pg-card p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+                <h2 className="pg-h2">Reviews</h2>
                 <div className="flex items-center gap-1.5">
                   <StarRating size={14} />
                   <span className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{product.rating}</span>
-                  <span className="text-xs text-gray-400">({product.reviewCount})</span>
+                  <span className="text-sm text-gray-600">({product.reviewCount})</span>
                 </div>
               </div>
 
@@ -530,12 +507,12 @@ export const ProductPage = () => {
                   const pct = product.reviews.length > 0 ? (count / product.reviews.length) * 100 : 0;
                   return (
                     <div key={star} className="flex items-center gap-2 mb-1">
-                      <span className="text-xs text-gray-500 shrink-0" style={{ width: '12px', textAlign: 'right' }}>{star}</span>
+                      <span className="text-sm text-gray-600 shrink-0" style={{ width: '12px', textAlign: 'right' }}>{star}</span>
                       <Star className="w-3 h-3 shrink-0" fill="#f5a623" color="#f5a623" strokeWidth={0} />
                       <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                         <div className="h-full bg-[#f5a623] rounded-full" style={{ width: `${pct}%` }} />
                       </div>
-                      <span className="text-xs text-gray-400 shrink-0" style={{ width: '20px' }}>{count}</span>
+                      <span className="text-sm text-gray-600 shrink-0" style={{ width: '20px' }}>{count}</span>
                     </div>
                   );
                 })}
@@ -547,26 +524,26 @@ export const ProductPage = () => {
                     <div key={review.id} className="pb-3 border-b border-gray-100 last:border-b-0">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-[#009739] flex items-center justify-center text-white text-xs" style={{ fontWeight: 700 }}>
+                          <div className="w-7 h-7 rounded-full bg-[#009739] flex items-center justify-center text-white text-sm" style={{ fontWeight: 700 }}>
                             {review.user.charAt(0)}
                           </div>
-                          <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{review.user}</p>
+                          <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{review.user}</p>
                         </div>
                         <div className="flex items-center gap-1">
                           <StarRating size={12} />
-                          <span className="text-xs text-gray-700" style={{ fontWeight: 600 }}>{review.rating}</span>
+                          <span className="text-sm text-gray-700" style={{ fontWeight: 600 }}>{review.rating}</span>
                         </div>
                       </div>
-                      <p className="text-xs text-gray-600 leading-relaxed">{review.comment}</p>
-                      <p className="text-[11px] text-gray-400 mt-1">{review.date}</p>
+                      <p className="text-sm text-gray-600 leading-relaxed">{review.comment}</p>
+                      <p className="text-[13px] text-gray-600 mt-1">{review.date}</p>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-6">
                   <MessageSquare className="w-6 h-6 text-gray-300 mx-auto mb-2" />
-                  <p className="text-sm text-gray-500" style={{ fontWeight: 600 }}>No reviews yet</p>
-                  <p className="text-xs text-gray-400 mt-1">Be the first to review this product</p>
+                  <p className="text-sm text-gray-600" style={{ fontWeight: 600 }}>No reviews yet</p>
+                  <p className="text-sm text-gray-600 mt-1">Be the first to review this product</p>
                 </div>
               )}
 
@@ -577,11 +554,11 @@ export const ProductPage = () => {
                     <div key={`user-${idx}`} className="pb-3 border-b border-gray-100 last:border-b-0">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-[#009739] flex items-center justify-center text-white text-xs" style={{ fontWeight: 700 }}>
+                          <div className="w-7 h-7 rounded-full bg-[#009739] flex items-center justify-center text-white text-sm" style={{ fontWeight: 700 }}>
                             {review.user.charAt(0)}
                           </div>
-                          <p className="text-xs text-gray-900" style={{ fontWeight: 600 }}>{review.user}</p>
-                          <span className="text-[10px] text-[#009739] bg-green-50 px-1.5 py-0.5 rounded" style={{ fontWeight: 600 }}>Verified Buyer</span>
+                          <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{review.user}</p>
+                          <span className="text-[13px] text-[#009739] bg-green-50 px-1.5 py-0.5 rounded" style={{ fontWeight: 600 }}>Verified Buyer</span>
                         </div>
                         <div className="flex items-center gap-1">
                           {[1,2,3,4,5].map(s => (
@@ -589,8 +566,8 @@ export const ProductPage = () => {
                           ))}
                         </div>
                       </div>
-                      <p className="text-xs text-gray-600 leading-relaxed">{review.comment}</p>
-                      <p className="text-[11px] text-gray-400 mt-1">{review.date}</p>
+                      <p className="text-sm text-gray-600 leading-relaxed">{review.comment}</p>
+                      <p className="text-[13px] text-gray-600 mt-1">{review.date}</p>
                     </div>
                   ))}
                 </div>
@@ -601,21 +578,19 @@ export const ProductPage = () => {
                 {!user ? (
                   <button
                     onClick={() => navigate('/login')}
-                    className="w-full py-2.5 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer bg-white"
-                    style={{ fontWeight: 600 }}
+                    className="pg-btn pg-btn-line w-full"
                   >
                     Sign in to write a review
                   </button>
                 ) : hasUserReviewed(product.id) ? (
                   <div className="flex items-center gap-2 p-3 rounded-lg" style={{ background: 'rgba(0,151,57,0.06)' }}>
                     <CheckCircle className="w-4 h-4 text-[#009739]" />
-                    <p className="text-xs text-[#009739]" style={{ fontWeight: 600 }}>You've reviewed this product</p>
+                    <p className="text-sm text-[#009739]" style={{ fontWeight: 600 }}>You've reviewed this product</p>
                   </div>
                 ) : !showReviewForm ? (
                   <button
                     onClick={() => setShowReviewForm(true)}
-                    className="w-full py-2.5 rounded-lg bg-[#009739] text-white text-sm hover:bg-[#007f30] transition-colors cursor-pointer border-none"
-                    style={{ fontWeight: 700 }}
+                    className="pg-btn w-full"
                   >
                     Write a Review
                   </button>
@@ -624,7 +599,7 @@ export const ProductPage = () => {
                     <p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>Your Review</p>
                     {/* Star rating input */}
                     <div>
-                      <p className="text-xs text-gray-500 mb-1.5" style={{ fontWeight: 600 }}>Rating</p>
+                      <p className="text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Rating</p>
                       <div className="flex gap-1">
                         {[1,2,3,4,5].map(s => (
                           <button
@@ -643,7 +618,7 @@ export const ProductPage = () => {
                           </button>
                         ))}
                         {reviewRating > 0 && (
-                          <span className="text-xs text-gray-500 ml-2 self-center">
+                          <span className="text-sm text-gray-600 ml-2 self-center">
                             {['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][reviewRating]}
                           </span>
                         )}
@@ -651,21 +626,20 @@ export const ProductPage = () => {
                     </div>
                     {/* Review text */}
                     <div>
-                      <p className="text-xs text-gray-500 mb-1.5" style={{ fontWeight: 600 }}>Your experience</p>
+                      <p className="text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Your experience</p>
                       <textarea
                         value={reviewText}
                         onChange={e => setReviewText(e.target.value)}
                         rows={3}
                         placeholder="Share your experience with this product..."
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
+                        className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
                       />
                     </div>
                     {/* Submit */}
                     <div className="flex gap-2">
                       <button
                         onClick={() => { setShowReviewForm(false); setReviewRating(0); setReviewText(''); }}
-                        className="flex-1 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 cursor-pointer bg-white hover:bg-gray-50 transition-colors"
-                        style={{ fontWeight: 600 }}
+                        className="pg-btn pg-btn-line pg-btn-sm flex-1"
                       >
                         Cancel
                       </button>
@@ -682,8 +656,7 @@ export const ProductPage = () => {
                           toast.success('Review submitted!', { description: 'Thank you for your feedback.' });
                         }}
                         disabled={reviewRating === 0 || !reviewText.trim()}
-                        className="flex-1 py-2 rounded-lg bg-[#009739] text-white text-sm cursor-pointer border-none hover:bg-[#007f30] transition-colors disabled:opacity-50"
-                        style={{ fontWeight: 700 }}
+                        className="pg-btn pg-btn-sm flex-1"
                       >
                         Submit Review
                       </button>
@@ -696,44 +669,7 @@ export const ProductPage = () => {
       </div>
 
       {/* ─── Chat with the Msika Team ─── */}
-      <section className="relative overflow-hidden py-20" style={{ background: '#0a0a0a' }} aria-label="Get in touch">
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div style={{ position: 'absolute', top: '-30%', left: '-10%', width: '400px', height: '400px', borderRadius: '50%', background: 'rgba(0,151,57,0.08)' }} />
-          <div style={{ position: 'absolute', bottom: '-20%', right: '-5%', width: '300px', height: '300px', borderRadius: '50%', background: 'rgba(255,209,0,0.04)' }} />
-        </div>
-        <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="mb-2" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#FFD100' }}>Get in Touch</p>
-          <h2 className="text-white mb-3" style={{ fontSize: '1.6rem', fontWeight: 800 }}>
-            Chat with the Msika Team
-          </h2>
-          <p className="text-gray-400 mb-8 mx-auto" style={{ fontSize: '0.9rem', maxWidth: '420px' }}>
-            Have a question about this product or need help with your order? We're here — just send us a message.
-          </p>
-          <div className="max-w-md mx-auto">
-            <div className="flex items-center overflow-hidden rounded-xl" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}>
-              <div className="flex-1 flex items-center gap-3 px-4 py-3.5">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" fill="rgba(255,255,255,0.6)"/>
-                  <path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.418A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" fill="none"/>
-                </svg>
-                <span className="text-white/50" style={{ fontSize: '0.88rem' }}>+263 · WhatsApp</span>
-              </div>
-              <a
-                href="https://wa.me/263778108027"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="m-1.5 px-6 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-lg shrink-0 transition-colors inline-flex items-center gap-2"
-                style={{ fontSize: '0.85rem', fontWeight: 700 }}
-              >
-                Message Us
-              </a>
-            </div>
-            <p className="text-gray-500 mt-4" style={{ fontSize: '0.7rem' }}>
-              Typically replies within 1 hour · Mon – Sat, 8 am – 8 pm CAT
-            </p>
-          </div>
-        </div>
-      </section>
+      <ContactBand>Have a question about this product or need help with your order? We're here, just send us a message.</ContactBand>
 
       {/* ─── Sticky Bottom Bar ─── */}
       <div
@@ -743,7 +679,7 @@ export const ProductPage = () => {
           boxShadow: '0 -4px 20px rgba(0,0,0,0.1)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-3">
+        <div className="pg-wrap py-3 flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-3 flex-1 min-w-0">
             <img src={product.image} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
             <div className="min-w-0">
@@ -755,16 +691,14 @@ export const ProductPage = () => {
           <button
             onClick={handleAddToCart}
             disabled={!product.inStock}
-            className="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 bg-[#009739] text-white rounded-lg text-sm hover:bg-[#007f30] transition-colors cursor-pointer border-none disabled:opacity-50 flex items-center justify-center gap-1.5"
-            style={{ fontWeight: 700 }}
+            className="pg-btn flex-1 sm:flex-none sm:px-5"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline">Add to Cart</span><span className="sm:hidden">Add</span>
           </button>
           <button
             onClick={handleBuyNow}
             disabled={!product.inStock}
-            className="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 text-white rounded-lg text-sm transition-colors cursor-pointer border-none disabled:opacity-50"
-            style={{ fontWeight: 700, background: '#111' }}
+            className="pg-btn pg-btn-green flex-1 sm:flex-none"
           >
             Buy Now
           </button>
@@ -864,25 +798,24 @@ function QuotationModal({
             <img src={product.image} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
             <div className="min-w-0">
               <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 700 }}>{product.name}</p>
-              <p className="text-xs text-gray-500">{product.sellerName} · Qty: {quantity}</p>
+              <p className="text-sm text-gray-600">{product.sellerName} · Qty: {quantity}</p>
             </div>
           </div>
-          <label className="block text-xs text-gray-600 mb-1" style={{ fontWeight: 600 }}>Your message to seller</label>
+          <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Your message to seller</label>
           <textarea
             value={message}
             onChange={e => setMessage(e.target.value)}
             rows={3}
-            className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
+            className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#0a0a0a] transition-colors bg-white"
           />
           <button
             onClick={handleSubmit}
             disabled={loading || !message.trim()}
-            className="w-full mt-3 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm cursor-pointer border-none disabled:opacity-60 flex items-center justify-center gap-2 transition-colors"
-            style={{ fontWeight: 700 }}
+            className="pg-btn w-full mt-3"
           >
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : 'Send Quotation Request'}
           </button>
-          <p className="text-[11px] text-gray-400 text-center mt-2">
+          <p className="text-[13px] text-gray-600 text-center mt-2">
             The seller will respond with a custom price via Msika notifications.
           </p>
         </div>
@@ -927,21 +860,21 @@ function PreOrderModal({
             <img src={product.image} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
             <div className="min-w-0">
               <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 700 }}>{product.name}</p>
-              <p className="text-xs text-gray-500">{product.sellerName} · Qty: {quantity}</p>
+              <p className="text-sm text-gray-600">{product.sellerName} · Qty: {quantity}</p>
             </div>
           </div>
 
           <div className="bg-gray-50 rounded-xl p-4 space-y-2.5 mb-4">
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-500">Full price</span>
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Full price</span>
               <span className="text-gray-900" style={{ fontWeight: 600 }}>{formatPrice(total)}</span>
             </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-500">Deposit (30%)</span>
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600">Deposit (30%)</span>
               <span style={{ fontWeight: 800, color: '#009739', fontSize: '0.9rem' }}>{formatPrice(deposit)}</span>
             </div>
-            <div className="border-t border-gray-200 pt-2 flex justify-between text-xs">
-              <span className="text-gray-500">Remaining on delivery</span>
+            <div className="border-t border-gray-200 pt-2 flex justify-between text-sm">
+              <span className="text-gray-600">Remaining on delivery</span>
               <span className="text-gray-900" style={{ fontWeight: 600 }}>{formatPrice(remaining)}</span>
             </div>
           </div>
@@ -956,16 +889,14 @@ function PreOrderModal({
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm cursor-pointer bg-white hover:bg-gray-50 transition-colors"
-              style={{ fontWeight: 600 }}
+              className="pg-btn pg-btn-line flex-1"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="flex-1 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm cursor-pointer border-none disabled:opacity-60 flex items-center justify-center gap-2 transition-colors"
-              style={{ fontWeight: 700 }}
+              className="pg-btn flex-1"
             >
               {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Processing…</> : `Pay ${formatPrice(deposit)} Deposit`}
             </button>

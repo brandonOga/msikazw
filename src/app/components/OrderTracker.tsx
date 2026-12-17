@@ -256,14 +256,14 @@ export function BuyerTrackingModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.52)', backdropFilter: 'blur(2px)' }}>
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col"
+      <div className="bg-white rounded-[26px] w-full max-w-md shadow-2xl overflow-hidden flex flex-col"
         style={{ maxHeight: '94vh' }}>
 
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div>
-            <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>Track Order</p>
-            <p className="text-gray-400 font-mono mt-0.5" style={{ fontSize: '0.72rem' }}>#{order.id}</p>
+            <p className="pg-h3">Track Order</p>
+            <p className="text-gray-600 font-mono mt-0.5" style={{ fontSize: '0.8rem' }}>#{order.id}</p>
           </div>
           <button onClick={onClose}
             className="p-1.5 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer border-none bg-transparent">
@@ -281,8 +281,8 @@ export function BuyerTrackingModal({
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-gray-900 truncate" style={{ fontWeight: 700, fontSize: '0.92rem' }}>{order.productName}</p>
-                <p className="text-gray-400 text-xs mt-0.5">{order.sellerName}</p>
-                <p className="text-gray-400 text-xs">{order.deliveryMethod} · {order.date}</p>
+                <p className="text-gray-600 text-xs mt-0.5">{order.sellerName}</p>
+                <p className="text-gray-600 text-xs">{order.deliveryMethod} · {order.date}</p>
               </div>
               <p style={{ fontWeight: 900, fontSize: '1.1rem', color: '#009739', flexShrink: 0 }}>
                 ${order.total.toFixed(2)}
@@ -292,9 +292,9 @@ export function BuyerTrackingModal({
             {/* Tracking number pill */}
             {order.trackingNumber && (
               <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-xl"
-                style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}>
-                <Truck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                <span className="text-xs text-blue-700 font-mono" style={{ fontWeight: 600 }}>
+                style={{ background: '#f3f4f6' }}>
+                <Truck className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+                <span className="text-xs text-gray-900 font-mono" style={{ fontWeight: 600 }}>
                   {order.deliveryPartner} · {order.trackingNumber}
                 </span>
               </div>
@@ -308,7 +308,7 @@ export function BuyerTrackingModal({
               ? <AlertCircle className="w-4 h-4 shrink-0" style={{ color: banner.color }} />
               : <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: banner.color }} />
             }
-            <p style={{ fontSize: '0.78rem', fontWeight: 700, color: banner.color }}>{banner.label}</p>
+            <p style={{ fontSize: '0.8rem', fontWeight: 700, color: banner.color }}>{banner.label}</p>
           </div>
 
           {/* ── 5-step buyer timeline ── */}
@@ -336,13 +336,13 @@ export function BuyerTrackingModal({
                         <p style={{
                           fontSize: '0.88rem',
                           fontWeight: state === 'upcoming' ? 500 : 700,
-                          color: state === 'upcoming' ? '#9ca3af' : '#111',
+                          color: state === 'upcoming' ? '#9ca3af' : '#0a0a0a',
                         }}>
                           {step.label}
                         </p>
                         {state === 'active' && (
                           <span className="px-2 py-0.5 rounded-full text-white"
-                            style={{ background: '#009739', fontSize: '0.6rem', fontWeight: 800 }}>
+                            style={{ background: '#009739', fontSize: '0.8rem', fontWeight: 800 }}>
                             NOW
                           </span>
                         )}
@@ -353,7 +353,7 @@ export function BuyerTrackingModal({
 
                       {desc && (
                         <p className="text-gray-500 mt-0.5 leading-relaxed"
-                          style={{ fontSize: '0.75rem' }}>{desc}</p>
+                          style={{ fontSize: '0.8rem' }}>{desc}</p>
                       )}
 
                       {/* Special: escrow callout for step 1 (payment secured) */}
@@ -361,7 +361,7 @@ export function BuyerTrackingModal({
                         <div className="mt-2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg"
                           style={{ background: 'rgba(0,151,57,0.07)', border: '1px solid rgba(0,151,57,0.15)', width: 'fit-content' }}>
                           <ShieldCheck className="w-3 h-3 text-[#009739]" />
-                          <span style={{ fontSize: '0.68rem', color: '#009739', fontWeight: 700 }}>EcoCash Escrow Protected</span>
+                          <span style={{ fontSize: '0.8rem', color: '#009739', fontWeight: 700 }}>EcoCash Escrow Protected</span>
                         </div>
                       )}
                     </div>
@@ -379,10 +379,10 @@ export function BuyerTrackingModal({
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[#009739] shrink-0 mt-0.5" />
               <div>
-                <p style={{ fontSize: '0.78rem', fontWeight: 700, color: '#111' }}>
+                <p style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0a0a0a' }}>
                   Your money is safe
                 </p>
-                <p className="text-gray-500 mt-0.5 leading-relaxed" style={{ fontSize: '0.72rem' }}>
+                <p className="text-gray-500 mt-0.5 leading-relaxed" style={{ fontSize: '0.8rem' }}>
                   Funds are only released to {order.sellerName} after you confirm delivery. If your order never arrives, you get a full refund.
                 </p>
               </div>
@@ -394,8 +394,7 @@ export function BuyerTrackingModal({
         <div className="px-6 py-4 border-t border-gray-100 flex flex-col gap-2">
           {order.escrowStatus === 'in_transit' && (
             <button onClick={handleConfirm} disabled={confirmLoading}
-              className="w-full py-3 rounded-xl text-white text-sm cursor-pointer border-none disabled:opacity-60 flex items-center justify-center gap-2 transition-colors"
-              style={{ background: '#009739', fontWeight: 700 }}>
+              className="pg-btn pg-btn-green w-full">
               {confirmLoading
                 ? <><Loader2 className="w-4 h-4 animate-spin" /> Confirming…</>
                 : <><CheckCircle2 className="w-4 h-4" /> I Received My Order</>}
@@ -405,14 +404,13 @@ export function BuyerTrackingModal({
           {(order.escrowStatus === 'delivery_confirmed' || order.escrowStatus === 'released') && onReview && (
             <button onClick={() => { onClose(); setTimeout(onReview, 200); }}
               className="w-full py-3 rounded-xl text-sm cursor-pointer border-none flex items-center justify-center gap-2"
-              style={{ background: '#FFD100', color: '#111', fontWeight: 700 }}>
+              style={{ background: '#FFD100', color: '#0a0a0a', fontWeight: 700 }}>
               <Star className="w-4 h-4" /> Rate this order
             </button>
           )}
 
           <button onClick={onClose}
-            className="w-full py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm cursor-pointer bg-transparent hover:bg-gray-50 transition-colors"
-            style={{ fontWeight: 600 }}>
+            className="pg-btn pg-btn-line w-full">
             Close
           </button>
         </div>
@@ -454,14 +452,14 @@ export function SellerFulfillmentModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ background: 'rgba(0,0,0,0.52)', backdropFilter: 'blur(2px)' }}>
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col"
+      <div className="bg-white rounded-[26px] w-full max-w-md shadow-2xl overflow-hidden flex flex-col"
         style={{ maxHeight: '94vh' }}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div>
-            <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>Order Fulfillment</p>
-            <p className="text-gray-400 font-mono mt-0.5" style={{ fontSize: '0.72rem' }}>#{order.id}</p>
+            <p className="pg-h3">Order Fulfillment</p>
+            <p className="text-gray-600 font-mono mt-0.5" style={{ fontSize: '0.8rem' }}>#{order.id}</p>
           </div>
           <button onClick={onClose}
             className="p-1.5 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer border-none bg-transparent">
@@ -479,7 +477,7 @@ export function SellerFulfillmentModal({
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-gray-900 truncate" style={{ fontWeight: 700, fontSize: '0.92rem' }}>{order.productName}</p>
-                <p className="text-gray-400 text-xs mt-0.5">{order.deliveryMethod} · {order.date}</p>
+                <p className="text-gray-600 text-xs mt-0.5">{order.deliveryMethod} · {order.date}</p>
               </div>
               <p style={{ fontWeight: 900, fontSize: '1.1rem', color: '#009739', flexShrink: 0 }}>
                 ${order.total.toFixed(2)}
@@ -491,19 +489,19 @@ export function SellerFulfillmentModal({
               <div className="mt-3 p-3 rounded-xl bg-gray-50 space-y-1.5">
                 {order.buyerName && (
                   <div className="flex items-center gap-2">
-                    <Package className="w-3 h-3 text-gray-400 shrink-0" />
+                    <Package className="w-3 h-3 text-gray-600 shrink-0" />
                     <span className="text-xs text-gray-600" style={{ fontWeight: 600 }}>Ship to: {order.buyerName}</span>
                   </div>
                 )}
                 {order.address && (
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-3 h-3 text-gray-400 shrink-0" />
+                    <MapPin className="w-3 h-3 text-gray-600 shrink-0" />
                     <span className="text-xs text-gray-500">{order.address}</span>
                   </div>
                 )}
                 {order.buyerPhone && (
                   <div className="flex items-center gap-2">
-                    <Phone className="w-3 h-3 text-gray-400 shrink-0" />
+                    <Phone className="w-3 h-3 text-gray-600 shrink-0" />
                     <span className="text-xs text-gray-500">{order.buyerPhone}</span>
                     <button
                       onClick={() => { navigator.clipboard.writeText(order.buyerPhone!).catch(() => {}); toast.success('Number copied'); }}
@@ -514,7 +512,7 @@ export function SellerFulfillmentModal({
                   </div>
                 )}
                 <div className="flex items-center gap-2">
-                  <MessageCircle className="w-3 h-3 text-gray-400 shrink-0" />
+                  <MessageCircle className="w-3 h-3 text-gray-600 shrink-0" />
                   <a
                     href={`https://wa.me/${(order.buyerPhone ?? '').replace(/\D/g, '')}`}
                     target="_blank"
@@ -532,7 +530,7 @@ export function SellerFulfillmentModal({
           <div className="mx-6 mt-4 px-4 py-3 rounded-2xl flex items-center gap-3"
             style={{ background: banner.bg, border: `1px solid ${banner.color}28` }}>
             <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: banner.color }} />
-            <p style={{ fontSize: '0.78rem', fontWeight: 700, color: banner.color }}>{banner.label}</p>
+            <p style={{ fontSize: '0.8rem', fontWeight: 700, color: banner.color }}>{banner.label}</p>
           </div>
 
           {/* ── 6-step seller timeline ── */}
@@ -556,13 +554,13 @@ export function SellerFulfillmentModal({
                         <p style={{
                           fontSize: '0.88rem',
                           fontWeight: state === 'upcoming' ? 500 : 700,
-                          color: state === 'upcoming' ? '#9ca3af' : '#111',
+                          color: state === 'upcoming' ? '#9ca3af' : '#0a0a0a',
                         }}>
                           {step.label}
                         </p>
                         {state === 'active' && (
                           <span className="px-2 py-0.5 rounded-full text-white"
-                            style={{ background: '#009739', fontSize: '0.6rem', fontWeight: 800 }}>
+                            style={{ background: '#009739', fontSize: '0.8rem', fontWeight: 800 }}>
                             ACTION
                           </span>
                         )}
@@ -572,7 +570,7 @@ export function SellerFulfillmentModal({
                       </div>
 
                       {state !== 'upcoming' && (
-                        <p className="text-gray-500 mt-0.5" style={{ fontSize: '0.75rem' }}>{step.sub}</p>
+                        <p className="text-gray-500 mt-0.5" style={{ fontSize: '0.8rem' }}>{step.sub}</p>
                       )}
 
                       {/* Action button for active steps */}
@@ -590,9 +588,9 @@ export function SellerFulfillmentModal({
 
                       {/* Awaiting buyer note for in_transit step */}
                       {state === 'active' && !step.action && (
-                        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-gray-400"
+                        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-gray-600"
                           style={{ fontWeight: 500 }}>
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#FFD100] animate-pulse" />
                           Waiting for buyer to confirm delivery
                         </div>
                       )}
@@ -611,8 +609,8 @@ export function SellerFulfillmentModal({
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[#009739] shrink-0 mt-0.5" />
               <div>
-                <p style={{ fontSize: '0.78rem', fontWeight: 700, color: '#111' }}>Escrow Balance: ${order.total.toFixed(2)}</p>
-                <p className="text-gray-500 mt-0.5 leading-relaxed" style={{ fontSize: '0.72rem' }}>
+                <p style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0a0a0a' }}>Escrow Balance: ${order.total.toFixed(2)}</p>
+                <p className="text-gray-500 mt-0.5 leading-relaxed" style={{ fontSize: '0.8rem' }}>
                   Funds are released to your EcoCash wallet after the buyer confirms delivery. Msika deducts a 2% platform fee (${(order.total * 0.02).toFixed(2)}) — you receive ${(order.total * 0.98).toFixed(2)}.
                 </p>
               </div>
@@ -622,8 +620,7 @@ export function SellerFulfillmentModal({
 
         <div className="px-6 py-4 border-t border-gray-100">
           <button onClick={onClose}
-            className="w-full py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm cursor-pointer bg-transparent hover:bg-gray-50 transition-colors"
-            style={{ fontWeight: 600 }}>
+            className="pg-btn pg-btn-line w-full">
             Close
           </button>
         </div>
