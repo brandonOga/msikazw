@@ -82,7 +82,7 @@ export function ProductCard({ product, showQuickAdd = true }: ProductCardProps) 
               <img
                 src={src}
                 alt={`${product.name} ${i + 1}`}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-110 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
                 loading="lazy"
                 draggable={false}
               />
