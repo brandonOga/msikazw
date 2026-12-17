@@ -190,16 +190,16 @@ export function ProductCard({ product, showQuickAdd = true }: ProductCardProps) 
 
         {/* Action buttons */}
         {showQuickAdd && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch gap-2 mt-auto">
             <button
               onClick={() => navigate(`/product/${product.id}`)}
-              className="flex-1 min-w-[120px] py-3 px-4 rounded-2xl border border-gray-200 text-gray-800 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-colors whitespace-nowrap"
+              className="flex-1 min-w-[136px] py-3 px-4 rounded-2xl border border-gray-200 text-gray-800 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-colors whitespace-nowrap"
             >
               View Details
             </button>
             <button
               onClick={handleAddToCart}
-              className="flex-1 min-w-[120px] flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gray-900 text-white text-sm font-semibold hover:bg-[#009739] transition-colors whitespace-nowrap"
+              className="flex-1 min-w-[136px] flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gray-900 text-white text-sm font-semibold hover:bg-[#009739] transition-colors whitespace-nowrap"
               aria-label={`Add ${product.name} to cart`}
             >
               <ShoppingBasket className="w-4 h-4" />
