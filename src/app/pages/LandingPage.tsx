@@ -53,9 +53,11 @@ const SELLER_CHECKS = [
 
 const AWNING_STRIPES = 31;
 
-const SectionHead = ({ title, to, link }: { title: string; to: string; link: string }) => (
-  <div className="hp-head">
+// The link sits beside the title on wide screens and below the content on phones.
+const Shelf = ({ title, to, link, children }: { title: string; to: string; link: string; children: React.ReactNode }) => (
+  <div className="hp-shelf">
     <h2 className="hp-title">{title}</h2>
+    <div className="hp-shelf-content">{children}</div>
     <Link to={to} className="hp-more">{link} <ArrowRight strokeWidth={2.4} aria-hidden="true" /></Link>
   </div>
 );
@@ -85,36 +87,40 @@ export const LandingPage = () => {
         </div>
       </div>
 
-      <section className="hp-section hp-browse" aria-label="Browse by category">
-        <SectionHead title="Find your thing" to="/all-categories" link="All categories" />
-        <div className="hp-mosaic">
-          {BROWSE_CATEGORIES.map(c => (
-            <Link key={c.label} to={`/categories?cat=${encodeURIComponent(c.cat)}`} className="hp-tile">
-              <img src={photoUrl(c.photo, 1000)} alt="" loading="lazy" />
-              <span className="lh-label">{c.label} <ArrowRight strokeWidth={2.4} aria-hidden="true" /></span>
-            </Link>
-          ))}
-        </div>
+      <section className="hp-section" aria-label="Browse by category">
+        <Shelf title="Find your thing" to="/all-categories" link="All categories">
+          <div className="hp-mosaic">
+            {BROWSE_CATEGORIES.map(c => (
+              <Link key={c.label} to={`/categories?cat=${encodeURIComponent(c.cat)}`} className="hp-tile">
+                <img src={photoUrl(c.photo, 1000)} alt="" loading="lazy" />
+                <span className="lh-label">{c.label} <ArrowRight strokeWidth={2.4} aria-hidden="true" /></span>
+              </Link>
+            ))}
+          </div>
+        </Shelf>
       </section>
 
       {topRated.length > 0 && (
         <section className="hp-section hp-flush" aria-label="Top rated products">
-          <SectionHead title="Top rated" to="/shop?filter=top-rated" link="All top rated" />
-          <ProductRow products={topRated} />
+          <Shelf title="Top rated" to="/shop?filter=top-rated" link="All top rated">
+            <ProductRow products={topRated} />
+          </Shelf>
         </section>
       )}
 
       {deals.length > 0 && (
         <section className="hp-section hp-green" aria-label="Deals">
-          <SectionHead title="Good deals" to="/shop?filter=deals" link="All deals" />
-          <ProductRow products={deals} />
+          <Shelf title="Good deals" to="/shop?filter=deals" link="All deals">
+            <ProductRow products={deals} />
+          </Shelf>
         </section>
       )}
 
       {newProducts.length > 0 && (
         <section className="hp-section" aria-label="New arrivals">
-          <SectionHead title="Just landed" to="/shop?filter=new" link="All new arrivals" />
-          <ProductRow products={newProducts} />
+          <Shelf title="Just landed" to="/shop?filter=new" link="All new arrivals">
+            <ProductRow products={newProducts} />
+          </Shelf>
         </section>
       )}
 
