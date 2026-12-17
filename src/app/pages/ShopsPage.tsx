@@ -179,7 +179,7 @@ export function ShopsPage() {
       case 'az':       return list.sort((a, b) => a.name.localeCompare(b.name));
       default:         return list;
     }
-  }, [activeCategory, search, sortBy]);
+  }, [sellers, activeCategory, search, sortBy]);
 
   return (
     <div className="w-full bg-white min-h-screen">
