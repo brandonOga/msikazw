@@ -29,7 +29,7 @@ export function ShopsPage() {
   const topRatedSellers  = [...sellers].sort((a, b) => b.rating - a.rating).slice(0, 3);
 
   const hasActiveFilters = activeCategory !== 'All' || search.trim() !== '' || sortBy !== 'default';
-  const activeFilterCount = [activeCategory !== 'All', search.trim() !== '', sortBy !== 'default'].filter(Boolean).length;
+  const activeFilterCount = [activeCategory !== 'All', search.trim() !== ''].filter(Boolean).length;
   const clearFilters = () => { setSearch(''); setActiveCategory('All'); setSortBy('default'); };
 
   const filteredSellers = useMemo(() => {

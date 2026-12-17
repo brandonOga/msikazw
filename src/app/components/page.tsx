@@ -53,9 +53,9 @@ export function EmptyState({ title, children, action }: { title: string; childre
   );
 }
 
-export function SearchField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+export function SearchField({ value, onChange, placeholder, small }: { value: string; onChange: (v: string) => void; placeholder: string; small?: boolean }) {
   return (
-    <div className="pg-field">
+    <div className={`pg-field${small ? ' pg-field-sm' : ''}`}>
       <Search aria-hidden="true" />
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
       {value && <button type="button" onClick={() => onChange('')} aria-label="Clear search"><X className="w-4 h-4" /></button>}

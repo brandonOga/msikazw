@@ -135,7 +135,7 @@ export function Categories() {
 
   const isAll = activeCategory === 'All';
   const isFiltered = searchQuery.trim() !== '' || sortBy !== 'default' || priceRange !== 'all' || ratingFilter !== 'all' || searchParams.has('filter');
-  const activeFilterCount = [searchQuery.trim() !== '', sortBy !== 'default', priceRange !== 'all', ratingFilter !== 'all'].filter(Boolean).length;
+  const activeFilterCount = [searchQuery.trim() !== '', priceRange !== 'all', ratingFilter !== 'all'].filter(Boolean).length;
 
   const clearAll = useCallback(() => {
     setSearchQuery('');

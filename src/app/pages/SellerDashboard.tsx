@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
 import {
   LayoutDashboard, Package, ShoppingBag, Wallet, TrendingUp,
-  UserCircle, Plus, Edit2, Search, Bell, ChevronRight,
+  UserCircle, Plus, Edit2, Bell, ChevronRight,
   ArrowUpRight, Zap, Check, ShieldCheck, X, RefreshCw, Loader2,
   Trash2, Truck, DollarSign, Menu,
   AlertCircle, ArrowRight, ExternalLink,
@@ -1171,13 +1172,7 @@ export function SellerDashboard() {
                   ))}
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                  <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 bg-white flex-1 min-w-0">
-                    <Search className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                    <input placeholder="Search products…" value={productSearch}
-                      onChange={e => setProductSearch(e.target.value)}
-                      className="bg-transparent border-none outline-none text-sm text-gray-900 placeholder-gray-400 w-full min-w-0"
-                    />
-                  </div>
+                  <div className="flex-1 min-w-0 sm:w-64"><SearchField small value={productSearch} onChange={setProductSearch} placeholder="Search products" /></div>
                   <div className="flex rounded-lg border border-gray-200 overflow-hidden shrink-0">
                     {(['list', 'grid'] as const).map(v => (
                       <button key={v} onClick={() => setProductView(v)}

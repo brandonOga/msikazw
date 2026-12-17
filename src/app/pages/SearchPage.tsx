@@ -31,7 +31,7 @@ export const SearchPage = () => {
         <form onSubmit={handleSubmit} role="search" className="pg-field mb-12 p-1.5">
           <Search aria-hidden="true" />
           <input type="text" value={inputValue} onChange={e => setInputValue(e.target.value)} placeholder="Search products" aria-label="Search products" autoFocus />
-          <button type="submit" className="pg-btn pg-btn-green pg-btn-sm" style={{ width: 'auto' }}>Search</button>
+          <button type="submit" className="pg-btn pg-btn-green pg-btn-sm">Search</button>
         </form>
 
         {!query && <p className="text-lg text-gray-600">Type something to search for products.</p>}

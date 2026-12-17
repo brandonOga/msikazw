@@ -15,11 +15,13 @@
 .lh-row { padding: 28px 64px 36px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
 .lh-row p { margin: 0; max-width: 30rem; font-size: 18px; line-height: 1.55; color: #374151; }
 
-.lh-search { display: flex; gap: 8px; padding: 8px; border: 2px solid #0a0a0a; border-radius: 18px; transition: border-color .2s; }
-.lh-search:focus-within { border-color: #009739; }
-.lh-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0 16px; font-size: 17px; }
+.lh-search { display: flex; align-items: center; gap: 8px; padding: 7px; border: 1px solid #858b96; border-radius: 99px; background: #f3f4f6; transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.lh-search:hover { border-color: #0a0a0a; }
+.lh-search:focus-within { border-color: #007f30; background: #fff; box-shadow: 0 0 0 1px #007f30; }
+.lh-search svg { flex: none; width: 22px; height: 22px; margin-left: 16px; color: #4b5563; }
+.lh-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0 8px; font-size: 17px; }
 .lh-search input::placeholder { color: #6b7280; }
-.lh-search button { min-height: 52px; padding: 0 28px; border-radius: 12px; background: #009739; color: #fff; font-size: 15px; font-weight: 700; transition: background-color .2s, transform .2s; }
+.lh-search button { min-height: 52px; padding: 0 28px; border-radius: 99px; background: #009739; color: #fff; font-size: 15px; font-weight: 700; transition: background-color .2s, transform .2s; }
 .lh-search button:hover { background: #007f30; }
 .lh-search button:active { transform: scale(.98); }
 
@@ -59,7 +61,8 @@
   .lh-title span { display: block; }
   .lh-row { padding: 24px 20px; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .lh-row p { font-size: 16px; }
-  .lh-search input { padding: 0 10px; font-size: 16px; }
+  .lh-search input { padding: 0 4px; font-size: 16px; }
+  .lh-search svg { margin-left: 10px; }
   .lh-search button { padding: 0 18px; }
   .lh-cards { padding: 12px 20px 20px; scroll-padding: 20px; }
   .lh-card { flex: 0 0 42vw; }

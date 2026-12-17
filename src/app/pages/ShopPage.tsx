@@ -67,7 +67,7 @@ export const ShopPage = () => {
   }, []);
 
   const hasActiveFilters = activeCategories.length > 0 || sortBy !== 'default' || priceRange !== 'all' || ratingFilter !== 'all' || search.trim() !== '';
-  const activeFilterCount = activeCategories.length + [sortBy !== 'default', priceRange !== 'all', ratingFilter !== 'all'].filter(Boolean).length;
+  const activeFilterCount = activeCategories.length + [priceRange !== 'all', ratingFilter !== 'all'].filter(Boolean).length;
 
   const filteredProducts = useMemo(() => {
     let filtered = [...allProducts];

@@ -2,11 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   LayoutDashboard, Store, Users, ShoppingBag, AlertTriangle,
-  CreditCard, Settings, Search, Shield, Loader2,
+  CreditCard, Settings, Shield, Loader2,
   CheckCircle, XCircle, Eye, ArrowLeft, X,
   Mail, Phone, MapPin, MessageCircle, FileText,
   Package, TrendingUp, UserPlus, Bell, Trash2, ChevronRight,
 } from 'lucide-react';
+import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
 import { ADMIN_HEADER_H } from '../AdminLayout';
 import {
@@ -521,10 +522,7 @@ export const AdminDashboard = () => {
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 bg-white w-full sm:w-auto" style={{ minWidth: 0 }}>
-                <Search className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                <input value={storeSearch} onChange={e => setStoreSearch(e.target.value)} placeholder="Search stores…" className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 min-w-0" />
-              </div>
+              <div className="w-full sm:w-64"><SearchField small value={storeSearch} onChange={setStoreSearch} placeholder="Search stores" /></div>
             </div>
             <div className="pg-card overflow-hidden">
               <div className="overflow-x-auto">
@@ -641,10 +639,7 @@ export const AdminDashboard = () => {
                   <button key={f.id} onClick={() => setUserFilter(f.id)} className={`${filterTabCls(userFilter === f.id)} whitespace-nowrap`} style={{ fontWeight: userFilter === f.id ? 700 : 500 }}>{f.label}</button>
                 ))}
               </div>
-              <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 bg-white w-full sm:w-auto" style={{ minWidth: 0 }}>
-                <Search className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                <input value={userSearch} onChange={e => setUserSearch(e.target.value)} placeholder="Search users…" className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 min-w-0" />
-              </div>
+              <div className="w-full sm:w-64"><SearchField small value={userSearch} onChange={setUserSearch} placeholder="Search users" /></div>
             </div>
             <div className="pg-card overflow-hidden">
               <div className="overflow-x-auto">

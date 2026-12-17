@@ -213,7 +213,7 @@ export function SellerStore() {
       <BrowseLayout
         count={sellerProducts.length}
         noun={['product', 'products']}
-        activeCount={[activeCategory !== 'All', sortBy !== 'default', priceRange !== 'all', search.trim() !== ''].filter(Boolean).length}
+        activeCount={[activeCategory !== 'All', priceRange !== 'all', search.trim() !== ''].filter(Boolean).length}
         onClear={clearFilters}
         sort={{ value: sortBy, onChange: setSortBy, options: SORT_OPTIONS }}
         chips={<>

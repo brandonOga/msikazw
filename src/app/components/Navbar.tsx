@@ -280,6 +280,7 @@ export const Navbar = () => {
           <div className="sh-panel animate-in slide-in-from-top fade-in-0 duration-300">
               <form onSubmit={handleSearch} role="search">
                 <div className="sh-field">
+                  <Search aria-hidden="true" />
                   <input
                     ref={searchInputRef}
                     type="search"

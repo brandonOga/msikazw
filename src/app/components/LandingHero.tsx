@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import '../../styles/landing-hero.css';
 
@@ -36,6 +36,7 @@ export const LandingHero = () => {
       <div className="lh-row">
         <p>Zimbabwe's growing online marketplace. Browse products from verified local sellers, all in one place.</p>
         <form className="lh-search" role="search" onSubmit={handleSearch}>
+          <Search aria-hidden="true" />
           <input
             type="search"
             aria-label="Search products"
