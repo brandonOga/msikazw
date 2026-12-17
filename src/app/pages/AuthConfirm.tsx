@@ -51,8 +51,8 @@ export function AuthConfirm() {
       {status === 'loading' && (
         <>
           <Loader2 className="w-10 h-10 animate-spin text-[#009739] mb-4" />
-          <h2 className="text-xl text-gray-900 mb-2" style={{ fontWeight: 800 }}>Confirming your email…</h2>
-          <p className="text-sm text-gray-500">Please wait a moment.</p>
+          <h2 className="pg-h2 mb-2">Confirming your email…</h2>
+          <p className="text-sm text-gray-600">Please wait a moment.</p>
         </>
       )}
 
@@ -61,8 +61,8 @@ export function AuthConfirm() {
           <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-5" style={{ border: '3px solid #009739' }}>
             <CheckCircle2 className="w-8 h-8 text-[#009739]" />
           </div>
-          <h2 className="text-xl text-gray-900 mb-2" style={{ fontWeight: 800 }}>Email confirmed!</h2>
-          <p className="text-sm text-gray-500">You're all set. Redirecting you to the shop…</p>
+          <h2 className="pg-h2 mb-2">Email confirmed!</h2>
+          <p className="text-sm text-gray-600">You're all set. Redirecting you to the shop…</p>
         </>
       )}
 
@@ -71,12 +71,11 @@ export function AuthConfirm() {
           <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-5">
             <XCircle className="w-8 h-8 text-red-500" />
           </div>
-          <h2 className="text-xl text-gray-900 mb-2" style={{ fontWeight: 800 }}>Confirmation failed</h2>
-          <p className="text-sm text-gray-500 mb-6 max-w-xs">{message || 'The link may have expired. Please try signing up again.'}</p>
+          <h2 className="pg-h2 mb-2">Confirmation failed</h2>
+          <p className="text-sm text-gray-600 mb-6 max-w-xs">{message || 'The link may have expired. Please try signing up again.'}</p>
           <button
             onClick={() => navigate('/signup', { replace: true })}
-            className="px-6 py-2.5 bg-[#009739] text-white rounded-xl text-sm border-none cursor-pointer"
-            style={{ fontWeight: 600 }}
+            className="pg-btn"
           >
             Back to sign up
           </button>

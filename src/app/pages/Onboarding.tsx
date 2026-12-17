@@ -11,6 +11,7 @@ import { uploadSellerImage } from '../../lib/storage';
 import { resendConfirmationEmail } from '../../lib/db/auth';
 import { PhoneInput, joinPhone } from '../components/PhoneInput';
 import { MsikaLogo } from '../components/MsikaLogo';
+import { AuthShell } from '../components/page';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Role = 'buyer' | 'seller';
@@ -37,7 +38,7 @@ const SELLER_DOTS: Record<Step, number> = { splash: -1, role: 0, form: 1, brandi
 // ─── Shared field atoms ─────────────────────────────────────────────────────
 function FieldError({ msg }: { msg?: string }) {
   if (!msg) return null;
-  return <p className="flex items-center gap-1 text-xs text-red-500 mt-1"><AlertCircle className="w-3 h-3 shrink-0" /> {msg}</p>;
+  return <p className="flex items-center gap-1 text-sm text-red-500 mt-1"><AlertCircle className="w-3 h-3 shrink-0" /> {msg}</p>;
 }
 
 function InputField({
@@ -48,17 +49,17 @@ function InputField({
 }) {
   return (
     <div className={full ? 'sm:col-span-2' : undefined}>
-      <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
-      <div className={`flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-3 border transition-all ${
-        error ? 'border-red-400 bg-red-50/30' : 'border-gray-200 focus-within:border-[#009739] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#009739]/10'
+      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-3 border-2 transition-all ${
+        error ? 'border-red-400 bg-red-50/30' : 'border-gray-200 focus-within:border-[#0a0a0a] focus-within:bg-white'
       }`}>
-        {Icon && <Icon className="w-4 h-4 text-gray-400 shrink-0" />}
+        {Icon && <Icon className="w-4 h-4 text-gray-500 shrink-0" />}
         <input
           type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
           disabled={disabled}
-          className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 placeholder-gray-400 disabled:text-gray-400"
+          className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 placeholder-gray-400 disabled:text-gray-500"
         />
       </div>
       <FieldError msg={error} />
@@ -71,9 +72,9 @@ function PasswordField({
 }: { label: string; value: string; onChange: (v: string) => void; placeholder: string; error?: string }) {
   return (
     <div>
-      <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label} *</label>
-      <div className={`flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-3 border transition-all ${error ? 'border-red-400' : 'border-gray-200 focus-within:border-[#009739]'}`}>
-        <Lock className="w-4 h-4 text-gray-400 shrink-0" />
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label} *</label>
+      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-3 border-2 transition-all ${error ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+        <Lock className="w-4 h-4 text-gray-500 shrink-0" />
         <input type="password" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900" />
       </div>
       <FieldError msg={error} />
@@ -89,14 +90,14 @@ function SelectField({
 }) {
   return (
     <div className={full ? 'sm:col-span-2' : undefined}>
-      <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       <select
         value={value} onChange={e => onChange(e.target.value)}
-        className={`w-full px-3 py-3 rounded-xl border text-sm outline-none transition-all appearance-none bg-gray-50 cursor-pointer ${
-          error ? 'border-red-400' : 'border-gray-200 focus:border-[#009739] focus:ring-2 focus:ring-[#009739]/10'
-        } ${value ? 'text-gray-900' : 'text-gray-400'}`}
+        className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none transition-all appearance-none bg-white cursor-pointer ${
+          error ? 'border-red-400' : 'border-gray-200 focus:border-[#0a0a0a]'
+        } ${value ? 'text-gray-900' : 'text-gray-500'}`}
       >
         <option value="">{placeholder || 'Select…'}</option>
         {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -109,9 +110,7 @@ function SelectField({
 // ─── Section label (groups fields for quick scanning) ──────────────────────
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[11px] text-gray-400 mb-3 pb-2 border-b border-gray-100" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-      {children}
-    </p>
+    <h3 className="pg-h3 mb-5">{children}</h3>
   );
 }
 
@@ -119,7 +118,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 function StepHeader({ onBack, activeDot, totalDots }: { onBack: () => void; activeDot: number; totalDots: number }) {
   return (
     <div className="flex items-center gap-4 mb-6">
-      <button onClick={onBack} aria-label="Back" className="w-9 h-9 rounded-full border border-gray-200 bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
+      <button onClick={onBack} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-[#0a0a0a] bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
         <ChevronLeft className="w-4 h-4 text-gray-900" />
       </button>
       <div className="flex gap-1.5">
@@ -150,14 +149,14 @@ function BrandingUploadBox({
 
   return (
     <div>
-      <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label}</label>
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label}</label>
       {url ? (
         <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[#009739] bg-green-50">
           <div className="w-8 h-8 rounded-lg bg-[#009739] flex items-center justify-center shrink-0">
             <Check className="w-4 h-4 text-white" />
           </div>
           <p className="flex-1 text-sm text-[#009739] truncate" style={{ fontWeight: 600 }}>Added — tap to remove</p>
-          <button onClick={() => onUpload(null as unknown as File)} className="p-1 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer">
+          <button onClick={() => onUpload(null as unknown as File)} className="p-1 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -175,8 +174,8 @@ function BrandingUploadBox({
           className="flex flex-col items-center justify-center gap-2 px-4 py-6 rounded-xl border-2 border-dashed cursor-pointer transition-all"
           style={{ borderColor: dragging ? '#009739' : '#e5e7eb', background: dragging ? 'rgba(0,151,57,0.04)' : '#fafafa' }}
         >
-          <Upload className="w-5 h-5 text-gray-400" />
-          <p className="text-xs text-gray-400">{hint}</p>
+          <Upload className="w-5 h-5 text-gray-500" />
+          <p className="text-sm text-gray-600">{hint}</p>
         </div>
       )}
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={e => {
@@ -190,11 +189,7 @@ function BrandingUploadBox({
 // ─── Shell ──────────────────────────────────────────────────────────────────
 function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-white py-12 px-4">
-      <div className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} bg-white p-8 rounded-xl border border-gray-200 shadow-sm`}>
-        {children}
-      </div>
-    </div>
+    <AuthShell title="Join the market" wide={wide}>{children}</AuthShell>
   );
 }
 
@@ -420,18 +415,17 @@ export function Onboarding() {
           <div className="mx-auto w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-4" style={{ border: '3px solid #009739' }}>
             <Store className="w-7 h-7 text-[#009739]" />
           </div>
-          <h2 className="text-xl text-gray-900 mb-2" style={{ fontWeight: 800 }}>
+          <h2 className="pg-h2 mb-2">
             {onboardingStatus === 'approved' ? "You're already a seller!" : 'Application already submitted'}
           </h2>
-          <p className="text-sm text-gray-500 mb-6">
+          <p className="text-sm text-gray-600 mb-6">
             {onboardingStatus === 'approved'
               ? 'Your store is live on Msika.'
               : 'Your seller application is under review. We\'ll notify you once it\'s approved.'}
           </p>
           <button
             onClick={() => navigate(onboardingStatus === 'approved' ? '/seller-dashboard' : '/profile')}
-            className="w-full py-3 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors"
-            style={{ fontWeight: 700 }}
+            className="pg-btn w-full"
           >
             {onboardingStatus === 'approved' ? 'Go to my dashboard' : 'Back to profile'}
           </button>
@@ -448,11 +442,11 @@ export function Onboarding() {
           <div className="flex justify-center mb-5">
             <MsikaLogo size="xl" />
           </div>
-          <p className="text-sm text-gray-500 mt-3 max-w-xs mx-auto">Buy and sell with people in your community.</p>
-          <button onClick={() => goTo('role')} className="mt-8 px-11 py-3.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors" style={{ fontWeight: 700 }}>
+          <p className="text-sm text-gray-600 mt-3 max-w-xs mx-auto">Buy and sell with people in your community.</p>
+          <button onClick={() => goTo('role')} className="pg-btn mt-8">
             Get started
           </button>
-          <p className="text-sm text-gray-500 mt-4">
+          <p className="text-sm text-gray-600 mt-4">
             Already have an account? <Link to="/login" className="text-[#009739]" style={{ fontWeight: 600 }}>Log in</Link>
           </p>
         </div>
@@ -465,31 +459,27 @@ export function Onboarding() {
     return (
       <Shell wide>
         <StepHeader onBack={() => goTo('splash')} activeDot={dots.role} totalDots={totalDots} />
-        <h2 className="text-2xl text-gray-900 mb-1" style={{ fontWeight: 900 }}>Join Msika</h2>
-        <p className="text-sm text-gray-500 mb-7">How would you like to get started?</p>
+        <h2 className="pg-h2 mb-3">Join Msika</h2>
+        <p className="text-sm text-gray-600 mb-7">How would you like to get started?</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button
             onClick={() => { setRole('buyer'); goTo('form'); }}
-            className="text-left bg-white border border-gray-200 hover:border-[#009739] rounded-2xl p-6 flex flex-col gap-3.5 cursor-pointer transition-colors"
+            className="pg-card text-left border-2 border-transparent hover:border-[#0a0a0a] p-7 flex flex-col gap-5 cursor-pointer transition-colors"
           >
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'rgba(0,151,57,0.1)' }}>
-              <ShoppingBag className="w-5 h-5 text-[#009739]" />
-            </div>
+            <ShoppingBag className="w-8 h-8 text-[#007f30]" aria-hidden="true" />
             <div>
-              <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '1rem' }}>I'm a Buyer</p>
-              <p className="text-gray-500 text-sm mt-1">Browse and buy from local sellers</p>
+              <p className="pg-h3">I'm a buyer</p>
+              <p className="text-gray-600 text-sm mt-1">Browse and buy from local sellers</p>
             </div>
           </button>
           <button
             onClick={() => { setRole('seller'); goTo('form'); }}
-            className="text-left bg-white border border-gray-200 hover:border-[#009739] rounded-2xl p-6 flex flex-col gap-3.5 cursor-pointer transition-colors"
+            className="pg-card text-left border-2 border-transparent hover:border-[#0a0a0a] p-7 flex flex-col gap-5 cursor-pointer transition-colors"
           >
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'rgba(0,151,57,0.1)' }}>
-              <Store className="w-5 h-5 text-[#009739]" />
-            </div>
+            <Store className="w-8 h-8 text-[#007f30]" aria-hidden="true" />
             <div>
-              <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '1rem' }}>I'm a Seller</p>
-              <p className="text-gray-500 text-sm mt-1">List products and reach buyers nearby</p>
+              <p className="pg-h3">I'm a seller</p>
+              <p className="text-gray-600 text-sm mt-1">List products and reach buyers nearby</p>
             </div>
           </button>
         </div>
@@ -503,21 +493,21 @@ export function Onboarding() {
       return (
         <Shell>
           <StepHeader onBack={backFromForm} activeDot={dots.form} totalDots={totalDots} />
-          <h2 className="text-2xl text-gray-900 mb-1" style={{ fontWeight: 900 }}>Tell us about you</h2>
-          <p className="text-sm text-gray-500 mb-7">Just the basics to get you browsing.</p>
+          <h2 className="pg-h2 mb-3">Tell us about you</h2>
+          <p className="text-sm text-gray-600 mb-7">Just the basics to get you browsing.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7">
             <InputField full label="Full name" value={buyerForm.name} onChange={v => setBuyerForm(f => ({ ...f, name: v }))} placeholder="Tendai Moyo" icon={User} error={errors.name} required />
             <InputField full label="Email address" value={buyerForm.email} onChange={v => setBuyerForm(f => ({ ...f, email: v }))} placeholder="tendai@email.com" type="email" icon={Mail} error={errors.email} required />
             <PasswordField label="Password" value={buyerForm.password} onChange={v => setBuyerForm(f => ({ ...f, password: v }))} placeholder="Min. 6 characters" error={errors.password} />
             <InputField label="Confirm password" value={buyerForm.confirmPassword} onChange={v => setBuyerForm(f => ({ ...f, confirmPassword: v }))} placeholder="Repeat password" type="password" icon={Lock} error={errors.confirmPassword} required />
             <div className="min-w-0">
-              <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Phone number *</label>
+              <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Phone number *</label>
               <PhoneInput code={bPhoneCode} onCodeChange={setBPhoneCode} number={bPhoneNumber} onNumberChange={setBPhoneNumber} error={!!errors.phone} inputClassName="rounded-xl py-3" selectClassName="rounded-xl py-3" />
               <FieldError msg={errors.phone} />
             </div>
             <SelectField label="Location" value={buyerForm.location} onChange={v => setBuyerForm(f => ({ ...f, location: v }))} options={ZIM_CITIES} error={errors.location} required placeholder="Select your city" />
           </div>
-          <button onClick={handleFormNext} disabled={loading} className="flex items-center justify-center gap-2 py-3 px-9 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer disabled:opacity-60 transition-colors" style={{ fontWeight: 700 }}>
+          <button onClick={handleFormNext} disabled={loading} className="pg-btn">
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Creating account…</> : <>Continue <ChevronRight className="w-4 h-4" /></>}
           </button>
         </Shell>
@@ -528,11 +518,11 @@ export function Onboarding() {
     return (
       <Shell wide>
         <StepHeader onBack={backFromForm} activeDot={dots.form} totalDots={totalDots} />
-        <h2 className="text-2xl text-gray-900 mb-1" style={{ fontWeight: 900 }}>Set up your store</h2>
-        <p className="text-sm text-gray-500">We verify every seller to keep Msika trustworthy.</p>
-        <p className="text-xs text-[#009739] mt-1 mb-7" style={{ fontWeight: 700 }}>Free store setup · Payout in 24h</p>
+        <h2 className="pg-h2 mb-3">Set up your store</h2>
+        <p className="text-sm text-gray-600">We verify every seller to keep Msika trustworthy.</p>
+        <p className="text-sm text-[#009739] mt-1 mb-7" style={{ fontWeight: 700 }}>Free store setup · Payout in 24h</p>
 
-        <div className="flex flex-col gap-7 mb-7">
+        <div className="flex flex-col gap-12 mb-10">
 
           {!alreadyAuthed && (
             <div>
@@ -553,12 +543,12 @@ export function Onboarding() {
               <SelectField label="Business type" value={sellerForm.businessType} onChange={v => setSellerForm(f => ({ ...f, businessType: v }))} options={BUSINESS_TYPES} error={errors.businessType} required placeholder="Select business type" />
               <SelectField full label="Category" value={sellerForm.category} onChange={v => setSellerForm(f => ({ ...f, category: v }))} options={categories.map(c => c.name)} error={errors.category} required placeholder="Select a category" />
               <div className="sm:col-span-2">
-                <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Business description *</label>
+                <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Business description *</label>
                 <textarea value={sellerForm.description} onChange={e => setSellerForm(f => ({ ...f, description: e.target.value }))} placeholder="What do you sell, and what makes your store stand out?" rows={3} maxLength={300}
-                  className={`w-full px-3 py-3 rounded-xl border text-sm outline-none resize-none bg-gray-50 transition-all placeholder-gray-400 ${errors.description ? 'border-red-400' : 'border-gray-200 focus:border-[#009739] focus:ring-2 focus:ring-[#009739]/10'}`} />
+                  className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none resize-none bg-white transition-all placeholder-gray-400 ${errors.description ? 'border-red-400' : 'border-gray-200 focus:border-[#0a0a0a]'}`} />
                 <div className="flex items-center justify-between mt-0.5">
                   <FieldError msg={errors.description} />
-                  <span className="text-[11px] text-gray-400 ml-auto">{sellerForm.description.length}/300</span>
+                  <span className="text-[13px] text-gray-600 ml-auto">{sellerForm.description.length}/300</span>
                 </div>
               </div>
             </div>
@@ -568,7 +558,7 @@ export function Onboarding() {
             <SectionLabel>Contact & location</SectionLabel>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="min-w-0">
-                <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>WhatsApp number *</label>
+                <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>WhatsApp number *</label>
                 <PhoneInput code={waCode} onCodeChange={setWaCode} number={waNumber} onNumberChange={setWaNumber} error={!!errors.whatsapp} inputClassName="rounded-xl py-3" selectClassName="rounded-xl py-3" />
                 <FieldError msg={errors.whatsapp} />
               </div>
@@ -580,7 +570,7 @@ export function Onboarding() {
             <SectionLabel>Payout details</SectionLabel>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2 min-w-0">
-                <label className="block text-xs text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Mobile money number *</label>
+                <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Mobile money number *</label>
                 <PhoneInput code={ecoCode} onCodeChange={setEcoCode} number={ecoNumber} onNumberChange={setEcoNumber} error={!!errors.ecocashPhone} inputClassName="rounded-xl py-3" selectClassName="rounded-xl py-3" />
                 <FieldError msg={errors.ecocashPhone} />
               </div>
@@ -590,7 +580,7 @@ export function Onboarding() {
           </div>
 
         </div>
-        <button onClick={handleFormNext} disabled={loading} className="flex items-center justify-center gap-2 py-3 px-9 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer disabled:opacity-60 transition-colors" style={{ fontWeight: 700 }}>
+        <button onClick={handleFormNext} disabled={loading} className="pg-btn">
           Continue <ChevronRight className="w-4 h-4" />
         </button>
       </Shell>
@@ -602,13 +592,13 @@ export function Onboarding() {
     return (
       <Shell>
         <StepHeader onBack={() => goTo('form')} activeDot={dots.branding} totalDots={totalDots} />
-        <h2 className="text-2xl text-gray-900 mb-1" style={{ fontWeight: 900 }}>Store branding</h2>
-        <p className="text-sm text-gray-500 mb-7">Optional — add a logo and banner now, or skip and add them later from settings.</p>
+        <h2 className="pg-h2 mb-3">Store branding</h2>
+        <p className="text-sm text-gray-600 mb-7">Optional — add a logo and banner now, or skip and add them later from settings.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BrandingUploadBox label="Store logo" hint="Tap to add a square logo" url={logoUrl} uploading={logoUploading} onUpload={handleLogoUpload} />
           <BrandingUploadBox label="Store banner" hint="Tap to add a wide cover photo" url={bannerUrl} uploading={bannerUploading} onUpload={handleBannerUpload} />
         </div>
-        <button onClick={() => goTo('review')} className="mt-7 flex items-center justify-center gap-2 py-3 px-9 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors" style={{ fontWeight: 700 }}>
+        <button onClick={() => goTo('review')} className="pg-btn mt-7">
           {logoUrl || bannerUrl ? <>Continue <ChevronRight className="w-4 h-4" /></> : 'Skip for now'}
         </button>
       </Shell>
@@ -621,10 +611,10 @@ export function Onboarding() {
     return (
       <Shell>
         <StepHeader onBack={() => goTo('branding')} activeDot={dots.review} totalDots={totalDots} />
-        <h2 className="text-2xl text-gray-900 mb-1" style={{ fontWeight: 900 }}>Review & submit</h2>
-        <p className="text-sm text-gray-500 mb-6">Confirm your details before we verify your account.</p>
+        <h2 className="pg-h2 mb-3">Review & submit</h2>
+        <p className="text-sm text-gray-600 mb-6">Confirm your details before we verify your account.</p>
 
-        <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 mb-6">
+        <div className="pg-card p-4 mb-6">
           {[
             ['Store', sellerForm.businessName],
             ['Owner', sellerForm.name],
@@ -634,8 +624,8 @@ export function Onboarding() {
             ['Mobile money', joinPhone(ecoCode, ecoNumber)],
             ['Branding', (logoUrl || bannerUrl) ? [logoUrl && 'Logo', bannerUrl && 'Banner'].filter(Boolean).join(' + ') : 'Not added'],
           ].map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between text-xs py-1.5">
-              <span className="text-gray-400">{k}</span>
+            <div key={k} className="flex items-center justify-between text-sm py-1.5">
+              <span className="text-gray-600">{k}</span>
               <span className="text-gray-900 truncate ml-4" style={{ fontWeight: 600 }}>{v}</span>
             </div>
           ))}
@@ -651,9 +641,9 @@ export function Onboarding() {
                 style={{ borderColor: checked ? '#009739' : '#d1d5db', background: checked ? '#009739' : '#fff' }}>
                 {checked && <Check className="w-3 h-3 text-white" />}
               </div>
-              <p className="text-xs text-gray-600 leading-relaxed" style={{ fontWeight: 500 }}>
+              <p className="text-sm text-gray-600 leading-relaxed" style={{ fontWeight: 500 }}>
                 {text}
-                {link && <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-[#009739] ml-1 underline text-xs">View Terms</Link>}
+                {link && <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-[#009739] ml-1 underline text-sm">View Terms</Link>}
               </p>
             </label>
           ))}
@@ -662,8 +652,7 @@ export function Onboarding() {
         <button
           onClick={alreadyAuthed ? handleUpgradeSubmit : handleReviewSubmit}
           disabled={!allAgreed || loading}
-          className="flex items-center justify-center gap-2 py-3 px-9 text-white rounded-xl text-sm border-none cursor-pointer disabled:cursor-not-allowed transition-colors"
-          style={{ background: allAgreed && !loading ? '#009739' : '#9ca3af', fontWeight: 700 }}
+          className="pg-btn"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
           {loading ? 'Submitting…' : alreadyAuthed ? 'Submit Application' : 'Continue to verification'}
@@ -678,7 +667,7 @@ export function Onboarding() {
       <Shell>
         <div className="text-center">
           <div className="flex items-center gap-4 mb-2">
-            <button onClick={backFromOtp} aria-label="Back" className="w-9 h-9 rounded-full border border-gray-200 bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
+            <button onClick={backFromOtp} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-[#0a0a0a] bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
               <ChevronLeft className="w-4 h-4 text-gray-900" />
             </button>
             <div className="flex gap-1.5">
@@ -690,8 +679,8 @@ export function Onboarding() {
           <div className="mx-auto w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-5 mt-6" style={{ border: '3px solid #009739' }}>
             <MailCheck className="w-8 h-8 text-[#009739]" />
           </div>
-          <h2 className="text-2xl text-gray-900 mb-2" style={{ fontWeight: 900 }}>Verify your email</h2>
-          <p className="text-sm text-gray-500 mb-1">We sent a 6-digit code to</p>
+          <h2 className="pg-h2 mb-2">Verify your email</h2>
+          <p className="text-sm text-gray-600 mb-1">We sent a 6-digit code to</p>
           <p className="text-sm text-[#009739] mb-6" style={{ fontWeight: 700 }}>{pendingEmail}</p>
 
           <div className="flex items-center justify-center gap-2 mb-3">
@@ -720,16 +709,16 @@ export function Onboarding() {
               />
             ))}
           </div>
-          {otpError && <p className="text-xs text-red-500 mb-4">{otpError}</p>}
-          <button onClick={handleVerifyOtp} disabled={loading || otp.length !== 6} className="w-full flex items-center justify-center gap-2 py-3 bg-[#009739] hover:bg-[#007f30] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl text-sm border-none cursor-pointer mb-3 transition-colors" style={{ fontWeight: 700 }}>
+          {otpError && <p className="text-sm text-red-500 mb-4">{otpError}</p>}
+          <button onClick={handleVerifyOtp} disabled={loading || otp.length !== 6} className="pg-btn w-full mb-3">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {loading ? 'Verifying…' : 'Verify & Continue'}
           </button>
-          <button onClick={handleResendEmail} disabled={resending} className="w-full flex items-center justify-center gap-2 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-500 hover:border-[#009739] hover:text-[#009739] transition-colors cursor-pointer bg-white disabled:opacity-60 mb-3" style={{ fontWeight: 600 }}>
+          <button onClick={handleResendEmail} disabled={resending} className="pg-btn pg-btn-line w-full mb-3">
             {resending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
             {resending ? 'Sending…' : 'Resend code'}
           </button>
-          <p className="text-xs text-gray-400">Didn't get it? Check your spam folder.</p>
+          <p className="text-sm text-gray-600">Didn't get it? Check your spam folder.</p>
         </div>
       </Shell>
     );
@@ -743,18 +732,17 @@ export function Onboarding() {
         <div className="mx-auto w-16 h-16 rounded-full bg-[#009739] flex items-center justify-center mb-6">
           <Check className="w-8 h-8 text-white" />
         </div>
-        <h2 className="text-2xl text-gray-900 mb-2" style={{ fontWeight: 900 }}>
+        <h2 className="pg-h2 mb-2">
           {role === 'seller' ? "You're verified!" : `Welcome, ${buyerFirstName}!`}
         </h2>
-        <p className="text-sm text-gray-500 mb-8 leading-relaxed">
+        <p className="text-sm text-gray-600 mb-8 leading-relaxed">
           {role === 'seller'
             ? 'Your store is under review. Once approved, you can start listing products for buyers across Zimbabwe.'
             : 'Your account is ready. Start browsing listings from sellers in your community.'}
         </p>
         <button
           onClick={() => navigate(role === 'seller' ? '/seller-dashboard?tab=profile' : '/shop')}
-          className="w-full py-3 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors"
-          style={{ fontWeight: 700 }}
+          className="pg-btn w-full"
         >
           {role === 'seller' ? 'Go to my dashboard' : 'Start browsing'}
         </button>

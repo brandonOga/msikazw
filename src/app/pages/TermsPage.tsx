@@ -1,22 +1,17 @@
 import React from 'react';
-import { Link } from 'react-router';
+import { PageTitle } from '../components/page';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="mb-8">
-    <h2 className="text-gray-900 mb-3" style={{ fontWeight: 700, fontSize: '1.05rem' }}>{title}</h2>
-    <div className="text-sm text-gray-600 leading-relaxed space-y-2">{children}</div>
+  <section className="mb-12">
+    <h2 className="pg-h3 mb-3">{title}</h2>
+    <div className="text-gray-700 leading-relaxed space-y-3 max-w-3xl">{children}</div>
   </section>
 );
 
 export const TermsPage = () => (
-  <div className="bg-white min-h-screen">
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-      <div className="mb-8">
-        <Link to="/" className="text-xs text-[#009739] hover:underline">← Home</Link>
-        <h1 className="text-3xl text-gray-900 mt-4 mb-2" style={{ fontWeight: 900 }}>Terms of Service</h1>
-        <p className="text-sm text-gray-400">Last updated: June 2026</p>
-      </div>
-
+  <div className="pg">
+    <PageTitle crumbs={[{ label: 'Terms of service' }]} title="Terms of service" sub="Last updated: June 2026" />
+    <div className="pg-wrap pb-24 max-w-5xl">
       <Section title="1. Acceptance of Terms">
         <p>By accessing or using Msika ("the Platform"), you agree to be bound by these Terms of Service. If you do not agree, please do not use the Platform.</p>
       </Section>

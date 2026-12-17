@@ -9,7 +9,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 export const BuyerLayout = () => {
   return (
     <StoreProvider>
-      <div className="min-h-screen bg-gray-50">
+      <div className="pg min-h-screen">
         <ErrorBoundary>
           <Outlet />
         </ErrorBoundary>

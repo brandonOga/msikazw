@@ -4,10 +4,11 @@ import { useStore } from '../context/StoreContext';
 import { Mail, Lock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { MsikaLogo } from '../components/MsikaLogo';
+import { AuthShell } from '../components/page';
 
 function FieldError({ msg }: { msg?: string }) {
   if (!msg) return null;
-  return <p className="text-xs text-red-500 mt-1">{msg}</p>;
+  return <p className="text-sm text-red-500 mt-1">{msg}</p>;
 }
 
 export const AuthPage = () => {
@@ -64,22 +65,21 @@ export const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-white py-12 px-4">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl border border-gray-200 shadow-sm">
-        <div className="text-center mb-7">
-          <Link to="/" className="inline-block mb-4 no-underline">
+    <AuthShell title="Good to see you">
+        <div className="mb-8">
+          <Link to="/" className="inline-block mb-10 no-underline">
             <MsikaLogo size="lg" />
           </Link>
-          <h2 className="text-2xl text-gray-900 mb-1" style={{ fontWeight: 900 }}>Welcome back</h2>
-          <p className="text-sm text-gray-500">Log in to your Msika account.</p>
+          <h1 className="pg-h2 mb-3">Welcome back</h1>
+          <p className="text-sm text-gray-600">Log in to your Msika account.</p>
         </div>
 
         <div className="space-y-4 mb-5">
           {/* Email */}
           <div>
-            <label className="block text-xs text-gray-600 mb-1" style={{ fontWeight: 600 }}>Email address</label>
-            <div className={`flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2.5 border transition-colors ${errors.email ? 'border-red-400' : 'border-gray-200 focus-within:border-[#009739]'}`}>
-              <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+            <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Email address</label>
+            <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.email ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+              <Mail className="w-4 h-4 text-gray-500 shrink-0" />
               <input
                 type="email" value={form.email} onChange={e => set('email', e.target.value)}
                 placeholder="tendai@email.com"
@@ -94,13 +94,13 @@ export const AuthPage = () => {
           {/* Password */}
           <div>
             <div className="flex items-baseline justify-between">
-              <label className="block text-xs text-gray-600 mb-1" style={{ fontWeight: 600 }}>Password</label>
-              <a href="/forgot-password" className="text-xs text-[#009739] hover:underline" style={{ fontWeight: 600 }}>
+              <label className="block text-sm text-gray-600 mb-1" style={{ fontWeight: 600 }}>Password</label>
+              <a href="/forgot-password" className="text-sm text-[#009739] hover:underline" style={{ fontWeight: 600 }}>
                 Forgot password?
               </a>
             </div>
-            <div className={`flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2.5 border transition-colors ${errors.password ? 'border-red-400' : 'border-gray-200 focus-within:border-[#009739]'}`}>
-              <Lock className="w-4 h-4 text-gray-400 shrink-0" />
+            <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 transition-colors ${errors.password ? 'border-red-400' : 'border-gray-200 focus-within:border-[#0a0a0a]'}`}>
+              <Lock className="w-4 h-4 text-gray-500 shrink-0" />
               <input
                 type="password" value={form.password} onChange={e => set('password', e.target.value)}
                 placeholder="Enter your password"
@@ -116,19 +116,17 @@ export const AuthPage = () => {
         <button
           onClick={handleLogin}
           disabled={loading}
-          className="w-full py-3 bg-[#009739] hover:bg-[#007f30] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-sm transition-colors border-none cursor-pointer mb-4 flex items-center justify-center gap-2"
-          style={{ fontWeight: 700 }}
+          className="pg-btn w-full mb-4"
         >
           {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in…</> : 'Log in'}
         </button>
 
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-gray-600">
           Don't have an account?{' '}
           <Link to="/signup" className="text-[#009739]" style={{ fontWeight: 600 }}>
             Sign up
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   );
 };
