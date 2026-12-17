@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import React from 'react';
+import { useNavigate } from 'react-router';
 import {
-  Search, ArrowRight, ShoppingBag, Store,
+  Search, ArrowRight, Store,
   CheckCircle, Package, ArrowUpRight,
   Building2, MapPin, UserCheck, CreditCard, BadgeCheck,
   Lock, Clock,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useProducts } from '../../lib/hooks/useProducts';
+import { LandingHero } from '../components/LandingHero';
 import { ProductCard } from '../components/ProductCard';
 
 // ── Images ────────────────────────────────────────────────────────────────────
-const HERO_IMG         = 'https://images.unsplash.com/photo-1545206085-d0e519bdcecd?w=1800&q=90&fit=crop&crop=center';
 const CAMPAIGN_FASHION = 'https://images.unsplash.com/photo-1536960495701-78905c1f6c41?w=800&q=80&fit=crop';
 const CAMPAIGN_BEAUTY  = 'https://images.unsplash.com/photo-1613876215075-276fd62c89a4?w=800&q=80&fit=crop';
 const CAMPAIGN_CRAFTS  = 'https://images.unsplash.com/photo-1596626417050-39c7f6ddd2c9?w=800&q=80&fit=crop';
@@ -35,14 +35,8 @@ const DISPLAY_FONT: React.CSSProperties = {
 export const LandingPage = () => {
   const { user } = useStore();
   const navigate  = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');
   const { products } = useProducts();
   const newProducts = products.filter(p => p.isNew);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) navigate(`/categories?search=${encodeURIComponent(searchQuery)}`);
-  };
 
   return (
     <div className="w-full bg-white">
@@ -50,93 +44,18 @@ export const LandingPage = () => {
       {/* ──────────────────────────────────────────────────────────────────────
           1. HERO
       ───────────────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-black" style={{ minHeight: '85vh' }}>
-        <style>{`
-          @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-          .marquee-track { animation: marquee 32s linear infinite; display: flex; width: max-content; }
-          .marquee-track:hover { animation-play-state: paused; }
-        `}</style>
-
-        <img
-          src={HERO_IMG}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          style={{ opacity: 0.45 }}
-        />
-        <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.65)' }} />
-
-        <div
-          className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 flex flex-col justify-between"
-          style={{ minHeight: '95vh', paddingTop: '7rem', paddingBottom: '3.5rem' }}
-        >
-          {/* TOP spacer — keeps flex justify-between balanced */}
-          <div />
-
-          {/* MAIN content */}
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/20 backdrop-blur-sm mb-5" style={{ background: 'rgba(255,255,255,0.08)' }}>
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#009739] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#009739]" />
-              </span>
-              <span className="text-white/80" style={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                Zimbabwe's Online Marketplace
-              </span>
-            </div>
-
-            <h1
-              className="text-white mb-6"
-              style={{ ...DISPLAY_FONT, fontSize: 'clamp(3.8rem, 9vw, 7.5rem)', fontWeight: 900, lineHeight: 0.88 }}
-            >
-              Shop Local.
-            </h1>
-            <p className="text-gray-300 mb-8 max-w-lg" style={{ fontSize: '1rem', lineHeight: 1.65 }}>
-              Zimbabwe's growing online marketplace — browse thousands of products from verified local sellers, all in one place.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link
-                to="/shop"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl transition-colors"
-                style={{ fontSize: '0.9rem', fontWeight: 700 }}
-              >
-                <ShoppingBag className="w-4 h-4" /> Start Shopping
-              </Link>
-              {!user && (
-                <Link
-                  to="/signup?role=seller"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl transition-all"
-                  style={{ fontSize: '0.9rem', fontWeight: 600, border: '1px solid rgba(255,255,255,0.3)', color: 'white', background: 'rgba(255,255,255,0.08)' }}
-                >
-                  <Store className="w-4 h-4" /> Sell on Msika
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {/* STATS bar */}
-          <div className="flex items-center gap-6 flex-wrap pt-6 mt-6" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
-            {[
-              { value: '50+', label: 'Verified Sellers' },
-              { value: '20+', label: 'Happy Buyers' },
-              { value: '24h', label: 'Available' },
-            ].map((s, i) => (
-              <React.Fragment key={s.label}>
-                {i > 0 && <div style={{ width: '1px', height: '32px', background: 'rgba(255,255,255,0.15)' }} />}
-                <div>
-                  <p style={{ fontWeight: 800, fontSize: '1.15rem', color: '#FFD100' }}>{s.value}</p>
-                  <p className="text-white/40" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{s.label}</p>
-                </div>
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      </section>
+      <LandingHero />
 
       {/* ──────────────────────────────────────────────────────────────────────
           2. TICKER
       ────────────────────────────────────────────────────────────────────── */}
       <div className="bg-[#009739] overflow-hidden py-3 select-none" aria-hidden="true">
+        <style>{`
+          @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+          .marquee-track { animation: marquee 32s linear infinite; display: flex; width: max-content; }
+          .marquee-track:hover { animation-play-state: paused; }
+          @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+        `}</style>
         <div className="marquee-track">
           {TICKER_ITEMS.map((item, i) => (
             <span key={i} className="mx-6" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', whiteSpace: 'nowrap', color: 'white' }}>
