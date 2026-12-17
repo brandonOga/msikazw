@@ -1,463 +1,193 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router';
-import {
-  Search, ArrowRight, Store,
-  CheckCircle, Package,
-  Building2, MapPin, UserCheck, CreditCard, BadgeCheck,
-  Lock, Clock,
-} from 'lucide-react';
+import { Link } from 'react-router';
+import { ArrowRight, Check } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useProducts } from '../../lib/hooks/useProducts';
 import { LandingHero } from '../components/LandingHero';
 import { ProductCard } from '../components/ProductCard';
+import type { Product } from '../data/mockData';
+import '../../styles/landing-page.css';
 
-// ── Images ────────────────────────────────────────────────────────────────────
-const CATEGORY_CRAFTS = 'https://images.unsplash.com/photo-1596626417050-39c7f6ddd2c9?w=1000&q=80&fit=crop';
-const CATEGORY_HOME   = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80&fit=crop';
-const CATEGORY_TECH   = 'https://images.unsplash.com/photo-1568746980529-9061a45c8c88?w=800&q=80&fit=crop';
-const CATEGORY_THRIFT = 'https://images.unsplash.com/photo-1770012117468-9b1ee7aba977?w=800&q=80&fit=crop';
+const photoUrl = (id: string, width: number) =>
+  `https://images.unsplash.com/photo-${id}?w=${width}&q=80&fit=crop`;
 
-// ── Browse by category ────────────────────────────────────────────────────────
+const TICKER_ITEMS = [
+  'Shop local', 'Pay with EcoCash', 'Sellers approved by our team',
+  'Same-day InDrive delivery', 'Made in Zimbabwe',
+];
+
 // Deliberately different from the categories in LandingHero. `cat` must match a
 // category sellers can list under (see `categories` in mockData).
 const BROWSE_CATEGORIES = [
-  { label: 'Crafts', cat: 'Handmade & Crafts',    img: CATEGORY_CRAFTS, span: 'col-span-2 h-72 md:col-span-5 md:row-span-2 md:h-auto' },
-  { label: 'Home',   cat: 'Home & Furniture',     img: CATEGORY_HOME,   span: 'col-span-2 h-52 md:col-span-7 md:h-auto' },
-  { label: 'Tech',   cat: 'Phones & Computers',   img: CATEGORY_TECH,   span: 'col-span-1 h-52 md:col-span-4 md:h-auto' },
-  { label: 'Thrift', cat: 'Thrift / Second Hand', img: CATEGORY_THRIFT, span: 'col-span-1 h-52 md:col-span-3 md:h-auto' },
+  { label: 'Crafts', cat: 'Handmade & Crafts',    photo: '1596626417050-39c7f6ddd2c9' },
+  { label: 'Home',   cat: 'Home & Furniture',     photo: '1555041469-a586c61ea9bc' },
+  { label: 'Tech',   cat: 'Phones & Computers',   photo: '1568746980529-9061a45c8c88' },
+  { label: 'Thrift', cat: 'Thrift / Second Hand', photo: '1770012117468-9b1ee7aba977' },
 ];
 
-// ── Marquee ticker items ──────────────────────────────────────────────────────
-const TICKER_ITEMS = [
-  'Shop Local Products', 'Pay with EcoCash', 'Verified Sellers Only',
-  'Same-Day InDrive Delivery', 'Seller Dashboard', 'Made in Zimbabwe',
-  '4.8 Star Rated', 'Local Products', 'Seller Dashboard',
-  'Shop Local Products', 'Pay with EcoCash', 'Verified Sellers Only',
-  'Same-Day InDrive Delivery', 'Seller Dashboard', 'Made in Zimbabwe',
+const PLANS = [
+  {
+    name: 'Early access', price: '$0', per: 'for 6 months', note: 'For the first 1,000 sellers',
+    features: ['Your own branded storefront', 'Featured in the marketplace', 'No store fees for 6 months'],
+  },
+  {
+    name: 'Verified store', price: '$2', per: 'a month', note: 'After your free period',
+    features: ['Everything in early access', 'Seller dashboard and analytics', 'Verified seller badge', 'EcoCash payouts', 'Priority support'],
+  },
 ];
 
-// ── Condensed headline font helper ─────────────────────────────────────────────
-const DISPLAY_FONT: React.CSSProperties = {
-  fontFamily: "'Barlow Condensed', 'Inter', sans-serif",
-  textTransform: 'uppercase',
-  letterSpacing: '-0.01em',
-};
+const ROADMAP = [
+  { year: '2025–26', status: 'Happening now',  title: 'Onboard 1,000 sellers',   desc: 'Recruit and approve 1,000 quality Zimbabwean sellers before opening up to every buyer.' },
+  { year: '2026',    status: 'In development', title: 'Better local search',     desc: 'Filter products by category, city, price and seller rating.' },
+  { year: '2026–27', status: 'Planned',        title: 'EcoCash escrow payments', desc: 'Pay with EcoCash, Innbucks or OneMoney. Sellers are paid once delivery is confirmed.' },
+  { year: '2027',    status: 'Planned',        title: 'Live delivery tracking',  desc: 'Real-time updates from InDrive, DHL and trusted couriers, or collect from the seller.' },
+];
+
+const SELLER_CHECKS = [
+  { label: 'Business documents', note: 'Proof of registration' },
+  { label: 'Address',            note: 'Physical location' },
+  { label: 'Identity',           note: 'National ID or passport' },
+  { label: 'Payment details',    note: 'EcoCash or bank account' },
+  { label: 'Msika approval',     note: 'Reviewed by a person' },
+];
+
+const AWNING_STRIPES = 31;
+
+const SectionHead = ({ title, to, link }: { title: string; to: string; link: string }) => (
+  <div className="hp-head">
+    <h2 className="hp-title">{title}</h2>
+    <Link to={to} className="hp-more">{link} <ArrowRight strokeWidth={2.4} aria-hidden="true" /></Link>
+  </div>
+);
+
+const ProductRow = ({ products }: { products: Product[] }) => (
+  <div className="hp-products">
+    {products.map(p => <ProductCard key={p.id} product={p} />)}
+  </div>
+);
 
 export const LandingPage = () => {
-  const { user } = useStore();
-  const navigate  = useNavigate();
-  const { products } = useProducts();
-  const newProducts = products.filter(p => p.isNew);
+  const { user, formatPrice } = useStore();
+  const { products } = useProducts({ limit: 100 });
+
+  const topRated = [...products].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 5);
+  const deals = products.filter(p => p.originalPrice && p.originalPrice > p.price).slice(0, 4);
+  const newProducts = products.filter(p => p.isNew).slice(0, 4);
 
   return (
-    <div className="w-full bg-white">
-
-      {/* ──────────────────────────────────────────────────────────────────────
-          1. HERO
-      ───────────────────────────────────────────────────────────────────── */}
+    <div className="hp">
       <LandingHero />
 
-      {/* ──────────────────────────────────────────────────────────────────────
-          2. TICKER
-      ────────────────────────────────────────────────────────────────────── */}
-      <div className="bg-[#009739] overflow-hidden py-3 select-none" aria-hidden="true">
-        <style>{`
-          @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-          .marquee-track { animation: marquee 32s linear infinite; display: flex; width: max-content; }
-          .marquee-track:hover { animation-play-state: paused; }
-          @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
-        `}</style>
-        <div className="marquee-track">
-          {TICKER_ITEMS.map((item, i) => (
-            <span key={i} className="mx-6" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', whiteSpace: 'nowrap', color: 'white' }}>
-              {item}
-            </span>
-          ))}
+      <div className="hp-ticker" aria-hidden="true">
+        <div className="hp-ticker-track">
+          {/* Two identical halves, so sliding by 50% loops without a jump */}
+          {[0, 1, 2, 3].flatMap(n => TICKER_ITEMS.map(item => <span key={`${n}-${item}`}>{item}</span>))}
         </div>
       </div>
 
-      {/* ──────────────────────────────────────────────────────────────────────
-          3. PICK YOUR PATH
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" aria-label="Choose your journey">
-        <div className="text-center mb-8">
-          <p className="text-[#009739] mb-1" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Pick Your Path</p>
-          <h2 className="text-gray-900" style={{ fontSize: '1.6rem', fontWeight: 800 }}>What brings you to Msika?</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <button
-            onClick={() => navigate('/shop')}
-            className="group relative overflow-hidden rounded-2xl text-left p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-            style={{ background: '#009739', minHeight: '260px' }}
-          >
-            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-              <div style={{ position: 'absolute', bottom: '-30%', right: '-10%', width: '280px', height: '280px', borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
-            </div>
-            <div className="relative z-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-4" style={{ background: 'rgba(255,255,255,0.15)', fontSize: '0.7rem', fontWeight: 700, color: '#FFD100', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                For Buyers
-              </span>
-              <h3 className="text-white mb-2" style={{ ...DISPLAY_FONT, fontSize: '2.2rem', fontWeight: 900, lineHeight: 1 }}>Start Shopping</h3>
-              <p className="text-white/70" style={{ fontSize: '0.875rem', lineHeight: 1.6 }}>
-                Browse thousands of products from verified local sellers. Pay with EcoCash. Protected by Msika Escrow.
-              </p>
-            </div>
-            <div className="relative z-10 mt-6 flex items-center gap-2 text-white" style={{ fontWeight: 700, fontSize: '0.875rem' }}>
-              Browse the marketplace <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </button>
-
-          <button
-            onClick={() => navigate(user ? '/seller-onboarding' : '/signup?role=seller')}
-            className="group relative overflow-hidden rounded-2xl text-left p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-            style={{ background: '#111111', minHeight: '260px' }}
-          >
-            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-              <div style={{ position: 'absolute', top: '-20%', right: '-10%', width: '280px', height: '280px', borderRadius: '50%', background: 'rgba(0,151,57,0.12)' }} />
-            </div>
-            <div className="relative z-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-4" style={{ background: 'rgba(255,255,255,0.1)', fontSize: '0.7rem', fontWeight: 700, color: '#FFD100', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                For Sellers
-              </span>
-              <h3 className="text-white mb-2" style={{ ...DISPLAY_FONT, fontSize: '2.2rem', fontWeight: 900, lineHeight: 1 }}>Open Your Store</h3>
-              <p className="text-white/60" style={{ fontSize: '0.875rem', lineHeight: 1.6 }}>
-                6 months free access. Your own branded storefront. Reach buyers across Zimbabwe. Get paid via EcoCash.
-              </p>
-            </div>
-            <div className="relative z-10 mt-6 flex items-center gap-2" style={{ fontWeight: 700, fontSize: '0.875rem', color: '#009739' }}>
-              Start selling today <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </button>
-        </div>
-      </section>
-
-      {/* ──────────────────────────────────────────────────────────────────────
-          4. BROWSE BY CATEGORY
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" aria-label="Browse by category">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-[#009739] mb-1" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Curated Collections</p>
-            <h2 className="text-gray-900" style={{ fontSize: '1.6rem', fontWeight: 800 }}>Browse by Category</h2>
-          </div>
-          <button onClick={() => navigate('/all-categories')} className="flex items-center gap-1 text-[#009739] hover:text-[#007f30] transition-colors" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
-            View all <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-12 md:grid-rows-[280px_280px] gap-3">
+      <section className="hp-section" aria-label="Browse by category">
+        <SectionHead title="Find your thing" to="/all-categories" link="All categories" />
+        <div className="hp-mosaic">
           {BROWSE_CATEGORIES.map(c => (
-            <Link
-              key={c.label}
-              to={`/categories?cat=${encodeURIComponent(c.cat)}`}
-              className={`group relative overflow-hidden rounded-2xl bg-gray-100 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black ${c.span}`}
-            >
-              <img src={c.img} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
-              <span
-                className="absolute left-3 bottom-3 inline-flex items-center gap-2.5 min-h-11 px-3.5 rounded-[10px] bg-white text-gray-900 transition-colors group-hover:bg-[#009739] group-hover:text-white group-focus-visible:bg-[#009739] group-focus-visible:text-white"
-                style={{ fontSize: '15px', fontWeight: 700 }}
-              >
-                {c.label}
-                <ArrowRight strokeWidth={2.4} aria-hidden="true" className="w-[18px] h-[18px] text-[#009739] transition-all group-hover:translate-x-1 group-hover:text-white group-focus-visible:text-white" />
-              </span>
+            <Link key={c.label} to={`/categories?cat=${encodeURIComponent(c.cat)}`} className="hp-tile">
+              <img src={photoUrl(c.photo, 1200)} alt="" loading="lazy" />
+              <span className="lh-label">{c.label} <ArrowRight strokeWidth={2.4} aria-hidden="true" /></span>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* ──────────────────────────────────────────────────────────────────────
-          5. TOP RATED
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" aria-label="Top rated products">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-[#009739] mb-1" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Highest Rated</p>
-            <h2 className="text-gray-900" style={{ fontSize: '1.6rem', fontWeight: 800 }}>Top Rated</h2>
-          </div>
-          <button onClick={() => navigate('/shop?filter=top-rated')} className="flex items-center gap-1 text-[#009739] hover:text-[#007f30] transition-colors" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
-            View all <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[...products].sort((a, b) => b.rating - a.rating).slice(0, 3).map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* ──────────────────────────────────────────────────────────────────────
-          6. NEW ARRIVALS
-      ────────────────────────────────────────────────────────────────────── */}
-      {newProducts.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" aria-label="New arrivals">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <p className="text-[#009739] mb-1" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Just Dropped</p>
-              <h2 className="text-gray-900" style={{ fontSize: '1.6rem', fontWeight: 800 }}>New Arrivals</h2>
-            </div>
-            <button onClick={() => navigate('/shop?filter=new')} className="flex items-center gap-1 text-[#009739] hover:text-[#007f30] transition-colors" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
-              View all <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {newProducts.slice(0, 3).map(product => (
-              <ProductCard key={product.id} product={product} />
+      {topRated.length > 0 && (
+        <section className="hp-section hp-flush" aria-label="Top rated products">
+          <SectionHead title="Top rated" to="/shop?filter=top-rated" link="All top rated" />
+          <div className="hp-rated">
+            {topRated.map(p => (
+              <Link key={p.id} to={`/product/${p.id}`} className="hp-tile">
+                <img src={p.image} alt="" loading="lazy" />
+                <span className="lh-label">
+                  <span className="hp-tile-name">{p.name}</span>
+                  <span className="hp-tile-price">{formatPrice(p.price)}</span>
+                </span>
+              </Link>
             ))}
           </div>
         </section>
       )}
 
-      {/* ──────────────────────────────────────────────────────────────────────
-          7. FULL SELLER VERIFICATION SYSTEM (dark)
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="py-16" style={{ background: '#111' }} aria-label="How sellers are verified">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4" style={{ background: 'rgba(255,209,0,0.1)', border: '1px solid rgba(255,209,0,0.2)' }}>
-              <Clock className="w-3.5 h-3.5" style={{ color: '#FFD100' }} />
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#FFD100' }}>
-                Coming in 2027
-              </span>
-            </div>
-            <h2 className="text-white mb-3" style={{ fontSize: '1.6rem', fontWeight: 800 }}>
-              Full Seller Verification System
-            </h2>
-            <p className="text-gray-400 mx-auto" style={{ fontSize: '0.88rem', maxWidth: '520px' }}>
-              We're building a 5-step verified seller programme — launching in 2027. Every seller will be rigorously screened before going live. No shortcuts.
-            </p>
-          </div>
+      {deals.length > 0 && (
+        <section className="hp-section hp-green" aria-label="Deals">
+          <SectionHead title="Good deals" to="/shop?filter=deals" link="All deals" />
+          <ProductRow products={deals} />
+        </section>
+      )}
 
-          <div className="flex flex-col sm:flex-row items-stretch gap-3">
-            {[
-              { step: '01', icon: Building2, label: 'Business Docs',  note: 'Proof of registration' },
-              { step: '02', icon: MapPin,     label: 'Address Check',  note: 'Physical location' },
-              { step: '03', icon: UserCheck,  label: 'Identity',       note: 'National ID / passport' },
-              { step: '04', icon: CreditCard, label: 'Payment Link',   note: 'EcoCash / bank account' },
-              { step: '05', icon: BadgeCheck, label: 'Msika Approval', note: 'Manual review' },
-            ].map((card) => (
-              <div
-                key={card.step}
-                className="flex-1 flex flex-col gap-2 rounded-xl px-4 py-4 relative overflow-hidden"
-                style={{ background: 'rgba(255,255,255,0.04)', border: '1px dashed rgba(255,255,255,0.12)' }}
-              >
-                <div className="absolute top-2.5 right-2.5">
-                  <Lock className="w-3 h-3" style={{ color: 'rgba(255,255,255,0.2)' }} />
-                </div>
-                <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                  <card.icon className="w-4 h-4" style={{ color: 'rgba(255,255,255,0.35)' }} />
-                </div>
-                <div>
-                  <p className="text-gray-600" style={{ fontSize: '0.58rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Step {card.step}</p>
-                  <p className="text-gray-300" style={{ fontSize: '0.82rem', fontWeight: 600 }}>{card.label}</p>
-                  <p className="text-gray-600" style={{ fontSize: '0.7rem' }}>{card.note}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+      {newProducts.length > 0 && (
+        <section className="hp-section" aria-label="New arrivals">
+          <SectionHead title="Just landed" to="/shop?filter=new" link="All new arrivals" />
+          <ProductRow products={newProducts} />
+        </section>
+      )}
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <div className="flex items-center gap-2 py-3 px-5 rounded-xl" style={{ background: 'rgba(255,209,0,0.06)', border: '1px solid rgba(255,209,0,0.15)' }}>
-              <Clock className="w-4 h-4 shrink-0" style={{ color: '#FFD100' }} />
-              <p className="text-gray-400" style={{ fontSize: '0.78rem' }}>
-                <span style={{ color: '#FFD100', fontWeight: 700 }}>Target launch: 2027.</span> Currently in design phase — all sellers are manually approved by the Msika team.
-              </p>
-            </div>
-          </div>
+      <section className="hp-stall" aria-label="Sell on Msika">
+        <div className="hp-awning" aria-hidden="true">
+          {Array.from({ length: AWNING_STRIPES }, (_, i) => <span key={i} />)}
         </div>
-      </section>
-
-      {/* ──────────────────────────────────────────────────────────────────────
-          8. START SELLING ON MSIKA
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" aria-label="Seller program">
-        <div className="text-center mb-8">
-          <p className="text-[#009739] mb-1" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Seller Program</p>
-          <h2 className="text-gray-900" style={{ fontSize: '1.6rem', fontWeight: 800 }}>Start Selling on Msika</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Early Access — Green */}
-          <button
-            onClick={() => navigate(user ? '/seller-onboarding' : '/signup?role=seller')}
-            className="group relative overflow-hidden rounded-2xl text-left p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-            style={{ background: '#009739', minHeight: '260px' }}
-          >
-            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-              <div style={{ position: 'absolute', bottom: '-30%', right: '-10%', width: '280px', height: '280px', borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
-            </div>
-            <div className="relative z-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-4" style={{ background: 'rgba(255,255,255,0.15)', fontSize: '0.7rem', fontWeight: 700, color: '#FFD100', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                First 1,000 Sellers
-              </span>
-              <h3 className="text-white mb-2" style={{ ...DISPLAY_FONT, fontSize: '2.2rem', fontWeight: 900, lineHeight: 1 }}>Early Access</h3>
-              <div className="mb-3">
-                <span className="text-white" style={{ fontSize: '2rem', fontWeight: 800 }}>$0</span>
-                <span className="text-white/60" style={{ fontSize: '0.85rem' }}> / 6 months</span>
-              </div>
-              <ul className="space-y-1.5">
-                {['6 months FREE store access', 'Your own branded storefront', 'Featured in marketplace'].map(f => (
-                  <li key={f} className="flex items-center gap-2 text-white/80" style={{ fontSize: '0.82rem' }}>
-                    <CheckCircle className="w-3.5 h-3.5 shrink-0 text-[#FFD100]" strokeWidth={1.5} fill="none" />
-                    {f}
-                  </li>
-                ))}
+        <div className="hp-stall-body">
+          <div className="hp-pitch">
+            <h2 className="hp-title">Open your stall</h2>
+            <p>Set up your own storefront, reach buyers across Zimbabwe and get paid with EcoCash.</p>
+            <Link to={user ? '/seller-onboarding' : '/signup?role=seller'} className="hp-cta">
+              Start selling <ArrowRight strokeWidth={2.4} aria-hidden="true" />
+            </Link>
+          </div>
+          {PLANS.map(plan => (
+            <div key={plan.name} className="hp-plan">
+              <h3>{plan.name}</h3>
+              <p className="hp-plan-note">{plan.note}</p>
+              <p className="hp-price"><strong>{plan.price}</strong> {plan.per}</p>
+              <ul>
+                {plan.features.map(f => <li key={f}><Check strokeWidth={2.6} aria-hidden="true" /> {f}</li>)}
               </ul>
             </div>
-            <div className="relative z-10 mt-6 flex items-center gap-2 text-white" style={{ fontWeight: 700, fontSize: '0.875rem' }}>
-              Get Started Free <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </button>
-
-          {/* Verified Store — Dark */}
-          <button
-            onClick={() => navigate(user ? '/seller-onboarding' : '/signup?role=seller')}
-            className="group relative overflow-hidden rounded-2xl text-left p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-            style={{ background: '#111111', minHeight: '260px' }}
-          >
-            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-              <div style={{ position: 'absolute', top: '-20%', right: '-10%', width: '280px', height: '280px', borderRadius: '50%', background: 'rgba(0,151,57,0.12)' }} />
-            </div>
-            <div className="absolute top-6 right-6">
-              <span className="inline-block px-2.5 py-0.5 bg-[#FFD100] text-gray-900 rounded-full" style={{ fontSize: '0.6rem', fontWeight: 800, letterSpacing: '0.06em' }}>BEST VALUE</span>
-            </div>
-            <div className="relative z-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-4" style={{ background: 'rgba(255,255,255,0.1)', fontSize: '0.7rem', fontWeight: 700, color: '#FFD100', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                After Free Period
-              </span>
-              <h3 className="text-white mb-2" style={{ ...DISPLAY_FONT, fontSize: '2.2rem', fontWeight: 900, lineHeight: 1 }}>Verified Store</h3>
-              <div className="mb-3">
-                <span className="text-white" style={{ fontSize: '2rem', fontWeight: 800 }}>$2</span>
-                <span className="text-white/60" style={{ fontSize: '0.85rem' }}> / month</span>
-              </div>
-              <ul className="space-y-1.5">
-                {['Everything in Early Access', 'Seller dashboard & analytics', 'Verified seller badge', 'EcoCash payouts', 'Priority support'].map(f => (
-                  <li key={f} className="flex items-center gap-2 text-white/70" style={{ fontSize: '0.82rem' }}>
-                    <CheckCircle className="w-3.5 h-3.5 shrink-0" style={{ color: '#009739' }} strokeWidth={1.5} fill="none" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="relative z-10 mt-6 flex items-center gap-2" style={{ fontWeight: 700, fontSize: '0.875rem', color: '#009739' }}>
-              Get Verified <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </button>
-        </div>
-      </section>
-
-      {/* ──────────────────────────────────────────────────────────────────────
-          9. WHERE WE'RE HEADED (dark roadmap)
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="py-16" style={{ background: '#111' }} aria-label="Platform roadmap">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4" style={{ background: 'rgba(255,209,0,0.1)', border: '1px solid rgba(255,209,0,0.2)' }}>
-              <Clock className="w-3.5 h-3.5" style={{ color: '#FFD100' }} />
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#FFD100' }}>
-                Platform Roadmap
-              </span>
-            </div>
-            <h2 className="text-white mb-3" style={{ fontSize: '1.6rem', fontWeight: 800 }}>Where We're Headed</h2>
-            <p className="text-gray-400 mx-auto" style={{ fontSize: '0.88rem', maxWidth: '500px' }}>
-              These features are planned milestones as Msika grows. We're building in public — every step below represents a commitment to our users.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { step: '01', icon: Store,      year: '2025–26', title: 'Onboard 1,000 Sellers',       desc: 'Our first milestone — recruit and verify 1,000 quality Zimbabwean sellers before scaling the platform to all buyers.',             status: 'Active Now',     statusColor: '#009739' },
-              { step: '02', icon: Search,     year: '2026',    title: 'Discover Local Products',      desc: 'A full search experience across verified Zimbabwean sellers — filter by category, city, price, and seller rating.',               status: 'In Development', statusColor: '#FFFFFF' },
-              { step: '03', icon: CreditCard, year: '2026–27', title: 'EcoCash Escrow Payments',      desc: 'Secure checkout via EcoCash, Innbucks, and OneMoney. Funds held in escrow and released only after confirmed delivery.',          status: 'Planned',        statusColor: '#FFFFFF' },
-              { step: '04', icon: Package,    year: '2027',    title: 'End-to-End Delivery Tracking', desc: 'Real-time delivery updates via InDrive, DHL, and trusted local couriers — or collect directly from the seller.',                 status: 'Future',         statusColor: '#FFFFFF' },
-            ].map((item, i) => (
-              <div
-                key={item.step}
-                className="relative flex flex-col items-center text-center p-6 rounded-2xl"
-                style={{ background: 'rgba(255,255,255,0.04)', border: '1px dashed rgba(255,255,255,0.12)' }}
-              >
-                <span className="absolute top-4 right-4 px-2 py-0.5 rounded-full" style={{ fontSize: '0.58rem', fontWeight: 800, letterSpacing: '0.06em', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.45)' }}>
-                  {item.year}
-                </span>
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5">
-                  <item.icon className="w-8 h-8 text-white" style={{ opacity: 0.8 }} />
-                </div>
-                {i < 3 && (
-                  <div className="hidden lg:block absolute top-[52px] left-[calc(50%+36px)] right-0 border-t-2 border-dashed border-white/10" />
-                )}
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full mb-3"
-                  style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.08em', background: `${item.statusColor}20`, color: item.statusColor, border: `1px solid ${item.statusColor}35` }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: item.statusColor }} />
-                  {item.status}
-                </span>
-                <span className="text-white/30 mb-1.5" style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Step {item.step}</span>
-                <h3 className="text-white mb-2" style={{ fontSize: '1rem', fontWeight: 700 }}>{item.title}</h3>
-                <p className="text-gray-500 max-w-xs leading-relaxed" style={{ fontSize: '0.83rem' }}>{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ──────────────────────────────────────────────────────────────────────
-          10. SPONSORED — Products You'll Love
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16" aria-label="Sponsored products">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-[#009739] mb-1" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Sponsored</p>
-            <h2 className="text-gray-900" style={{ fontSize: '1.6rem', fontWeight: 800 }}>Products You'll Love</h2>
-          </div>
-          <button onClick={() => navigate('/shop')} className="flex items-center gap-1 text-[#009739] hover:text-[#007f30] transition-colors" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
-            View all <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {products.filter(p => p.isDeal || p.isNew).slice(0, 3).map(product => (
-            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
 
-      {/* ──────────────────────────────────────────────────────────────────────
-          11. GET IN TOUCH
-      ────────────────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden py-20" style={{ background: '#0a0a0a' }} aria-label="Get in touch">
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div style={{ position: 'absolute', top: '-30%', left: '-10%', width: '400px', height: '400px', borderRadius: '50%', background: 'rgba(0,151,57,0.08)' }} />
-          <div style={{ position: 'absolute', bottom: '-20%', right: '-5%', width: '300px', height: '300px', borderRadius: '50%', background: 'rgba(255,209,0,0.04)' }} />
+      <section className="hp-section hp-dark" aria-label="Platform roadmap">
+        <div className="hp-head">
+          <h2 className="hp-title">Where we're headed</h2>
+          <p>We're building Msika in public. These are the milestones we're working towards.</p>
         </div>
-        <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="mb-2" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#FFD100' }}>Get in Touch</p>
-          <h2 className="text-white mb-3" style={{ fontSize: '1.6rem', fontWeight: 800 }}>
-            Chat with the Msika Team
-          </h2>
-          <p className="text-gray-400 mb-8 mx-auto" style={{ fontSize: '0.9rem', maxWidth: '420px' }}>
-            Questions about selling, buying, or partnerships? Send us a message on WhatsApp — we reply fast.
-          </p>
+        <ol className="hp-roadmap">
+          {ROADMAP.map((r, i) => (
+            <li key={r.title} className={i === 0 ? 'is-now' : undefined}>
+              <span className="hp-year">{r.year}</span>
+              <span className="hp-status">{r.status}</span>
+              <h3>{r.title}</h3>
+              <p>{r.desc}</p>
+            </li>
+          ))}
+        </ol>
 
-          <div className="max-w-md mx-auto">
-            <div className="flex items-center overflow-hidden rounded-xl" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}>
-              <div className="flex-1 flex items-center gap-3 px-4 py-3.5">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" fill="rgba(255,255,255,0.6)"/>
-                  <path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.418A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" fill="none"/>
-                </svg>
-                <span className="text-white/50" style={{ fontSize: '0.88rem' }}>+263 · WhatsApp</span>
-              </div>
-              <a
-                href="https://wa.me/263778108027"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="m-1.5 px-6 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-lg shrink-0 transition-colors inline-flex items-center gap-2"
-                style={{ fontSize: '0.85rem', fontWeight: 700 }}
-              >
-                Message Us
-              </a>
-            </div>
-            <p className="text-gray-500 mt-4" style={{ fontSize: '0.7rem' }}>
-              Typically replies within 1 hour · Mon – Sat, 8 am – 8 pm CAT
-            </p>
+        <div className="hp-checks">
+          <div>
+            <h3>Five checks for every seller</h3>
+            <p>Full verification launches in 2027. Until then, the Msika team approves every seller by hand.</p>
           </div>
+          <ul>
+            {SELLER_CHECKS.map(c => <li key={c.label}><strong>{c.label}</strong><span>{c.note}</span></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="hp-contact" aria-label="Get in touch">
+        <h2 className="hp-woven"><span>Talk</span> <span>to us.</span></h2>
+        <div className="hp-contact-row">
+          <p>Questions about buying, selling or partnerships? Message the Msika team, Monday to Saturday, 8 am to 8 pm. We typically reply within an hour.</p>
+          <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="hp-whatsapp">
+            <span>WhatsApp <span className="hp-number">+263 77 810 8027</span></span>
+            <span className="hp-whatsapp-btn">Message us</span>
+          </a>
         </div>
       </section>
     </div>
