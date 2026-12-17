@@ -56,7 +56,7 @@ const AWNING_STRIPES = 31;
 // The link sits beside the title on wide screens and below the content on phones.
 const Shelf = ({ title, to, link, children }: { title: string; to: string; link: string; children: React.ReactNode }) => (
   <div className="hp-shelf">
-    <h2 className="hp-title">{title}</h2>
+    <h2 className="pg-h2">{title}</h2>
     <div className="hp-shelf-content">{children}</div>
     <Link to={to} className="hp-more">{link} <ArrowRight strokeWidth={2.4} aria-hidden="true" /></Link>
   </div>
@@ -130,7 +130,7 @@ export const LandingPage = () => {
         </div>
         <div className="hp-stall-body">
           <div className="hp-pitch">
-            <h2 className="hp-title">Open your stall</h2>
+            <h2 className="pg-h2">Open your stall</h2>
             <p>Set up your own storefront, reach buyers across Zimbabwe and get paid with EcoCash.</p>
             <Link to={user ? '/seller-onboarding' : '/signup?role=seller'} className="hp-cta">
               Start selling <ArrowRight strokeWidth={2.4} aria-hidden="true" />
@@ -151,7 +151,7 @@ export const LandingPage = () => {
 
       <section className="hp-section hp-dark" aria-label="Platform roadmap">
         <div className="hp-head">
-          <h2 className="hp-title">Where we're headed</h2>
+          <h2 className="pg-h2">Where we're headed</h2>
           <p>We're building Msika in public. These are the milestones we're working towards.</p>
         </div>
         <ol className="hp-roadmap">
@@ -176,8 +176,8 @@ export const LandingPage = () => {
         </div>
       </section>
 
-      <section className="hp-contact" aria-label="Get in touch">
-        <h2 className="hp-woven"><span>Talk</span> <span>to us.</span></h2>
+      <section className="hp-section" aria-label="Get in touch">
+        <h2 className="pg-h2">Talk to us</h2>
         <div className="hp-contact-row">
           <p>Questions about buying, selling or partnerships? Message the Msika team, Monday to Saturday, 8 am to 8 pm.</p>
           <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="hp-whatsapp">

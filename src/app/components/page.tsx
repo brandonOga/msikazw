@@ -89,7 +89,7 @@ export function ShopCard({ seller, badge }: {
 export function ContactBand({ children }: { children: React.ReactNode }) {
   return (
     <section className="pg-contact" aria-label="Get in touch">
-      <h2 className="pg-h1">Chat with us</h2>
+      <h2 className="pg-h2">Chat with us</h2>
       <div>
         <p>{children}</p>
         <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="pg-btn">
