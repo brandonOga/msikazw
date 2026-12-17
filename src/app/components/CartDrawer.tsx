@@ -69,7 +69,7 @@ export function CartDrawer() {
           maxWidth: '100vw',
           transform: isCartOpen ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 0.35s cubic-bezier(0.4,0,0.2,1)',
-          boxShadow: '-8px 0 40px rgba(0,0,0,0.18)',
+          boxShadow: isCartOpen ? '-8px 0 40px rgba(0,0,0,0.18)' : 'none',
         }}
       >
         {/* Header */}
