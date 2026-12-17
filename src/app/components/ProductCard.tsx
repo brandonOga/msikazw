@@ -63,7 +63,7 @@ export function ProductCard({ product, showQuickAdd = true }: ProductCardProps) 
   };
 
   return (
-    <article className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col h-full">
+    <article className="group/card bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col h-full">
       {/* Image area */}
       <div
         className="relative bg-gray-100 overflow-hidden select-none"
@@ -78,11 +78,11 @@ export function ProductCard({ product, showQuickAdd = true }: ProductCardProps) 
           style={{ transform: `translateX(-${activeIdx * 100 / allImages.length}%)`, width: `${allImages.length * 100}%` }}
         >
           {allImages.map((src, i) => (
-            <div key={i} className="relative flex-shrink-0" style={{ width: `${100 / allImages.length}%` }}>
+            <div key={i} className="relative flex-shrink-0 overflow-hidden" style={{ width: `${100 / allImages.length}%` }}>
               <img
                 src={src}
                 alt={`${product.name} ${i + 1}`}
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
                 loading="lazy"
                 draggable={false}
               />
