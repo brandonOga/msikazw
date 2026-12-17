@@ -640,3 +640,29 @@ create policy "Admin can update any profile"
   ) with check (
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
   );
+
+-- ── Migration: keep product ratings up to date ───────────────────────────────
+-- Nothing updated products.rating or review_count when a review was written,
+-- so the Trending, Best seller and Top rated badges could never appear.
+
+create or replace function public.refresh_product_rating()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  pid uuid := coalesce(new.product_id, old.product_id);
+begin
+  update public.products set
+    rating       = coalesce((select round(avg(r.rating), 1) from public.reviews r where r.product_id = pid), 0),
+    review_count = (select count(*) from public.reviews r where r.product_id = pid)
+  where id = pid;
+  return null;
+end;
+$$;
+
+create or replace trigger on_review_changed
+  after insert or update or delete on public.reviews
+  for each row execute procedure public.refresh_product_rating();
+
+-- Catch up products that already have reviews
+update public.products p set rating = s.rating, review_count = s.total
+from (select product_id, round(avg(rating), 1) as rating, count(*) as total from public.reviews group by product_id) s
+where s.product_id = p.id;

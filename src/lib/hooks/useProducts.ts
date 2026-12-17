@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../supabase';
 import { loadLocalSeed } from '../localSeed';
+import { withAutoFlags } from '../productBadge';
 import { type Product, type Seller } from '../../app/data/mockData';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -9,6 +10,7 @@ interface UseProductsOptions {
   category?: string;
   sellerId?: string;   // Supabase UUID or legacy mock ID (s1, s2…)
   search?: string;
+  ids?: string[];      // only these products, including ones that have sold out
   limit?: number;
   page?: number;       // 0-based page index (used with limit for pagination)
   skip?: boolean;       // when true, don't fetch (e.g. query not ready yet)
@@ -31,6 +33,7 @@ interface UseSellersResult {
 // ── useProducts ───────────────────────────────────────────────────────────────
 
 const DEFAULT_PAGE_SIZE = 24;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export function useProducts(options: UseProductsOptions = {}): UseProductsResult {
   const [products, setProducts] = useState<Product[]>([]);
@@ -38,6 +41,8 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
   const [error, setError]       = useState<string | null>(null);
   const [hasMore, setHasMore]   = useState(false);
   const [tick, setTick]         = useState(0);
+
+  const idsKey = options.ids?.join();
 
   const refresh = () => setTick(t => t + 1);
 
@@ -61,7 +66,7 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
       if (!isSupabaseConfigured) {
         const search = options.search?.toLowerCase();
         const matches = (await loadLocalSeed()).products.filter(p =>
-          p.inStock
+          (options.ids ? options.ids.includes(p.id) : p.inStock)
           && (!options.category || p.category === options.category)
           && (!options.sellerId || p.sellerId === options.sellerId)
           && (!search || p.name.toLowerCase().includes(search)));
@@ -77,8 +82,11 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
         let query = supabase
           .from('products')
           .select('*, sellers(business_name)', { count: 'exact' })
-          .eq('in_stock', true)
           .range(from, to);
+
+        // Ids saved in offline mode aren't UUIDs, and one would fail the whole query
+        if (options.ids) query = query.in('id', options.ids.filter(id => UUID.test(id)));
+        else query = query.eq('in_stock', true);
 
         if (options.category) query = query.eq('category', options.category);
         if (options.sellerId) query = query.eq('seller_id', options.sellerId);
@@ -104,7 +112,7 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
     load();
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options.category, options.search, options.sellerId, options.limit, options.page, options.skip, tick]);
+  }, [idsKey, options.category, options.search, options.sellerId, options.limit, options.page, options.skip, tick]);
 
   return { products, loading, error, hasMore, refresh };
 }
@@ -264,7 +272,7 @@ function rankCategories(names: string[], limit: number): string[] {
 
 function dbRowToProduct(row: Record<string, unknown>): Product {
   const sellers = row.sellers as Record<string, string> | null;
-  return {
+  return withAutoFlags({
     id:             row.id as string,
     name:           row.name as string,
     description:    (row.description as string) || '',
@@ -284,7 +292,8 @@ function dbRowToProduct(row: Record<string, unknown>): Product {
     inStock:        row.in_stock !== false,
     deliveryBadge:  (row.delivery_badge as string) || 'Standard Delivery',
     paymentMethods: (row.payment_methods as string[]) || [],
-  };
+    createdAt:      row.created_at as string | undefined,
+  });
 }
 
 function dbRowToSeller(row: Record<string, unknown>): Seller {

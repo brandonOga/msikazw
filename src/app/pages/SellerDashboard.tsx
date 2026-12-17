@@ -399,12 +399,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
               {/* Product badges */}
               <div className="bg-white rounded-xl border border-gray-200 p-4">
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Badges</h3>
-                <p className="text-xs text-gray-400 mb-3">Shown on product cards and the product page</p>
-                <Toggle checked={form.isNew} label="New arrival" onToggle={() => setForm(f => ({ ...f, isNew: !f.isNew }))} />
-                <Toggle checked={form.isDeal} label="Hot deal" onToggle={() => setForm(f => ({ ...f, isDeal: !f.isDeal }))} />
-                <div className="pt-2">
-                  <p className="text-xs text-gray-400">For Best Seller or Trending, add the tag <span className="font-mono bg-gray-100 px-1 rounded">bestseller</span> or <span className="font-mono bg-gray-100 px-1 rounded">trending</span></p>
-                </div>
+                <p className="text-xs text-gray-400">Added automatically. New products show "New" for 30 days, an original price above the price shows the discount, and reviews earn Trending, Best seller and Top rated.</p>
               </div>
 
             </div>

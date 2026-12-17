@@ -1,4 +1,5 @@
 import type { Product, Seller } from '../app/data/mockData';
+import { withAutoFlags } from './productBadge';
 
 interface LocalSeed {
   products: Product[];
@@ -16,5 +17,6 @@ const files = import.meta.env.DEV && import.meta.env.MODE !== 'test'
 export async function loadLocalSeed(): Promise<LocalSeed> {
   const load = files['/local/seed.ts'];
   if (!load) return { products: [], sellers: [] };
-  return load();
+  const { products, sellers } = await load();
+  return { products: products.map(withAutoFlags), sellers };
 }
