@@ -424,7 +424,9 @@ export const CheckoutPage = () => {
           </div>
           <h2 className="pg-h2 mb-2">Order placed!</h2>
           <p className="text-sm text-gray-600 leading-relaxed mb-4">
-            Your order has been confirmed and funds are held securely in escrow.
+            {selectedPayment === 'cod'
+              ? 'Your order has been confirmed. You pay in cash when it arrives.'
+              : 'Your order has been confirmed and funds are held securely in escrow.'}
           </p>
 
           <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-5 text-left space-y-2">
@@ -731,7 +733,7 @@ export const CheckoutPage = () => {
                             </p>
                             <p className="text-sm text-gray-600 mt-0.5">Harare CBD, Zimbabwe</p>
                             <p className="text-sm text-[#009739] mt-1" style={{ fontWeight: 600 }}>
-                              Seller will be notified instantly. Collection usually ready within 1 hour.
+                              The seller will let you know when it's ready to collect.
                             </p>
                           </div>
                         </div>

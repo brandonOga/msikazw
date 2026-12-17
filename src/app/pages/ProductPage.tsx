@@ -236,9 +236,11 @@ export const ProductPage = () => {
 
             {/* Rating */}
             <div className="flex items-center gap-2 flex-wrap mb-4">
+              {product.reviewCount > 0 ? <>
               <StarRating size={16} />
               <span className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{product.rating}</span>
               <span className="text-sm text-gray-600">{product.reviewCount} reviews</span>
+              </> : <span className="text-sm text-gray-600">No reviews yet</span>}
               <span className="w-px h-3 bg-gray-200" />
               <span className="text-sm" style={{ fontWeight: 600, color: product.inStock ? '#009739' : '#dc2626' }}>
                 {product.inStock ? 'In stock' : 'Out of stock'}
@@ -493,11 +495,13 @@ export const ProductPage = () => {
             <div className="pg-card p-7">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
                 <h2 className="pg-h2">Reviews</h2>
+                {product.reviewCount > 0 && (
                 <div className="flex items-center gap-1.5">
                   <StarRating size={14} />
                   <span className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{product.rating}</span>
                   <span className="text-sm text-gray-600">({product.reviewCount})</span>
                 </div>
+                )}
               </div>
 
               {/* Rating breakdown */}

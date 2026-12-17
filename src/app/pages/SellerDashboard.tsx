@@ -152,7 +152,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
     deliveryBadge: product?.deliveryBadge || 'Same-Day Delivery',
     paymentMethods: product?.paymentMethods || ['EcoCash'],
     sellerId: '', sellerName: '',
-    rating: product?.rating || 4.5, reviewCount: product?.reviewCount || 0,
+    rating: product?.rating || 0, reviewCount: product?.reviewCount || 0,
     reviews: product?.reviews || [], images: product?.images || [],
     tags: product?.tags?.join(', ') || '',
   });
@@ -765,6 +765,11 @@ export function SellerDashboard() {
 
   const allOrders = sellerOrders;
   const totalSales = allOrders.reduce((s, o) => s + o.price * o.quantity, 0);
+  // Average across the seller's reviewed products; null until someone leaves a review.
+  const reviewTotal = sellerProducts.reduce((n, p) => n + p.reviewCount, 0);
+  const storeRating = reviewTotal > 0
+    ? (sellerProducts.reduce((n, p) => n + p.rating * p.reviewCount, 0) / reviewTotal).toFixed(1)
+    : null;
   const platformFee = totalSales * 0.02;
   const netEarnings = totalSales - platformFee;
   // Available balance is only funds actually released (escrow cleared) —
@@ -1571,10 +1576,12 @@ export function SellerDashboard() {
                         <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>{allOrders.length}</p>
                         <p className="text-gray-600" style={{ fontSize: '0.8rem' }}>Orders</p>
                       </div>
-                      <div className="flex items-center gap-0.5">
+                      {storeRating && (
+                        <div className="flex items-center gap-0.5">
                         <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
-                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>4.8</p>
-                      </div>
+                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>{storeRating}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

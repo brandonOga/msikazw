@@ -64,7 +64,7 @@ export function SearchField({ value, onChange, placeholder }: { value: string; o
 }
 
 export function ShopCard({ seller, badge }: {
-  seller: { id: string; name: string; banner: string; logo: string; verified: boolean; location: string; rating: number; productCount: number; category: string };
+  seller: { id: string; name: string; banner: string; logo: string; verified: boolean; location: string; rating: number; reviewCount: number; productCount: number; category: string };
   badge?: string;
 }) {
   return (
@@ -78,7 +78,7 @@ export function ShopCard({ seller, badge }: {
         <div className="min-w-0">
           <h3 className="pg-h3">{seller.name}{seller.verified && <CheckCircle aria-label="Verified" />}</h3>
           <p>{[seller.category, seller.location].filter(Boolean).join(', ')}</p>
-          <p>★ {seller.rating} · {seller.productCount} {seller.productCount === 1 ? 'item' : 'items'}</p>
+          <p>{seller.reviewCount > 0 ? `★ ${seller.rating}` : 'No reviews yet'} · {seller.productCount} {seller.productCount === 1 ? 'item' : 'items'}</p>
         </div>
         <span className="pg-shop-go" aria-hidden="true"><ArrowRight /></span>
       </div>
@@ -95,7 +95,7 @@ export function ContactBand({ children }: { children: React.ReactNode }) {
         <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="pg-btn">
           <MessageCircle aria-hidden="true" /> Message us on WhatsApp
         </a>
-        <p className="mt-4" style={{ fontSize: 15 }}>Mon to Sat, 8 am to 8 pm. We usually reply within 1 hour.</p>
+        <p className="mt-4" style={{ fontSize: 15 }}>Mon to Sat, 8 am to 8 pm.</p>
       </div>
     </section>
   );

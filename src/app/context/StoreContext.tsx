@@ -636,6 +636,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = () => {
+    localStorage.removeItem('msika_addresses');
     setUser(null);
     save('user', null);
     setIsCartOpen(false);

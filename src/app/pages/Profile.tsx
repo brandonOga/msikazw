@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  User, MapPin, Phone, ChevronRight, Star, Package, Heart, Bell,
+  User, MapPin, Phone, ChevronRight, Package, Heart, Bell,
   Shield, HelpCircle, LogOut, Store, Edit3, X, Loader2, CheckCircle2,
   Mail, Plus, Trash2,
 } from 'lucide-react';
@@ -107,11 +107,15 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
 }
 
 // ── Saved Addresses Panel ──────────────────────────────────────────────────────
-function AddressManager({ onClose }: { onClose: () => void }) {
-  const [addresses, setAddresses] = useState([
-    { id: 'a1', label: 'Home', address: '12 Nkrumah Ave, Harare CBD' },
-    { id: 'a2', label: 'Work', address: '3rd Floor, Corner House, Harare' },
-  ]);
+interface Address { id: string; label: string; address: string }
+
+function loadAddresses(): Address[] {
+  try { return JSON.parse(localStorage.getItem('msika_addresses') || '[]'); } catch { return []; }
+}
+
+function AddressManager({ addresses, setAddresses, onClose }: {
+  addresses: Address[]; setAddresses: React.Dispatch<React.SetStateAction<Address[]>>; onClose: () => void;
+}) {
   const [adding, setAdding] = useState(false);
   const [newAddr, setNewAddr] = useState({ label: '', address: '' });
 
@@ -133,6 +137,7 @@ function AddressManager({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div className="px-5 py-4 space-y-3 max-h-[60vh] overflow-y-auto">
+          {addresses.length === 0 && !adding && <p className="text-sm text-gray-600">No addresses saved yet.</p>}
           {addresses.map(a => (
             <div key={a.id} className="pg-card flex items-start gap-3 p-3">
               <MapPin className="w-4 h-4 text-[#009739] shrink-0 mt-0.5" />
@@ -215,6 +220,8 @@ export function Profile() {
   const [showEdit, setShowEdit] = useState(false);
   const [showAddresses, setShowAddresses] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
+  const [addresses, setAddresses] = useState(loadAddresses);
+  useEffect(() => { localStorage.setItem('msika_addresses', JSON.stringify(addresses)); }, [addresses]);
 
   const totalOrders = placedOrders.length;
 
@@ -235,7 +242,7 @@ export function Profile() {
           sub: unreadCount > 0 ? `${unreadCount} unread` : 'All read',
           action: () => setShowNotifs(true),
         },
-        { icon: MapPin, label: 'Delivery Addresses', sub: '2 saved', action: () => setShowAddresses(true) },
+        { icon: MapPin, label: 'Delivery Addresses', sub: addresses.length ? `${addresses.length} saved` : 'None saved yet', action: () => setShowAddresses(true) },
         { icon: Shield, label: 'Privacy & Security', action: () => toast.info('Privacy settings', { description: 'Coming soon.' }) },
       ],
     },
@@ -262,7 +269,7 @@ export function Profile() {
   return (
     <div className="pg min-h-screen">
       {showEdit && <EditProfileModal onClose={() => setShowEdit(false)} />}
-      {showAddresses && <AddressManager onClose={() => setShowAddresses(false)} />}
+      {showAddresses && <AddressManager addresses={addresses} setAddresses={setAddresses} onClose={() => setShowAddresses(false)} />}
       {showNotifs && <NotifsPanel onClose={() => setShowNotifs(false)} />}
 
       <PageTitle crumbs={[{ label: 'My account' }]} title={`Hi, ${(user?.name || 'there').split(' ')[0]}`} />
@@ -284,11 +291,11 @@ export function Profile() {
                   <Edit3 className="w-3 h-3" /> Edit
                 </button>
               </div>
-              <h2 className="pg-h3 mb-1">{user?.name || 'Tatenda Moyo'}</h2>
+              <h2 className="pg-h3 mb-1">{user?.name || 'Your name'}</h2>
               <div className="space-y-1.5 mb-4">
                 <div className="flex items-center gap-1.5">
                   <Phone className="w-3 h-3 text-gray-500" />
-                  <span className="text-sm text-gray-600">{user?.phone || '+263 77 123 4567'}</span>
+                  <span className="text-sm text-gray-600">{user?.phone || 'No phone number yet'}</span>
                 </div>
                 {user?.email && (
                   <div className="flex items-center gap-1.5">
@@ -298,27 +305,18 @@ export function Profile() {
                 )}
                 <div className="flex items-center gap-1.5">
                   <MapPin className="w-3 h-3 text-gray-500" />
-                  <span className="text-sm text-gray-600">{user?.location || 'Harare, Zimbabwe'}</span>
+                  <span className="text-sm text-gray-600">{user?.location || 'No location yet'}</span>
                 </div>
-              </div>
-              <div className="bg-gray-50 rounded-lg p-2.5 flex items-center gap-2">
-                <div className="flex">
-                  {[1,2,3,4,5].map(i => (
-                    <Star key={i} className="w-3 h-3" fill="none" color="#f5a623" />
-                  ))}
-                </div>
-                <span className="text-sm text-gray-600" style={{ fontWeight: 600 }}>Trusted {user?.role || 'Buyer'}</span>
               </div>
             </div>
 
             {/* Stats */}
-            <div className="pg-card p-4 grid grid-cols-3">
+            <div className="pg-card p-4 grid grid-cols-2">
               {[
                 { label: 'Orders', value: totalOrders },
-                { label: 'Reviews', value: 7 },
                 { label: 'Saved', value: wishlist.length },
               ].map((stat, idx) => (
-                <div key={stat.label} className="text-center" style={{ borderRight: idx < 2 ? '1px solid #f0f0f0' : 'none' }}>
+                <div key={stat.label} className="text-center" style={{ borderRight: idx < 1 ? '1px solid #f0f0f0' : 'none' }}>
                   <p className="pg-num">{stat.value}</p>
                   <p className="text-sm text-gray-600">{stat.label}</p>
                 </div>

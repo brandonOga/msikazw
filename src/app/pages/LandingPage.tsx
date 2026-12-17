@@ -179,7 +179,7 @@ export const LandingPage = () => {
       <section className="hp-contact" aria-label="Get in touch">
         <h2 className="hp-woven"><span>Talk</span> <span>to us.</span></h2>
         <div className="hp-contact-row">
-          <p>Questions about buying, selling or partnerships? Message the Msika team, Monday to Saturday, 8 am to 8 pm. We typically reply within an hour.</p>
+          <p>Questions about buying, selling or partnerships? Message the Msika team, Monday to Saturday, 8 am to 8 pm.</p>
           <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="hp-whatsapp">
             <span>WhatsApp <span className="hp-number">+263 77 810 8027</span></span>
             <span className="hp-whatsapp-btn">Message us</span>

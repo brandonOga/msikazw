@@ -3,11 +3,11 @@ import { Link, useNavigate } from 'react-router';
 import { useStore } from '../context/StoreContext';
 import {
   Trash2, Plus, Minus, ArrowRight, ShoppingBag, Heart, Shield,
-  Truck, Clock, Star, Eye, Users, Flame, Package, Bell, MessageCircle,
+  Truck, Clock, Star, Eye, Package, Bell, MessageCircle,
 } from 'lucide-react';
 import {
   products, getTrendingProducts, getCustomersAlsoBought,
-  getSimilarProducts, getRecentPurchaseCount, getStockLeft,
+  getSimilarProducts,
 } from '../data/mockData';
 import { ProductCard } from '../components/ProductCard';
 import { toast } from 'sonner';
@@ -126,8 +126,6 @@ export const CartPage = () => {
           {/* ── Cart items ── */}
           <div className="flex-1 space-y-3">
             {cart.map((item) => {
-              const stockLeft = getStockLeft(item.product.id);
-              const recentPurchases = getRecentPurchaseCount(item.product.id);
               const wishlisted = isWishlisted(item.product.id);
 
               return (
@@ -160,20 +158,6 @@ export const CartPage = () => {
                           </button>
                         </h3>
                         <p className="text-sm text-gray-600 mb-2">{item.product.sellerName}</p>
-
-                        {/* Social proof badges */}
-                        <div className="flex flex-wrap gap-1.5 mb-3">
-                          {stockLeft <= 6 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px]"
-                              style={{ background: 'rgba(206,17,38,0.08)', color: '#CE1126', fontWeight: 700 }}>
-                              <Flame className="w-2.5 h-2.5" /> Only {stockLeft} left
-                            </span>
-                          )}
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px]"
-                            style={{ background: 'rgba(0,151,57,0.06)', color: '#009739', fontWeight: 600 }}>
-                            <Users className="w-2.5 h-2.5" /> {recentPurchases}+ bought this week
-                          </span>
-                        </div>
 
                         {/* Delivery info */}
                         <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-3">

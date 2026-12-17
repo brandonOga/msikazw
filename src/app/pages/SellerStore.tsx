@@ -24,36 +24,6 @@ interface ShopReview {
   verified: boolean;
 }
 
-// ── Mock shop reviews per seller ──────────────────────────────────────────────
-const MOCK_SHOP_REVIEWS: Record<string, ShopReview[]> = {
-  s1: [
-    { id: 'sr1', user: 'Tatenda M.', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80', rating: 5, comment: 'Absolutely fast delivery! Got my earbuds the same afternoon I ordered. Will definitely buy again from TechHaven.', date: '3 days ago', helpful: 14, verified: true },
-    { id: 'sr2', user: 'Rudo C.',    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80', rating: 4, comment: 'Good products, packaging was solid. One item was slightly delayed but they kept me updated on WhatsApp.', date: '1 week ago', helpful: 8, verified: true },
-    { id: 'sr3', user: 'Blessing N.', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80', rating: 5, comment: 'Best tech shop on Msika. Prices are fair and the seller is very responsive — replied within 2 minutes!', date: '2 weeks ago', helpful: 21, verified: false },
-  ],
-  s2: [
-    { id: 'sr4', user: 'Farai D.',  avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=80', rating: 5, comment: 'Grade-A bale is no joke — top quality. Found a Ralph Lauren jacket for $5. This shop is the real deal.', date: '5 days ago', helpful: 33, verified: true },
-    { id: 'sr5', user: 'Tsitsi Z.', avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=80', rating: 4, comment: 'Loved the selection! Only thing is the website photos don\'t always match exactly but the quality is great.', date: '2 weeks ago', helpful: 12, verified: true },
-  ],
-  s3: [
-    { id: 'sr6', user: 'Chido K.',  avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80', rating: 5, comment: 'My skin has never looked better since I started using Naturals ZW shea butter. 100% natural, no harsh chemicals.', date: '4 days ago', helpful: 19, verified: true },
-    { id: 'sr7', user: 'Paidamoyo L.', avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=80', rating: 5, comment: 'Ordered the marula oil and it arrived in beautiful packaging. Smells divine and works wonders.', date: '1 week ago', helpful: 9, verified: false },
-    { id: 'sr8', user: 'Nyarai W.', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80', rating: 4, comment: 'Great Zimbabwean skincare. Delivery was prompt and the seller included a handwritten thank-you note 💚', date: '3 weeks ago', helpful: 27, verified: true },
-  ],
-  s4: [
-    { id: 'sr9', user: 'Kudzi B.', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80', rating: 4, comment: 'Picked up a pair of Air Force 1s and they\'re authentic. Came with box and receipt. Solid seller.', date: '6 days ago', helpful: 16, verified: true },
-  ],
-  s5: [
-    { id: 'sr10', user: 'Mai Shumba',  avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80', rating: 5, comment: 'Nhamo yenyu! The maputi brought back memories of being a kid at gogo\'s house. Authentic taste, fast delivery!', date: '2 days ago', helpful: 44, verified: true },
-    { id: 'sr11', user: 'Taurai F.',   avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=80', rating: 5, comment: 'Mbuya\'s Kitchen is the only place I trust for proper Zimbabwean snacks. Never disappoints.', date: '1 week ago', helpful: 31, verified: true },
-    { id: 'sr12', user: 'Amara S.',    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80', rating: 5, comment: 'Ordered biltong and dried mopane as a gift for family abroad. They were thrilled! Top quality.', date: '3 weeks ago', helpful: 18, verified: false },
-  ],
-  s6: [
-    { id: 'sr13', user: 'Simba M.', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80', rating: 5, comment: 'Got a stone sculpture as a wedding gift — absolutely stunning. ZimCrafts Studio is a gem on Msika.', date: '1 week ago', helpful: 22, verified: true },
-    { id: 'sr14', user: 'Nyasha T.', avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=80', rating: 4, comment: 'Beautiful woven baskets. Very detailed craftsmanship. Packaging could be a bit sturdier for shipping.', date: '2 weeks ago', helpful: 7, verified: true },
-  ],
-};
-
 // ── Star input for review form ─────────────────────────────────────────────────
 function StarInput({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const [hovered, setHovered] = useState(0);
@@ -118,9 +88,7 @@ export function SellerStore() {
   const [search,         setSearch]         = useState('');
 
   // Review state
-  const [reviews, setReviews] = useState<ShopReview[]>(
-    MOCK_SHOP_REVIEWS[id || ''] || []
-  );
+  const [reviews, setReviews] = useState<ShopReview[]>([]);
   const [helpfulClicked, setHelpfulClicked] = useState<Set<string>>(new Set());
   const [newReview, setNewReview] = useState({ name: '', rating: 0, comment: '' });
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
@@ -176,7 +144,7 @@ export function SellerStore() {
   }, [reviews]);
   const avgRating = reviews.length
     ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
-    : String(seller?.rating ?? '0');
+    : (seller?.reviewCount ? String(seller.rating) : '–');
 
   const handleSubmitReview = (e: React.FormEvent) => {
     e.preventDefault();
@@ -232,7 +200,7 @@ export function SellerStore() {
             <h1 className="pg-h1">{seller.name}</h1>
             {seller.description && <p className="mt-5 max-w-lg text-lg leading-relaxed">{seller.description}</p>}
             <ul className="flex flex-wrap gap-x-6 gap-y-2 mt-6 font-semibold">
-              <li className="flex items-center gap-2"><Star className="w-5 h-5 text-[#FFD100]" fill="#FFD100" aria-hidden="true" /> {seller.rating} ({seller.reviewCount} reviews)</li>
+              <li className="flex items-center gap-2"><Star className="w-5 h-5 text-[#FFD100]" fill="#FFD100" aria-hidden="true" /> {seller.reviewCount > 0 ? <>{seller.rating} ({seller.reviewCount} reviews)</> : 'No reviews yet'}</li>
               {seller.verified && <li className="flex items-center gap-2"><CheckCircle className="w-5 h-5 text-[#FFD100]" aria-hidden="true" /> Verified</li>}
               {seller.location && <li className="flex items-center gap-2"><MapPin className="w-5 h-5 text-[#FFD100]" aria-hidden="true" /> {seller.location}</li>}
               {seller.responseTime && <li className="flex items-center gap-2"><Clock className="w-5 h-5 text-[#FFD100]" aria-hidden="true" /> {seller.responseTime}</li>}

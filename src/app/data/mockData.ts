@@ -263,33 +263,6 @@ export const getFrequentlyBoughtTogether = (productId: string, limit = 3): Produ
   return [...sellerProds.slice(0, 2), ...otherProds.slice(0, 1)].slice(0, limit);
 };
 
-// ─── Stat helpers (deterministic, based on ID hash) ──────────────────
-
-export const getStockLeft = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 12) + 2;
-};
-
-export const getViewingCount = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 18) + 3;
-};
-
-export const getRecentPurchaseCount = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 30) + 5;
-};
-
-export const getBoughtTodayCount = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 20) + 3;
-};
-
-export const getDealEndTime = (productId: string): { hours: number; minutes: number; seconds: number } => {
-  const hash = productId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return { hours: (hash % 23) + 1, minutes: (hash % 59) + 1, seconds: (hash % 59) + 1 };
-};
-
 export const getDeliveryEstimate = (badge: string): string => {
   if (badge === 'Same-Day Delivery') return 'Today';
   if (badge === 'Free Delivery') return 'Tomorrow';
