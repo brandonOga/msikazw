@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../supabase';
+import { loadLocalSeed } from '../localSeed';
 import { type Product, type Seller } from '../../app/data/mockData';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -52,17 +53,27 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
       setLoading(true);
       setError(null);
 
+      const pageSize = options.limit ?? DEFAULT_PAGE_SIZE;
+      const page = options.page ?? 0;
+      const from = page * pageSize;
+      const to   = from + pageSize - 1;
+
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setProducts([]); setLoading(false); }
+        const search = options.search?.toLowerCase();
+        const matches = (await loadLocalSeed()).products.filter(p =>
+          p.inStock
+          && (!options.category || p.category === options.category)
+          && (!options.sellerId || p.sellerId === options.sellerId)
+          && (!search || p.name.toLowerCase().includes(search)));
+        if (!cancelled) {
+          setProducts(matches.slice(from, to + 1));
+          setHasMore(matches.length > to + 1);
+          setLoading(false);
+        }
         return;
       }
 
       try {
-        const pageSize = options.limit ?? DEFAULT_PAGE_SIZE;
-        const page = options.page ?? 0;
-        const from = page * pageSize;
-        const to   = from + pageSize - 1;
-
         let query = supabase
           .from('products')
           .select('*, sellers(business_name)', { count: 'exact' })
@@ -117,7 +128,11 @@ export function useTrendingCategories(limit: number = 6): UseTrendingCategoriesR
       setLoading(true);
 
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setCategories([]); setLoading(false); }
+        const { products } = await loadLocalSeed();
+        if (!cancelled) {
+          setCategories(rankCategories(products.filter(p => p.inStock).map(p => p.category), limit));
+          setLoading(false);
+        }
         return;
       }
 
@@ -130,16 +145,7 @@ export function useTrendingCategories(limit: number = 6): UseTrendingCategoriesR
         if (error || !data) {
           setCategories([]);
         } else {
-          const counts = data.reduce<Record<string, number>>((acc, row) => {
-            const cat = row.category as string;
-            if (cat) acc[cat] = (acc[cat] || 0) + 1;
-            return acc;
-          }, {});
-          const ranked = Object.entries(counts)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, limit)
-            .map(([name]) => name);
-          setCategories(ranked);
+          setCategories(rankCategories(data.map(row => row.category as string), limit));
         }
         setLoading(false);
       }
@@ -165,7 +171,8 @@ export function useProductById(id: string): { product: Product | null; loading: 
       setLoading(true);
 
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setProduct(null); setLoading(false); }
+        const { products } = await loadLocalSeed();
+        if (!cancelled) { setProduct(products.find(p => p.id === id) ?? null); setLoading(false); }
         return;
       }
 
@@ -201,7 +208,8 @@ export function useSellers(): UseSellersResult {
       setLoading(true);
 
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setSellers([]); setLoading(false); }
+        const seed = await loadLocalSeed();
+        if (!cancelled) { setSellers([...seed.sellers].sort((a, b) => b.rating - a.rating)); setLoading(false); }
         return;
       }
 
@@ -244,6 +252,15 @@ export function useSellers(): UseSellersResult {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+
+function rankCategories(names: string[], limit: number): string[] {
+  const counts: Record<string, number> = {};
+  for (const name of names) if (name) counts[name] = (counts[name] || 0) + 1;
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([name]) => name);
+}
 
 function dbRowToProduct(row: Record<string, unknown>): Product {
   const sellers = row.sellers as Record<string, string> | null;

@@ -50,3 +50,6 @@ coverage/
 
 # Supabase CLI local link state
 supabase/.temp/
+
+# Local-only seed data (see src/lib/localSeed.ts) — never commit
+/local/

@@ -195,6 +195,7 @@ export const categories: Category[] = [
 // ─── Data arrays (moved to Supabase) ─────────────────────────────────
 // These are intentionally empty. Use the hooks in src/lib/hooks/useProducts.ts
 // to fetch live data: useProducts(), useSellers()
+// For sample data in local development, see src/lib/localSeed.ts
 
 export const sellers: Seller[] = [];
 export const products: Product[] = [];
