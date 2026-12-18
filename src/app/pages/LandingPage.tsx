@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Check, Clock, MessageCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -32,6 +32,28 @@ const TALK_TOPICS = [
   'Can I pay with EcoCash?',
   'I want to partner with Msika',
 ];
+
+/** The chat bubbles pop in one by one the first time the card scrolls into view. */
+const TalkChat = () => {
+  const ref = useRef<HTMLUListElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setShown(true); return; }
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setShown(true); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <ul ref={ref} className={shown ? 'is-shown' : undefined}>
+      {TALK_TOPICS.map((t, i) => <li key={t} style={{ '--i': i } as React.CSSProperties}>{t}</li>)}
+    </ul>
+  );
+};
 
 const PLANS = [
   {
@@ -198,9 +220,7 @@ export const LandingPage = () => {
           </div>
           <div className="hp-talk-chat">
             <p className="hp-talk-label">Things you can ask us</p>
-            <ul>
-              {TALK_TOPICS.map(t => <li key={t}>{t}</li>)}
-            </ul>
+            <TalkChat />
           </div>
         </div>
       </section>
