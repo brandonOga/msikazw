@@ -24,6 +24,9 @@ import { AdminProducts } from './admin/AdminProducts';
 import { AdminCategories } from './admin/AdminCategories';
 import { AdminEnquiries } from './admin/AdminEnquiries';
 import { SectionHead } from './admin/ui';
+import { saveSiteSettings, useSiteSettings } from '../../lib/siteSettings';
+import * as authDb from '../../lib/db/auth';
+import { toast } from 'sonner';
 import '../../styles/admin.css';
 
 type AdminView = 'overview' | 'stores' | 'products' | 'categories' | 'users' | 'enquiries' | 'orders' | 'disputes' | 'payouts' | 'settings' | 'notifications';
@@ -167,11 +170,26 @@ export const AdminDashboard = () => {
   const [selectedDispute,   setSelectedDispute]   = useState<Dispute | null>(null);
   const [disputeResolution, setDisputeResolution] = useState('');
 
-  // Settings
-  const [maintenance,     setMaintenance]     = useState(false);
-  const [autoApprove,     setAutoApprove]     = useState(false);
-  const [autoReleaseDays, setAutoReleaseDays] = useState('3');
-  const [commissionPct,   setCommissionPct]   = useState('5');
+  // Settings: a draft of the saved values, so nothing changes until Save
+  const savedSettings = useSiteSettings();
+  const [maintenance,     setMaintenance]     = useState(savedSettings.maintenance);
+  const [autoApprove,     setAutoApprove]     = useState(savedSettings.autoApproveSellers);
+  const [autoReleaseDays, setAutoReleaseDays] = useState(String(savedSettings.autoReleaseDays));
+  const [commissionPct,   setCommissionPct]   = useState(String(savedSettings.platformFeePct));
+  const [settingsError,   setSettingsError]   = useState('');
+  const [settingsBusy,    setSettingsBusy]    = useState(false);
+  useEffect(() => {
+    setMaintenance(savedSettings.maintenance);
+    setAutoApprove(savedSettings.autoApproveSellers);
+    setAutoReleaseDays(String(savedSettings.autoReleaseDays));
+    setCommissionPct(String(savedSettings.platformFeePct));
+  }, [savedSettings]);
+  useEffect(() => { setSettingsError(''); }, [maintenance, autoApprove, autoReleaseDays, commissionPct]);
+  const settingsChanged = maintenance !== savedSettings.maintenance
+    || autoApprove !== savedSettings.autoApproveSellers
+    || autoReleaseDays !== String(savedSettings.autoReleaseDays)
+    || commissionPct !== String(savedSettings.platformFeePct);
+  const [pwBusy,          setPwBusy]          = useState(false);
   const [pwCurrent,       setPwCurrent]       = useState('');
   const [pwNew,           setPwNew]           = useState('');
   const [pwConfirm,       setPwConfirm]       = useState('');
@@ -255,14 +273,31 @@ export const AdminDashboard = () => {
     setAdmins(prev => prev.filter(a => a.id !== id));
   };
 
-  const handleSavePassword = () => {
+  const handleSavePassword = async () => {
     setPwSuccess(false);
     if (!pwCurrent) { setPwError('Enter your current password.'); return; }
     if (pwNew.length < 8) { setPwError('New password must be at least 8 characters.'); return; }
     if (pwNew !== pwConfirm) { setPwError('Passwords do not match.'); return; }
     setPwError('');
+    setPwBusy(true);
+    const err = await authDb.changePassword(pwCurrent, pwNew);
+    setPwBusy(false);
+    if (err) { setPwError(err); return; }
     setPwCurrent(''); setPwNew(''); setPwConfirm('');
     setPwSuccess(true);
+  };
+
+  const handleSaveSettings = async () => {
+    const days = Number(autoReleaseDays);
+    const fee = Number(commissionPct);
+    if (!Number.isInteger(days) || days < 1 || days > 60) { setSettingsError('Auto-release must be a whole number of days, from 1 to 60.'); return; }
+    if (!Number.isFinite(fee) || fee < 0 || fee > 20) { setSettingsError('The platform fee must be between 0 and 20%.'); return; }
+    setSettingsError('');
+    setSettingsBusy(true);
+    const err = await saveSiteSettings({ maintenance, autoApproveSellers: autoApprove, autoReleaseDays: days, platformFeePct: fee });
+    setSettingsBusy(false);
+    if (err) { setSettingsError(`Not saved: ${err}`); return; }
+    toast.success('Settings saved', { description: maintenance ? 'Maintenance mode is on: shoppers see a "back soon" page.' : undefined });
   };
 
   const pendingCount     = applications.filter(a => a.status === 'pending').length;
@@ -886,16 +921,16 @@ export const AdminDashboard = () => {
         {/* ── SETTINGS ── */}
         {view === 'settings' && (
           <div>
-            <SectionHead title="Settings" sub="Your password, and who else can use this dashboard." />
+            <SectionHead title="Settings" sub="How the marketplace runs, your password, and who else can use this dashboard." />
             <div className="grid md:grid-cols-2 gap-5">
 
               {/* Platform Settings */}
               <div className="pg-card p-6">
-                <h3 className="pg-h3 mb-5">Platform Settings</h3>
+                <h3 className="pg-h3 mb-5">Marketplace</h3>
                 <div className="flex flex-col gap-5">
                   {[
-                    { label: 'Maintenance mode', sub: 'Take the marketplace offline for buyers', val: maintenance, set: setMaintenance },
-                    { label: 'Auto-approve new sellers', sub: 'Skip manual review for verified ID', val: autoApprove, set: setAutoApprove },
+                    { label: 'Maintenance mode', sub: 'Shoppers see a "back soon" page instead of the shop. Admins still see everything.', val: maintenance, set: setMaintenance },
+                    { label: 'Auto-approve new sellers', sub: 'New shops open as soon as the seller applies, with no review. You can still suspend a shop later.', val: autoApprove, set: setAutoApprove },
                   ].map(s => (
                     <div key={s.label} className="flex items-center justify-between gap-4">
                       <div className="min-w-0">
@@ -907,30 +942,38 @@ export const AdminDashboard = () => {
                   ))}
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Escrow auto-release</p>
-                      <p className="text-xs text-gray-600 mt-0.5">Days after delivery before auto-release</p>
+                      <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Pay sellers automatically after</p>
+                      <p className="text-xs text-gray-600 mt-0.5">Days after the seller dispatches an order. Payment is released then if the buyer hasn't confirmed delivery or opened a dispute.</p>
                     </div>
-                    <input value={autoReleaseDays} onChange={e => setAutoReleaseDays(e.target.value)} className="w-14 text-center px-2 py-1.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black" style={{ fontWeight: 600 }} />
+                    <div className="flex items-center gap-1">
+                    <input inputMode="numeric" aria-label="Days before automatic payment" value={autoReleaseDays} onChange={e => setAutoReleaseDays(e.target.value)} className="w-14 text-center px-2 py-1.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black" style={{ fontWeight: 600 }} />
+                      <span className="text-sm text-gray-600">days</span>
+                    </div>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Platform commission</p>
-                      <p className="text-xs text-gray-600 mt-0.5">Percentage taken per completed sale</p>
+                      <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Platform fee</p>
+                      <p className="text-xs text-gray-600 mt-0.5">Added to every order at checkout. Shown in the cart, at checkout, on sellers' payouts, in the Terms and on the Trust page.</p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <input value={commissionPct} onChange={e => setCommissionPct(e.target.value)} className="w-14 text-center px-2 py-1.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black" style={{ fontWeight: 600 }} />
+                      <input inputMode="decimal" aria-label="Platform fee percentage" value={commissionPct} onChange={e => setCommissionPct(e.target.value)} className="w-14 text-center px-2 py-1.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black" style={{ fontWeight: 600 }} />
                       <span className="text-sm text-gray-600">%</span>
                     </div>
                   </div>
-                  <div className="pt-2">
-                    <button className="pg-btn">Save Settings</button>
+                  {settingsError && <p className="text-xs text-brand-red" role="alert" style={{ fontWeight: 600 }}>{settingsError}</p>}
+                  <div className="pt-2 flex items-center gap-4 flex-wrap">
+                    <button className="pg-btn" onClick={handleSaveSettings} disabled={!settingsChanged || settingsBusy}>
+                      {settingsBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                      {settingsBusy ? 'Saving…' : 'Save settings'}
+                    </button>
+                    {settingsChanged && !settingsBusy && <span className="text-xs text-gray-600">You have unsaved changes.</span>}
                   </div>
                 </div>
               </div>
 
               {/* My Account */}
               <div className="pg-card p-6">
-                <h3 className="pg-h3 mb-5">My Account</h3>
+                <h3 className="pg-h3 mb-5">Your password</h3>
                 <div className="flex flex-col gap-4">
                   {[
                     { label: 'Current password', val: pwCurrent, set: setPwCurrent },
@@ -938,15 +981,17 @@ export const AdminDashboard = () => {
                     { label: 'Confirm new password', val: pwConfirm, set: setPwConfirm },
                   ].map(f => (
                     <div key={f.label}>
-                      <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>{f.label}</label>
-                      <input type="password" value={f.val} onChange={e => f.set(e.target.value)} placeholder="••••••••"
+                      <label htmlFor={`pw-${f.label}`} className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>{f.label}</label>
+                      <input id={`pw-${f.label}`} type="password" value={f.val} onChange={e => { f.set(e.target.value); setPwError(''); setPwSuccess(false); }} placeholder="••••••••"
+                        autoComplete={f.label === 'Current password' ? 'current-password' : 'new-password'}
                         className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-brand-black transition-colors" />
                     </div>
                   ))}
                   {pwError   && <p className="text-xs text-brand-red" style={{ fontWeight: 600 }}>{pwError}</p>}
-                  {pwSuccess && <p className="text-xs text-brand-green" style={{ fontWeight: 600 }}>Password updated successfully.</p>}
-                  <button onClick={handleSavePassword} className="pg-btn self-start mt-1">
-                    Update Password
+                  {pwSuccess && <p className="text-xs text-brand-green" style={{ fontWeight: 600 }}>Password changed. Use the new one next time you sign in.</p>}
+                  <button onClick={handleSavePassword} className="pg-btn self-start mt-1" disabled={pwBusy}>
+                    {pwBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {pwBusy ? 'Changing…' : 'Change password'}
                   </button>
                 </div>
               </div>

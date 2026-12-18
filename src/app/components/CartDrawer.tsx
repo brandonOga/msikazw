@@ -4,6 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { useNavigate } from 'react-router';
 import { getDeliveryEstimate } from '../data/mockData';
 import { useProducts } from '../../lib/hooks/useProducts';
+import { feeLabel, useSiteSettings } from '../../lib/siteSettings';
 
 export function CartDrawer() {
   const {
@@ -24,7 +25,8 @@ export function CartDrawer() {
     return () => { document.body.style.overflow = ''; };
   }, [isCartOpen]);
 
-  const platformFee = cartTotal * 0.02;
+  const { platformFeePct } = useSiteSettings();
+  const platformFee = cartTotal * platformFeePct / 100;
   const total = cartTotal + platformFee;
 
   // Get recommendations from live data
@@ -247,7 +249,7 @@ export function CartDrawer() {
                 <span className="text-gray-900" style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>{formatPrice(cartTotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>Buyer Protection Fee (2%)</span>
+                <span className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>Buyer Protection Fee ({feeLabel(platformFeePct)})</span>
                 <span className="text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>{formatPrice(platformFee)}</span>
               </div>
               <div className="flex justify-between pt-2" style={{ borderTop: '1px solid #f0f0f0' }}>

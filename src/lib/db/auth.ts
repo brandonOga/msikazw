@@ -98,6 +98,21 @@ export async function updatePassword(newPassword: string): Promise<{ error: stri
   return { error: error ? error.message : null };
 }
 
+/**
+ * Changes the signed-in user's password after checking their current one.
+ * Returns an error message for the person, or null on success.
+ */
+export async function changePassword(current: string, next: string): Promise<string | null> {
+  if (!isSupabaseConfigured) return 'Password changes need the live database. This local preview has no real accounts.';
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user?.email) return 'Your session has ended. Sign in again, then try once more.';
+  const { error: checkError } = await supabase.auth.signInWithPassword({ email: user.email, password: current });
+  if (checkError) return 'Your current password is not right.';
+  if (current === next) return 'Choose a password you have not used here before.';
+  const { error } = await supabase.auth.updateUser({ password: next });
+  return error ? error.message : null;
+}
+
 export async function updateProfile(userId: string, updates: { name?: string; phone?: string; location?: string; preferredPayment?: string }) {
   if (!isSupabaseConfigured) return null;
 

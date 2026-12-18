@@ -7,6 +7,7 @@ import { LandingHero } from '../components/LandingHero';
 import { ProductCard } from '../components/ProductCard';
 import type { Product } from '../data/mockData';
 import '../../styles/landing-page.css';
+import { useSiteSettings } from '../../lib/siteSettings';
 
 const photoUrl = (id: string, width: number) =>
   `https://images.unsplash.com/photo-${id}?w=${width}&q=80&fit=crop`;
@@ -32,7 +33,7 @@ const TALK_CHAT: { from: 'customer' | 'team'; text: string }[] = [
   { from: 'customer', text: 'Where is my order?' },
   { from: 'team',     text: 'Open My orders to follow it from payment to delivery.' },
   { from: 'customer', text: 'How do I open a shop?' },
-  { from: 'team',     text: 'Tap Start selling. Our team reviews every seller before their shop opens.' },
+  { from: 'team',     text: 'Tap Start selling. Our team reviews every seller before their shop opens.' }, // swapped when sellers are auto-approved
   { from: 'customer', text: 'Can I pay with EcoCash?' },
   { from: 'team',     text: 'Yes, and InnBucks, OneMoney, cash on delivery or bank transfer too.' },
 ];
@@ -46,6 +47,10 @@ const PAUSE_MS = 350;
     nothing moves as they appear. */
 const TalkChat = () => {
   const ref = useRef<HTMLUListElement>(null);
+  const { autoApproveSellers } = useSiteSettings();
+  const chat = autoApproveSellers
+    ? TALK_CHAT.map((m, i) => i === 3 ? { ...m, text: 'Tap Start selling and fill in your shop details. It opens as soon as you finish.' } : m)
+    : TALK_CHAT;
   // Each bubble takes two steps: 2i + 1 shows its typing dots, 2i + 2 shows it
   const [step, setStep] = useState(0);
   const last = TALK_CHAT.length * 2;
@@ -70,7 +75,7 @@ const TalkChat = () => {
 
   return (
     <ul ref={ref}>
-      {TALK_CHAT.map((m, i) => {
+      {chat.map((m, i) => {
         const state = step >= 2 * i + 2 ? 'is-shown' : step === 2 * i + 1 ? 'is-typing' : undefined;
         return (
           <li key={m.text} className={[m.from === 'team' ? 'is-team' : '', state].filter(Boolean).join(' ') || undefined}>

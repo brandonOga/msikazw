@@ -12,6 +12,7 @@ import {
 import { ProductCard } from '../components/ProductCard';
 import { toast } from 'sonner';
 import { EmptyState, PageTitle, Shelf } from '../components/page';
+import { feeLabel, useSiteSettings } from '../../lib/siteSettings';
 
 // ── Horizontal scroll carousel ────────────────────────────────────────────────
 function ProductCarousel({
@@ -69,7 +70,8 @@ export const CartPage = () => {
     .filter(Boolean)
     .filter(p => !cart.some(c => c.product.id === p!.id)) as typeof products;
 
-  const platformFee = cartTotal * 0.02;
+  const { platformFeePct } = useSiteSettings();
+  const platformFee = cartTotal * platformFeePct / 100;
   const total = cartTotal + platformFee;
 
   // ── EMPTY CART STATE ────────────────────────────────────────────────────────
@@ -251,7 +253,7 @@ export const CartPage = () => {
                   <span className="text-gray-900" style={{ fontWeight: 600 }}>{formatPrice(cartTotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Platform fee (2%)</span>
+                  <span className="text-gray-600">Platform fee ({feeLabel(platformFeePct)})</span>
                   <span className="text-gray-600">{formatPrice(platformFee)}</span>
                 </div>
                 <div className="flex justify-between text-sm">

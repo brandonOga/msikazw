@@ -11,6 +11,7 @@ import {
 import { toast } from 'sonner';
 import { PhoneInput, joinPhone, splitPhone } from '../components/PhoneInput';
 import { PageTitle } from '../components/page';
+import { feeLabel, useSiteSettings } from '../../lib/siteSettings';
 
 // ── Payment methods ───────────────────────────────────────────────────────────
 const paymentMethods = [
@@ -221,6 +222,7 @@ function generatePIN(): string {
 // ── Main checkout page ────────────────────────────────────────────────────────
 export const CheckoutPage = () => {
   const { cart, cartTotal, clearCart, user, formatPrice, addPlacedOrder } = useStore();
+  const { platformFeePct } = useSiteSettings();
   const navigate = useNavigate();
 
   const [step, setStep] = useState<'form' | 'processing' | 'ecocash' | 'success'>('form');
@@ -264,7 +266,7 @@ export const CheckoutPage = () => {
   };
 
   const deliveryFee = getDeliveryCost();
-  const platformFee = cartTotal * 0.02;
+  const platformFee = cartTotal * platformFeePct / 100;
   const grandTotal = cartTotal + deliveryFee + platformFee;
 
   const getDeliveryEstimate = () => {
@@ -797,7 +799,7 @@ export const CheckoutPage = () => {
                     <span className="text-gray-900" style={{ fontWeight: 600 }}>${cartTotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Platform fee (2%)</span>
+                    <span className="text-gray-600">Platform fee ({feeLabel(platformFeePct)})</span>
                     <span className="text-gray-600">${platformFee.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-sm">

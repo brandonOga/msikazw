@@ -744,3 +744,98 @@ drop policy if exists "Admin can update any product" on public.products;
 create policy "Admin can update any product" on public.products for update using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "Admin can delete any product" on public.products;
 create policy "Admin can delete any product" on public.products for delete using (public.is_admin());
+
+-- ── Migration: dashboard settings ────────────────────────────────────────────
+-- Run this block once in the Supabase SQL editor (after the admin dashboard
+-- block above). Safe to run again.
+
+create table if not exists public.site_settings (
+  id                    int primary key default 1 check (id = 1),
+  maintenance           boolean not null default false,
+  auto_approve_sellers  boolean not null default false,
+  auto_release_days     int not null default 3 check (auto_release_days between 1 and 60),
+  platform_fee_pct      numeric(5,2) not null default 2 check (platform_fee_pct between 0 and 20),
+  updated_at            timestamptz not null default now()
+);
+insert into public.site_settings (id) values (1) on conflict (id) do nothing;
+
+alter table public.site_settings enable row level security;
+
+drop policy if exists "Anyone can read settings" on public.site_settings;
+create policy "Anyone can read settings" on public.site_settings for select using (true);
+drop policy if exists "Admin can change settings" on public.site_settings;
+create policy "Admin can change settings"
+  on public.site_settings for all using (public.is_admin()) with check (public.is_admin());
+
+create or replace trigger set_site_settings_updated_at before update on public.site_settings
+  for each row execute procedure public.set_updated_at();
+
+-- Auto-approve: when switched on, a new application is approved as it arrives
+create or replace function public.auto_approve_seller()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'pending' and (select auto_approve_sellers from public.site_settings where id = 1) then
+    new.status := 'approved';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists before_seller_application_created on public.sellers;
+create trigger before_seller_application_created
+  before insert on public.sellers
+  for each row execute procedure public.auto_approve_seller();
+
+-- Admins are told about every application; an auto-approved seller is told
+-- their shop is live and becomes a seller straight away
+create or replace function public.handle_new_seller_application()
+returns trigger language plpgsql security definer as $$
+begin
+  if new.user_id = '00000000-0000-0000-0000-000000000000' then
+    return new;
+  end if;
+
+  if new.status = 'approved' then
+    update public.profiles set role = 'seller' where id = new.user_id and role = 'buyer';
+    insert into public.notifications (user_id, type, title, body)
+    values (new.user_id, 'system', 'Store Approved',
+      'Congratulations! "' || new.business_name || '" has been approved and is now live on Msika.');
+    insert into public.notifications (user_id, type, title, body)
+    select id, 'system', 'New Seller Approved',
+      new.business_name || ' joined Msika and was approved automatically.'
+    from public.profiles where role = 'admin';
+  else
+    insert into public.notifications (user_id, type, title, body)
+    select id, 'system', 'New Seller Application',
+      new.business_name || ' just applied to become a seller. Review it in the Stores tab.'
+    from public.profiles where role = 'admin';
+  end if;
+
+  return new;
+end;
+$$;
+
+-- Auto-release: payment for a dispatched order goes to the seller once the
+-- buyer has neither confirmed delivery nor opened a dispute for that many days.
+create or replace function public.auto_release_orders()
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  days int := (select auto_release_days from public.site_settings where id = 1);
+  released int;
+begin
+  update public.orders o
+     set status = 'delivered', escrow_status = 'released'
+   where o.escrow_status = 'in_transit'
+     and o.updated_at < now() - make_interval(days => coalesce(days, 3))
+     and not exists (
+       select 1 from public.disputes d
+        where d.order_id::text = o.id::text and d.status in ('open', 'under_review'));
+  get diagnostics released = row_count;
+  return released;
+end;
+$$;
+
+-- Checks every hour. pg_cron ships with Supabase; this switches it on.
+create extension if not exists pg_cron with schema extensions;
+select cron.unschedule('msika-auto-release') where exists (select 1 from cron.job where jobname = 'msika-auto-release');
+select cron.schedule('msika-auto-release', '15 * * * *', $$select public.auto_release_orders()$$);

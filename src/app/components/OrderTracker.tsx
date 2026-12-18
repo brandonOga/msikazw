@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { EscrowStatus } from '../context/StoreContext';
 import { toast } from 'sonner';
+import { feeLabel, useSiteSettings } from '../../lib/siteSettings';
 
 // ─── Shared data type ────────────────────────────────────────────────────────
 export interface TrackOrderData {
@@ -427,6 +428,7 @@ export function SellerFulfillmentModal({
   onClose: () => void;
   onUpdateStatus: (status: EscrowStatus) => void;
 }) {
+  const { platformFeePct } = useSiteSettings();
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
 
   const handleAction = async (next: EscrowStatus, label: string) => {
@@ -611,7 +613,7 @@ export function SellerFulfillmentModal({
               <div>
                 <p style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-brand-black)' }}>Escrow Balance: ${order.total.toFixed(2)}</p>
                 <p className="text-gray-500 mt-0.5 leading-relaxed" style={{ fontSize: 'var(--text-xs)' }}>
-                  Funds are released to your EcoCash wallet after the buyer confirms delivery. Msika deducts a 2% platform fee (${(order.total * 0.02).toFixed(2)}) — you receive ${(order.total * 0.98).toFixed(2)}.
+                  Funds are released to your EcoCash wallet after the buyer confirms delivery. Msika deducts a {feeLabel(platformFeePct)} platform fee (${(order.total * platformFeePct / 100).toFixed(2)}) — you receive ${(order.total * (1 - platformFeePct / 100)).toFixed(2)}.
                 </p>
               </div>
             </div>

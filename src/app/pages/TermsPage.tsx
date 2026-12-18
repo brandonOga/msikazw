@@ -1,5 +1,6 @@
 import React from 'react';
 import { PageTitle } from '../components/page';
+import { feeLabel, useSiteSettings } from '../../lib/siteSettings';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mb-12">
@@ -8,7 +9,9 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   </section>
 );
 
-export const TermsPage = () => (
+export const TermsPage = () => {
+  const { platformFeePct, autoReleaseDays } = useSiteSettings();
+  return (
   <div className="pg">
     <PageTitle crumbs={[{ label: 'Terms of service' }]} title="Terms of service" sub="Last updated: June 2026" />
     <div className="pg-wrap pb-24 max-w-5xl">
@@ -27,11 +30,11 @@ export const TermsPage = () => (
 
       <Section title="4. Seller Obligations">
         <p>Sellers must ensure that listings are accurate, products are as described, and orders are fulfilled in a timely manner. Sellers are responsible for the accuracy of product information, pricing, and availability.</p>
-        <p>Msika charges a 2% platform fee on each completed transaction, deducted before payout.</p>
+        <p>Msika charges a {feeLabel(platformFeePct)} platform fee on each completed transaction, deducted before payout.</p>
       </Section>
 
       <Section title="5. Buyer Obligations">
-        <p>Buyers must provide accurate delivery information and confirm receipt of orders within the agreed timeframe. Failure to confirm delivery may result in automatic release of escrow funds to the seller after 7 days.</p>
+        <p>Buyers must provide accurate delivery information and confirm receipt of orders within the agreed timeframe. Failure to confirm delivery may result in automatic release of escrow funds to the seller {autoReleaseDays} days after dispatch.</p>
       </Section>
 
       <Section title="6. Escrow & Payments">
@@ -60,4 +63,5 @@ export const TermsPage = () => (
       </Section>
     </div>
   </div>
-);
+  );
+};
