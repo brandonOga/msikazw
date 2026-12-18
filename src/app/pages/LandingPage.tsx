@@ -246,6 +246,7 @@ export const LandingPage = () => {
               <span>Message us on WhatsApp <small>+263 77 810 8027</small></span>
               <ArrowRight strokeWidth={2.4} aria-hidden="true" />
             </a>
+            <Link to="/contact" className="hp-talk-alt">Or send us a message</Link>
           </div>
           <div className="hp-talk-chat">
             <p className="hp-talk-label">How we help</p>

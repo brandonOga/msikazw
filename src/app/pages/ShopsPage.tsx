@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { useSellers } from '../../lib/hooks/useProducts';
-import { categories } from '../data/mockData';
+import { useCategories } from '../../lib/categories';
 import { useStore } from '../context/StoreContext';
 import { BrowseLayout, FilterChip, FilterGroup } from '../components/BrowseLayout';
 import { ContactBand, EmptyState, PageTitle, SearchField, Shelf, ShopCard } from '../components/page';
@@ -16,6 +16,7 @@ const SHOP_SORT_OPTIONS = [
 ];
 
 export function ShopsPage() {
+  const categories = useCategories();
   const { user } = useStore();
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');

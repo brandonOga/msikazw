@@ -104,6 +104,8 @@
 .hp-talk-hours svg { width: 16px; height: 16px; }
 .hp-talk-btn { display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 14px 22px; border-radius: var(--radius-control); background: var(--color-brand-yellow); color: var(--color-brand-black); font-size: var(--text-lg); font-weight: 700; line-height: 1.2; transition: background-color .2s, transform .2s; }
 .hp-talk-main > p + .hp-talk-btn, .hp-talk-hours + .hp-talk-btn { margin-top: 40px; }
+.hp-talk-alt { align-self: flex-start; margin-top: 16px; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.hp-talk-alt:hover { text-decoration-thickness: 2px; }
 .hp-talk-btn small { display: block; margin-top: 2px; font-size: var(--text-sm); font-weight: 500; }
 .hp-talk-btn svg { flex: none; width: 22px; height: 22px; }
 .hp-talk-btn svg:last-child { margin-left: 12px; transition: transform .25s; }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useStore } from '../context/StoreContext';
 import { Shield, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { isSupabaseConfigured } from '../../lib/supabase';
 
 function FieldError({ msg }: { msg?: string }) {
   if (!msg) return null;
@@ -10,7 +11,7 @@ function FieldError({ msg }: { msg?: string }) {
 }
 
 export const AdminLogin = () => {
-  const { loginWithEmail, user, authLoading } = useStore();
+  const { loginWithEmail, login, user, authLoading } = useStore();
   const navigate = useNavigate();
 
   const [email,        setEmail]        = useState('');
@@ -36,6 +37,13 @@ export const AdminLogin = () => {
 
   const handleLogin = async () => {
     if (!validate()) return;
+    // Local development without Supabase has no accounts to check, so any
+    // email and password opens the dashboard. Never happens in a real build.
+    if (import.meta.env.DEV && !isSupabaseConfigured) {
+      login('admin', 'Local admin', '', email);
+      navigate('/admin-dashboard', { replace: true });
+      return;
+    }
     setLoading(true);
     const { error } = await loginWithEmail(email, password, 'buyer'); // role resolved from DB
     setLoading(false);

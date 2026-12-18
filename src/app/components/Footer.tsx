@@ -2,10 +2,10 @@ import React from 'react';
 import { Link } from 'react-router';
 import { useStore } from '../context/StoreContext';
 import { MsikaLogo } from './MsikaLogo';
+import { useCategories } from '../../lib/categories';
 import '../../styles/site-footer.css';
 
-// These must match categories sellers can list under (see `categories` in
-// mockData), otherwise the link opens an empty results page.
+// Shown only while the category exists and isn't hidden (admins manage them).
 const SHOP_CATEGORIES = [
   'Fashion & Clothing', 'Beauty & Personal Care', 'Food & Groceries', 'Phones & Computers', 'Thrift / Second Hand',
 ];
@@ -14,6 +14,7 @@ const PAYMENT_METHODS = ['EcoCash', 'Innbucks', 'OneMoney', 'Cash on Delivery', 
 
 export const Footer = () => {
   const { user } = useStore();
+  const live = new Set(useCategories().map(c => c.name));
 
   return (
     <footer className="sf">
@@ -32,7 +33,7 @@ export const Footer = () => {
         <nav aria-label="Shop">
           <h2>Shop</h2>
           <ul>
-            {SHOP_CATEGORIES.map(c => (
+            {SHOP_CATEGORIES.filter(c => live.has(c)).map(c => (
               <li key={c}><Link to={`/categories?cat=${encodeURIComponent(c)}`}>{c}</Link></li>
             ))}
             <li><Link to="/all-categories">All categories</Link></li>
@@ -54,6 +55,7 @@ export const Footer = () => {
             <li><Link to="/profile">My account</Link></li>
             <li><Link to="/cart">Shopping cart</Link></li>
             <li><Link to="/trust-center">Trust and safety</Link></li>
+            <li><Link to="/contact">Contact us</Link></li>
           </ul>
         </nav>
       </div>

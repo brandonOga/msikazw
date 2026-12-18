@@ -270,7 +270,7 @@ function rankCategories(names: string[], limit: number): string[] {
     .map(([name]) => name);
 }
 
-function dbRowToProduct(row: Record<string, unknown>): Product {
+export function dbRowToProduct(row: Record<string, unknown>): Product {
   const sellers = row.sellers as Record<string, string> | null;
   return withAutoFlags({
     id:             row.id as string,

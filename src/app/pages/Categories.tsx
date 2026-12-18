@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowDown } from 'lucide-react';
-import { categories, products as mockProducts, Product } from '../data/mockData';
+import { products as mockProducts, Product } from '../data/mockData';
+import { useCategories } from '../../lib/categories';
 import { useProducts } from '../../lib/hooks/useProducts';
 import { BrowseLayout, FilterChip, FilterGroup, ProductGrid } from '../components/BrowseLayout';
 import { EmptyState, PageTitle, SearchField, Shelf } from '../components/page';
@@ -31,6 +32,7 @@ const RATING_OPTIONS = [
 ];
 
 export function Categories() {
+  const categories = useCategories();
   const [searchParams] = useSearchParams();
 
   const [searchQuery,    setSearchQuery]    = useState(searchParams.get('search') || '');
@@ -131,7 +133,7 @@ export function Categories() {
         return { category: cat, items: sorted.slice(0, 5), total: catProducts.length };
       })
       .filter(Boolean) as { category: typeof categories[0]; items: typeof products; total: number }[];
-  }, [products, activeCategory]);
+  }, [products, activeCategory, categories]);
 
   const isAll = activeCategory === 'All';
   const isFiltered = searchQuery.trim() !== '' || sortBy !== 'default' || priceRange !== 'all' || ratingFilter !== 'all' || searchParams.has('filter');

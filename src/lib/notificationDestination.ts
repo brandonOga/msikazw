@@ -14,6 +14,7 @@ export function getNotificationDestination(n: Notification, role: Role): Notific
     if (n.title === 'New Seller Application') {
       return { path: '/admin-dashboard', params: { tab: 'stores', filter: 'pending' } };
     }
+    if (n.title === 'New Enquiry') return { path: '/admin-dashboard', params: { tab: 'enquiries' } };
     return { path: '/admin-dashboard', params: { tab: 'notifications' } };
   }
 

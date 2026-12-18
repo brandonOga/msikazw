@@ -5,7 +5,7 @@ import {
   Mail, Lock, MapPin, AlertCircle, Upload, X, Check, MailCheck, RefreshCw,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { categories } from '../data/mockData';
+import { useCategories } from '../../lib/categories';
 import { toast } from 'sonner';
 import { uploadSellerImage } from '../../lib/storage';
 import { resendConfirmationEmail } from '../../lib/db/auth';
@@ -195,6 +195,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 export function Onboarding() {
+  const categories = useCategories();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, onboardingStatus, signUpWithEmail, verifyEmailOtp, updateProfile, submitSellerApplication } = useStore();

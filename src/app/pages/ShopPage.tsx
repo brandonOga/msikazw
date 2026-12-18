@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { categories, type Product } from '../data/mockData';
+import { type Product } from '../data/mockData';
+import { useCategories } from '../../lib/categories';
 import { useProducts, useSellers } from '../../lib/hooks/useProducts';
 import { BrowseLayout, FilterChip, FilterGroup, ProductGrid } from '../components/BrowseLayout';
 import { EmptyState, PageTitle, SearchField, Shelf, ShopCard } from '../components/page';
@@ -40,6 +41,7 @@ const RATING_OPTIONS = [
 const ITEMS_PER_PAGE = 20;
 
 export const ShopPage = () => {
+  const categories = useCategories();
   const [search,             setSearch]             = useState('');
   const [activeCategories,   setActiveCategories]   = useState<string[]>([]);
   const [sortBy,             setSortBy]             = useState('default');

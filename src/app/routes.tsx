@@ -31,6 +31,7 @@ import { ForgotPassword }   from "./pages/ForgotPassword";
 import { ResetPassword }    from "./pages/ResetPassword";
 import { SearchPage }       from "./pages/SearchPage";
 import { TermsPage }        from "./pages/TermsPage";
+import { ContactPage }      from "./pages/ContactPage";
 import { PrivacyPage }          from "./pages/PrivacyPage";
 
 export const router = createBrowserRouter([
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
       { path: 'wishlist',       Component: WishlistPage      },
       { path: 'search',         Component: SearchPage        },
       { path: 'terms',          Component: TermsPage         },
+      { path: 'contact',        Component: ContactPage       },
       { path: 'privacy',         Component: PrivacyPage       },
       { path: '*',              Component: () => <Navigate to="/" replace /> },
     ],

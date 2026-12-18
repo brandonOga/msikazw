@@ -6,7 +6,9 @@ import {
   CheckCircle, XCircle, Eye, ArrowLeft, X,
   Mail, Phone, MapPin, MessageCircle, FileText,
   Package, TrendingUp, UserPlus, Bell, Trash2, ChevronRight,
+  LayoutGrid, Inbox, Info, ExternalLink, Plus, CheckCircle2,
 } from 'lucide-react';
+import { Link } from 'react-router';
 import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
 import { ADMIN_HEADER_H } from '../AdminLayout';
@@ -17,8 +19,14 @@ import {
 import * as adminDb from '../../lib/db/admin';
 import type { PlatformStats, AdminUser, AdminRecord, AdminOrder, DayRevenue } from '../../lib/db/admin';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { fetchEnquiries, type Enquiry } from '../../lib/db/enquiries';
+import { AdminProducts } from './admin/AdminProducts';
+import { AdminCategories } from './admin/AdminCategories';
+import { AdminEnquiries } from './admin/AdminEnquiries';
+import { SectionHead } from './admin/ui';
+import '../../styles/admin.css';
 
-type AdminView = 'overview' | 'stores' | 'users' | 'orders' | 'disputes' | 'payouts' | 'settings' | 'notifications';
+type AdminView = 'overview' | 'stores' | 'products' | 'categories' | 'users' | 'enquiries' | 'orders' | 'disputes' | 'payouts' | 'settings' | 'notifications';
 type StoreFilter = 'all' | 'pending' | 'approved' | 'suspended';
 type UserFilter = 'all' | 'buyer' | 'seller' | 'admin';
 type OrderFilter = 'all' | 'held' | 'released' | 'disputed';
@@ -31,16 +39,33 @@ const REASON_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
-const NAV: { id: AdminView; Icon: React.ElementType; label: string }[] = [
-  { id: 'overview',       Icon: LayoutDashboard, label: 'Overview' },
-  { id: 'stores',         Icon: Store,           label: 'Stores & Listings' },
-  { id: 'users',          Icon: Users,           label: 'Users' },
-  { id: 'orders',         Icon: ShoppingBag,     label: 'Orders & Escrow' },
-  { id: 'disputes',       Icon: AlertTriangle,   label: 'Disputes' },
-  { id: 'payouts',        Icon: CreditCard,      label: 'Payouts & Currency' },
-  { id: 'notifications',  Icon: Bell,            label: 'Notifications' },
-  { id: 'settings',       Icon: Settings,        label: 'Settings' },
+type NavItem = { id: AdminView; Icon: React.ElementType; label: string };
+
+// The menu, grouped by what the admin is looking after
+const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+  { title: '', items: [
+    { id: 'overview',      Icon: LayoutDashboard, label: 'Overview' },
+  ] },
+  { title: 'Marketplace', items: [
+    { id: 'stores',        Icon: Store,           label: 'Sellers' },
+    { id: 'products',      Icon: Package,         label: 'Products' },
+    { id: 'categories',    Icon: LayoutGrid,      label: 'Categories' },
+  ] },
+  { title: 'Sales', items: [
+    { id: 'orders',        Icon: ShoppingBag,     label: 'Orders' },
+    { id: 'disputes',      Icon: AlertTriangle,   label: 'Disputes' },
+    { id: 'payouts',       Icon: CreditCard,      label: 'Payouts' },
+  ] },
+  { title: 'People', items: [
+    { id: 'enquiries',     Icon: Inbox,           label: 'Enquiries' },
+    { id: 'users',         Icon: Users,           label: 'Users' },
+  ] },
+  { title: 'You', items: [
+    { id: 'notifications', Icon: Bell,            label: 'Notifications' },
+    { id: 'settings',      Icon: Settings,        label: 'Settings' },
+  ] },
 ];
+const NAV: NavItem[] = NAV_GROUPS.flatMap(g => g.items);
 
 function appStatusCls(s: SellerApplicationStatus) {
   switch (s) {
@@ -108,6 +133,7 @@ export const AdminDashboard = () => {
   const [admins,       setAdmins]       = useState<AdminRecord[]>([]);
   const [orders,       setOrders]       = useState<AdminOrder[]>([]);
   const [chartData,    setChartData]    = useState<DayRevenue[]>([]);
+  const [enquiries,    setEnquiries]    = useState<Enquiry[]>([]);
   const [loading,      setLoading]      = useState(true);
 
   const initialView: AdminView = NAV.some(n => n.id === searchParams.get('tab'))
@@ -162,6 +188,7 @@ export const AdminDashboard = () => {
   const [addAdminBusy,     setAddAdminBusy]      = useState(false);
 
   const loadAll = useCallback(async () => {
+    setEnquiries(await fetchEnquiries());
     if (!isSupabaseConfigured) { setLoading(false); return; }
     setLoading(true);
     const results = await Promise.allSettled([
@@ -242,6 +269,10 @@ export const AdminDashboard = () => {
   const approvedCount    = applications.filter(a => a.status === 'approved').length;
   const suspendedCount   = applications.filter(a => a.status === 'suspended').length;
   const openDisputeCount = disputes.filter(d => d.status === 'open' || d.status === 'under_review').length;
+  const newEnquiryCount  = enquiries.filter(e => e.status === 'new').length;
+  const waiting: Partial<Record<AdminView, number>> = {
+    stores: pendingCount, disputes: openDisputeCount, enquiries: newEnquiryCount, notifications: unreadCount,
+  };
 
   const filteredStores = applications.filter(a => {
     const matchFilter = storeFilter === 'all' || a.status === storeFilter;
@@ -299,51 +330,77 @@ export const AdminDashboard = () => {
   return (
     <div className="min-h-screen bg-white">
 
-      {/* ── Mobile tab bar ── */}
-      <div className="md:hidden sticky top-0 z-20 bg-white border-b border-gray-200 px-4 py-2 flex gap-2 overflow-x-auto">
-        {NAV.map(n => (
-          <button key={n.id} onClick={() => navTo(n.id)}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs whitespace-nowrap cursor-pointer border-none transition-all"
-            style={{ background: view === n.id ? 'var(--color-brand-black)' : 'var(--color-gray-100)', color: view === n.id ? '#fff' : 'var(--color-gray-500)', fontWeight: view === n.id ? 700 : 500 }}
-          >
-            <n.Icon className="w-3 h-3" />{n.label}
-            {n.id === 'stores' && pendingCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{pendingCount}</span>}
-            {n.id === 'disputes' && openDisputeCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{openDisputeCount}</span>}
-            {n.id === 'notifications' && unreadCount > 0 && <span className="px-1 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{unreadCount}</span>}
-          </button>
-        ))}
+      {/* ── Phone menu ── */}
+      <div className="md:hidden ad-mnav">
+        <select className="pg-input" value={view} onChange={e => navTo(e.target.value as AdminView)} aria-label="Dashboard section">
+          {NAV_GROUPS.map(g => (
+            <optgroup key={g.title || 'start'} label={g.title || 'Start'}>
+              {g.items.map(n => <option key={n.id} value={n.id}>{n.label}{waiting[n.id] ? ` (${waiting[n.id]})` : ''}</option>)}
+            </optgroup>
+          ))}
+        </select>
       </div>
 
-      {/* ── Desktop sidebar ── */}
+      {/* ── Desktop menu ── */}
       <aside className="hidden md:flex fixed left-0 w-64 bg-white border-r border-gray-200 z-40 flex-col"
         style={{ top: ADMIN_HEADER_H, height: `calc(100vh - ${ADMIN_HEADER_H}px)` }}>
-        <div className="p-6 border-b border-gray-200">
-          <h1 className="pg-h1">Admin</h1>
-          <p className="text-xs text-gray-600 mt-0.5">Marketplace Control</p>
-        </div>
-        <nav className="p-4 space-y-0.5 overflow-y-auto flex-1">
-          {NAV.map(n => (
-            <button key={n.id} onClick={() => navTo(n.id)}
-              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-colors cursor-pointer border-none text-left"
-              style={{ fontWeight: view === n.id ? 700 : 500, background: view === n.id ? 'var(--color-brand-black)' : 'transparent', color: view === n.id ? '#fff' : 'var(--color-gray-600)' }}
-            >
-              <n.Icon className="w-4 h-4" />
-              <span className="flex-1">{n.label}</span>
-              {n.id === 'stores' && pendingCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{pendingCount}</span>}
-              {n.id === 'disputes' && openDisputeCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{openDisputeCount}</span>}
-              {n.id === 'notifications' && unreadCount > 0 && <span className="ml-auto px-2 py-0.5 rounded-full text-white" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: 'var(--color-brand-red)' }}>{unreadCount}</span>}
-            </button>
+        <nav className="p-4 overflow-y-auto flex-1" aria-label="Dashboard">
+          {NAV_GROUPS.map(g => (
+            <div key={g.title || 'start'} className="ad-nav-group">
+              {g.title && <p>{g.title}</p>}
+              {g.items.map(n => (
+                <button key={n.id} onClick={() => navTo(n.id)} className="ad-nav-item" aria-current={view === n.id ? 'page' : undefined}>
+                  <n.Icon aria-hidden="true" />
+                  <span>{n.label}</span>
+                  {!!waiting[n.id] && <span className="ad-count" aria-label={`${waiting[n.id]} waiting`}>{waiting[n.id]}</span>}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
+        <div className="p-4 border-t border-gray-200">
+          <Link to="/" target="_blank" className="ad-nav-item"><ExternalLink aria-hidden="true" /><span>View the site</span></Link>
+        </div>
       </aside>
 
       {/* ── Main ── */}
-      <main className="md:ml-64 p-4 md:p-8 pt-4">
+      <main className="md:ml-64 p-4 md:p-8 pt-6">
 
         {/* ── OVERVIEW ── */}
         {view === 'overview' && (
           <div>
-            <h2 className="pg-h2 mb-6">Dashboard Overview</h2>
+            <SectionHead title={`Hello${user.name ? `, ${user.name.split(' ')[0]}` : ''}`}
+              sub="Here's what needs you today. Everything else on Msika is in the menu." />
+
+            {!isSupabaseConfigured && (
+              <p className="ad-banner"><Info aria-hidden="true" /> This is a local preview without a database. Categories, products and enquiries work and are saved in this browser only. Sellers, users, orders and disputes appear once Supabase is connected.</p>
+            )}
+
+            <div className="ad-todo">
+              {([
+                { id: 'stores' as AdminView,        n: pendingCount,     Icon: Store,         one: 'seller waiting for review',  many: 'sellers waiting for review',  none: 'No sellers waiting',   act: () => { setStoreFilter('pending'); } },
+                { id: 'enquiries' as AdminView,     n: newEnquiryCount,  Icon: Inbox,         one: 'new enquiry',                many: 'new enquiries',               none: 'No new enquiries' },
+                { id: 'disputes' as AdminView,      n: openDisputeCount, Icon: AlertTriangle, one: 'open dispute',               many: 'open disputes',               none: 'No open disputes' },
+                { id: 'notifications' as AdminView, n: unreadCount,      Icon: Bell,          one: 'unread notification',        many: 'unread notifications',        none: 'No unread notifications' },
+              ]).map(t => (
+                <button key={t.id} className={`ad-todo-item${t.n ? '' : ' is-clear'}`} onClick={() => { navTo(t.id); t.act?.(); }}>
+                  <span className="ad-todo-icon">{t.n ? <t.Icon /> : <CheckCircle2 />}</span>
+                  <span>
+                    <b>{t.n}</b>
+                    <small>{t.n ? (t.n === 1 ? t.one : t.many) : t.none}</small>
+                  </span>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+
+            <div className="ad-quick">
+              <button className="pg-btn pg-btn-sm" onClick={() => navTo('categories')}><Plus /> Add a category</button>
+              <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => navTo('products')}><Package /> Review products</button>
+              <Link to="/" target="_blank" className="pg-btn pg-btn-line pg-btn-sm"><ExternalLink /> View the site</Link>
+            </div>
+
+            <h3 className="pg-h3 mb-4">How Msika is doing</h3>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
               {[
@@ -513,7 +570,7 @@ export const AdminDashboard = () => {
         {/* ── STORES ── */}
         {view === 'stores' && !selectedApp && (
           <div>
-            <h2 className="pg-h2 mb-6">Stores &amp; Listings</h2>
+            <SectionHead title="Sellers" sub="Shops that applied to sell on Msika. Review new applications, and suspend a shop if it breaks the rules." />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-3">
               <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
                 {(['all', 'pending', 'approved', 'suspended'] as StoreFilter[]).map(f => (
@@ -557,7 +614,7 @@ export const AdminDashboard = () => {
         {view === 'stores' && selectedApp && (
           <div>
             <button onClick={() => setSelectedApp(null)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-6 bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 500 }}>
-              <ArrowLeft className="w-4 h-4" /> Back to stores
+              <ArrowLeft className="w-4 h-4" /> Back to sellers
             </button>
             <div className="max-w-2xl">
               <div className="flex items-center gap-4 mb-6">
@@ -624,10 +681,14 @@ export const AdminDashboard = () => {
           </div>
         )}
 
+        {view === 'products' && <AdminProducts />}
+        {view === 'categories' && <AdminCategories />}
+        {view === 'enquiries' && <AdminEnquiries enquiries={enquiries} setEnquiries={fn => setEnquiries(fn)} />}
+
         {/* ── USERS ── */}
         {view === 'users' && (
           <div>
-            <h2 className="pg-h2 mb-6">Users</h2>
+            <SectionHead title="Users" sub="Everyone with an account: buyers, sellers and admins. To add an admin, go to Settings." />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-3">
               <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
                 {([
@@ -670,7 +731,7 @@ export const AdminDashboard = () => {
         {/* ── ORDERS ── */}
         {view === 'orders' && (
           <div>
-            <h2 className="pg-h2 mb-6">Orders &amp; Escrow</h2>
+            <SectionHead title="Orders" sub="Every order and where its money is. Payment is held until the buyer gets their order, then released to the seller." />
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 mb-5 overflow-x-auto">
               {([
                 { id: 'all' as OrderFilter, label: `All (${orders.length})` },
@@ -708,7 +769,7 @@ export const AdminDashboard = () => {
         {/* ── DISPUTES ── */}
         {view === 'disputes' && !selectedDispute && (
           <div>
-            <h2 className="pg-h2 mb-6">Dispute Resolution</h2>
+            <SectionHead title="Disputes" sub="Problems buyers reported with an order. Open one to read it, then refund the buyer or release the money to the seller." />
             <div className="pg-card overflow-hidden">
               <div className="overflow-x-auto">
                 <div className="min-w-[600px]">
@@ -793,7 +854,7 @@ export const AdminDashboard = () => {
         {/* ── PAYOUTS ── */}
         {view === 'payouts' && (
           <div>
-            <h2 className="pg-h2 mb-6">Payouts &amp; Currency</h2>
+            <SectionHead title="Payouts" sub="Money owed to sellers, and the exchange rate used for ZiG prices." />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               {[
                 { label: 'Pending Payouts', value: '$0.00' },
@@ -825,7 +886,7 @@ export const AdminDashboard = () => {
         {/* ── SETTINGS ── */}
         {view === 'settings' && (
           <div>
-            <h2 className="pg-h2 mb-6">Settings</h2>
+            <SectionHead title="Settings" sub="Your password, and who else can use this dashboard." />
             <div className="grid md:grid-cols-2 gap-5">
 
               {/* Platform Settings */}
@@ -951,7 +1012,7 @@ export const AdminDashboard = () => {
           return (
             <div>
               <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                <h2 className="pg-h2">Notifications</h2>
+                <SectionHead title="Notifications" sub="Alerts about new sellers, orders and the system." />
                 <div className="flex items-center gap-2">
                   <button
                     onClick={markAllRead}
@@ -994,12 +1055,14 @@ export const AdminDashboard = () => {
                   {filtered.map((n, idx) => {
                     const badge = typeBadge(n.type);
                     const goesToStores = n.title === 'New Seller Application';
+                    const goesToEnquiries = n.title === 'New Enquiry';
                     return (
                       <button
                         key={n.id}
                         onClick={() => {
                           markNotificationRead(n.id);
                           if (goesToStores) { setView('stores'); setStoreFilter('pending'); setSelectedApp(null); }
+                          if (goesToEnquiries) setView('enquiries');
                         }}
                         className="w-full flex items-start gap-4 px-5 py-4 text-left cursor-pointer bg-transparent border-0 hover:bg-gray-50 transition-colors"
                         style={{
@@ -1018,7 +1081,7 @@ export const AdminDashboard = () => {
                           <p className="text-sm text-gray-600 leading-relaxed">{n.body}</p>
                           <p className="text-xs text-gray-600 mt-1">{n.time}</p>
                         </div>
-                        {goesToStores && <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />}
+                        {(goesToStores || goesToEnquiries) && <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />}
                       </button>
                     );
                   })}

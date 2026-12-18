@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStore } from '../context/StoreContext';
-import { categories } from '../data/mockData';
+import { useCategories } from '../../lib/categories';
 import { uploadProductImageWithProgress } from '../../lib/storage';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { createProduct, updateProduct, fetchProductById } from '../../lib/db/products';
@@ -79,6 +79,7 @@ function Toggle({ k, label, description, form, setForm }: {
 }
 
 export function SellerProductEdit() {
+  const categories = useCategories();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user, sellerDbId, onboardingStatus, addSellerProduct, updateSellerProduct } = useStore();

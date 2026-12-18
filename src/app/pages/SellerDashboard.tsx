@@ -16,7 +16,7 @@ import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { categories } from '../data/mockData';
+import { useCategories } from '../../lib/categories';
 import { Product } from '../data/mockData';
 import { EscrowStatus, QuotationRequest } from '../context/StoreContext';
 import { toast } from 'sonner';
@@ -144,6 +144,7 @@ function Toggle({ checked, label, onToggle }: { checked: boolean; label: string;
 function ProductModal({ product, onSave, onClose, userId }: {
   product?: Product; onSave: (d: Omit<Product, 'id'>) => void; onClose: () => void; userId?: string;
 }) {
+  const categories = useCategories();
   const isEdit = !!product;
   const [form, setForm] = useState({
     name: product?.name || '', description: product?.description || '',
@@ -600,6 +601,7 @@ function ChartTooltip({ active, payload, label, prefix = '$' }: any) {
 
 // ─── Main SellerDashboard ─────────────────────────────────────────────────────
 export function SellerDashboard() {
+  const categories = useCategories();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const {
@@ -1625,7 +1627,7 @@ export function SellerDashboard() {
                                   className="w-4 h-4 rounded accent-brand-green cursor-pointer"
                                 />
                                 <span className="flex items-center gap-1.5" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-gray-700)' }}>
-                                  <c.icon className="w-3.5 h-3.5 text-gray-500" /> {c.name}
+                                  <c.Icon className="w-3.5 h-3.5 text-gray-500" /> {c.name}
                                 </span>
                               </label>
                             );

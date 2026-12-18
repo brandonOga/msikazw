@@ -666,3 +666,81 @@ create or replace trigger on_review_changed
 update public.products p set rating = s.rating, review_count = s.total
 from (select product_id, round(avg(rating), 1) as rating, count(*) as total from public.reviews group by product_id) s
 where s.product_id = p.id;
+
+-- ── Migration: admin dashboard (categories, enquiries, products) ─────────────
+-- Run this block once in the Supabase SQL editor. Safe to run again.
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+$$;
+
+-- Categories admins add, edit, hide and remove. While this table is empty the
+-- site uses its built-in list; the first save from the dashboard fills it.
+create table if not exists public.categories (
+  id          text primary key,
+  name        text not null unique,
+  short_name  text,
+  image       text,
+  group_id    text not null default 'discover',
+  icon        text not null default 'Tag',
+  hidden      boolean not null default false,
+  sort        int not null default 0,
+  created_at  timestamptz not null default now()
+);
+
+alter table public.categories enable row level security;
+
+drop policy if exists "Anyone can view categories" on public.categories;
+create policy "Anyone can view categories" on public.categories for select using (true);
+drop policy if exists "Admin can manage categories" on public.categories;
+create policy "Admin can manage categories"
+  on public.categories for all using (public.is_admin()) with check (public.is_admin());
+
+-- Messages from the Contact page. Anyone can send one; only admins read them.
+create table if not exists public.enquiries (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null check (char_length(name) between 1 and 120),
+  email       text not null check (char_length(email) between 3 and 200),
+  phone       text check (phone is null or char_length(phone) <= 40),
+  topic       text not null check (char_length(topic) <= 60),
+  message     text not null check (char_length(message) between 10 and 5000),
+  status      text not null default 'new' check (status in ('new', 'open', 'closed')),
+  note        text,
+  created_at  timestamptz not null default now()
+);
+
+alter table public.enquiries enable row level security;
+
+drop policy if exists "Anyone can send an enquiry" on public.enquiries;
+create policy "Anyone can send an enquiry"
+  on public.enquiries for insert with check (status = 'new' and note is null);
+drop policy if exists "Admin can read enquiries" on public.enquiries;
+create policy "Admin can read enquiries" on public.enquiries for select using (public.is_admin());
+drop policy if exists "Admin can update enquiries" on public.enquiries;
+create policy "Admin can update enquiries" on public.enquiries for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "Admin can delete enquiries" on public.enquiries;
+create policy "Admin can delete enquiries" on public.enquiries for delete using (public.is_admin());
+
+-- Tell every admin when a message arrives
+create or replace function public.handle_new_enquiry()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.notifications (user_id, type, title, body)
+  select id, 'system', 'New Enquiry', new.name || ' sent a message about ' || lower(new.topic) || '.'
+  from public.profiles where role = 'admin';
+  return new;
+end;
+$$;
+
+create or replace trigger on_enquiry_created
+  after insert on public.enquiries
+  for each row execute procedure public.handle_new_enquiry();
+
+-- Admins can see, mark sold out, recategorise and take down any product
+drop policy if exists "Admin can view all products" on public.products;
+create policy "Admin can view all products" on public.products for select using (public.is_admin());
+drop policy if exists "Admin can update any product" on public.products;
+create policy "Admin can update any product" on public.products for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "Admin can delete any product" on public.products;
+create policy "Admin can delete any product" on public.products for delete using (public.is_admin());
