@@ -7,7 +7,7 @@
   /* Page title */
   .pg-head { padding: 28px var(--gutter) 72px; }
   .pg-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-top: 48px; }
-  .pg-head-sub { margin-top: 24px; max-width: 34rem; font-size: var(--text-lg); line-height: 1.55; color: var(--color-gray-700); }
+  .pg-head-sub { margin-top: 24px; max-width: 40rem; font-size: var(--text-lg); line-height: 1.55; color: var(--color-gray-700); }
   .pg-head-plain { padding-bottom: 48px; }
   .pg-head-green { background: var(--color-brand-green-dark); color: #fff; }
   .pg-head-green .pg-head-sub { color: #fff; }

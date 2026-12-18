@@ -208,13 +208,14 @@ export function AllCategoriesPage() {
   return (
     <div className="pg">
       <PageTitle
+        tone="green"
         crumbs={[{ label: 'Categories' }]}
         title="Find your thing"
         sub={`${categories.length} categories, from fashion and food to crafts and property.`}
         action={<div className="w-full md:w-80"><SearchField value={search} onChange={setSearch} placeholder="Search categories" /></div>}
       />
 
-      <div className="pg-wrap pg-shelves pb-24">
+      <div className="pg-wrap pg-shelves pt-12 pb-24 max-[620px]:pt-8">
         {query ? (
           results.length > 0
             ? <Shelf title={`${results.length} found`}><CategoryTiles names={results} /></Shelf>

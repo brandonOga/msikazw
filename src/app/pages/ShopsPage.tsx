@@ -5,7 +5,7 @@ import { useSellers } from '../../lib/hooks/useProducts';
 import { categories } from '../data/mockData';
 import { useStore } from '../context/StoreContext';
 import { BrowseLayout, FilterChip, FilterGroup } from '../components/BrowseLayout';
-import { Awning, ContactBand, EmptyState, PageTitle, SearchField, Shelf, ShopCard } from '../components/page';
+import { ContactBand, EmptyState, PageTitle, SearchField, Shelf, ShopCard } from '../components/page';
 
 const SHOP_SORT_OPTIONS = [
   { label: 'Featured',        value: 'default'  },
@@ -61,7 +61,7 @@ export function ShopsPage() {
   return (
     <div className="pg">
       <PageTitle
-        tone="yellow"
+        tone="green"
         crumbs={[{ label: 'Shops' }]}
         title="Meet the sellers"
         sub="Buy straight from people and small businesses across Zimbabwe."
@@ -71,7 +71,6 @@ export function ShopsPage() {
           </Link>
         }
       />
-      <Awning />
 
       <BrowseLayout
         count={filteredSellers.length}
