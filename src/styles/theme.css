@@ -34,6 +34,7 @@
   --text-h4: 20px;                       /* small title, menu links */
   --text-h5: 16px;                       /* label, bold Inter */
   --text-h6: 14px;                       /* small label, bold Inter */
+  --text-nav: 15px;                      /* header links */
 
   /* Body text. These replace Tailwind's own text-lg, text-base, text-sm and text-xs. */
   --text-lg: 18px;                       /* introductions */
@@ -44,9 +45,9 @@
 
   /* Numbers and badges */
   --text-number: 40px;                   /* totals, stats and roadmap years */
-  --text-price: 36px;                    /* price on a product card */
-  --text-price-sm: 28px;                 /* price on a narrow product card */
-  --text-price-lg: 64px;                 /* price on the product page and seller plans */
+  --text-price: 28px;                    /* price on a product card */
+  --text-price-sm: 24px;                 /* price on a narrow product card */
+  --text-price-lg: 48px;                 /* price on the product page and seller plans */
   --text-badge: 18px;                    /* SALE, NEW and similar */
 
   /* One-off display titles */
@@ -54,7 +55,7 @@
   --text-stall: clamp(40px, 7vh, 64px);         /* Sell on Msika card */
   --text-made: 12.8vw;                           /* Made in Zimbabwe, in the footer */
   --text-ticker: 30px;
-  --text-menu: clamp(44px, 14vw, 72px);          /* phone menu links */
+  --text-menu: clamp(28px, 8vw, 36px);          /* phone menu links */
   --text-product: clamp(44px, 4.8vw, 80px);      /* name on the product page */
 
   /* Corners and shadows */
@@ -74,7 +75,7 @@
     --text-h2: min(11.5vw, 52px);
     --text-lg: 16px;
     --text-number: 32px;
-    --text-price-lg: 52px;
+    --text-price-lg: 40px;
     --text-hero: 36vw;
     --text-stall: 52px;
     --text-ticker: 22px;

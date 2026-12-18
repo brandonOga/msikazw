@@ -14,7 +14,7 @@
   /* Dashboards use smaller titles at every width */
   .pg-compact { --text-h1: 40px; --text-h2: 40px; --text-h3: 24px; }
   .pg-product-name { font-size: var(--text-product); line-height: .9; }
-  .pg-product-price { font-size: var(--text-price-lg); }
+  .pg-product-price { font-size: var(--text-price-lg); font-weight: 800; letter-spacing: 0; }
 
   /* Buttons */
   .pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 2px solid var(--color-brand-black); border-radius: var(--radius-control); background: var(--color-brand-black); color: #fff; font-size: var(--text-base); font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
