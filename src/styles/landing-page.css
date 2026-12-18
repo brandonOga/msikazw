@@ -115,24 +115,25 @@
 /* Doodle wallpaper, like a chat app. Faint so the bubbles stay easy to read. */
 .hp-talk-chat::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/chat-pattern.svg") 0 0 / 180px 180px; opacity: .1; }
 .hp-talk-label { margin: 0 0 20px; font-size: var(--text-sm); font-weight: 700; }
-.hp-talk-chat ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.hp-talk-chat li { position: relative; align-self: flex-start; max-width: 85%; padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: var(--text-base); font-weight: 600; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); }
-.hp-talk-chat li:nth-child(even) { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); color: #fff; }
+.hp-talk-chat ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hp-talk-chat li { position: relative; align-self: flex-start; max-width: 80%; padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: var(--text-base); font-weight: 600; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); }
+.hp-talk-chat li.is-team { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); color: #fff; }
 /* Each bubble shows typing dots, then pops in from the corner its tail is on */
 .hp-talk-chat li { opacity: 0; transform: translateY(14px) scale(.92); transform-origin: 0 100%; }
 .hp-talk-chat li.is-shown { animation: hp-bubble .45s cubic-bezier(.2, .9, .3, 1.2) both; }
 .hp-talk-chat li.is-typing { opacity: 1; transform: none; background: none; box-shadow: none; }
-.hp-talk-chat li.is-typing > span:first-child { visibility: hidden; }
+.hp-talk-chat li.is-typing > span { visibility: hidden; }
+.hp-talk-chat li.is-typing > .hp-typing { visibility: visible; }
 .hp-typing { position: absolute; bottom: 0; left: 0; display: flex; gap: 5px; padding: 14px 16px; border-radius: 18px 18px 18px 4px; background: #fff; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); animation: hp-typing-in .25s ease-out both; }
-.hp-talk-chat li:nth-child(even) .hp-typing { right: 0; left: auto; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); }
+.hp-talk-chat li.is-team .hp-typing { right: 0; left: auto; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); }
 .hp-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-gray-500); animation: hp-dot 1s ease-in-out infinite; }
-.hp-talk-chat li:nth-child(even) .hp-typing i { background: #fff; }
+.hp-talk-chat li.is-team .hp-typing i { background: #fff; }
 .hp-typing i:nth-child(2) { animation-delay: .15s; }
 .hp-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes hp-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
 @keyframes hp-typing-in { from { opacity: 0; transform: scale(.8); } }
 @keyframes hp-bubble { to { opacity: 1; transform: none; } }
-.hp-talk-chat li:nth-child(even) { transform-origin: 100% 100%; }
+.hp-talk-chat li.is-team { transform-origin: 100% 100%; }
 
 @media (max-width: 1180px) {
   /* The vertical padding leaves room for the card shadows */

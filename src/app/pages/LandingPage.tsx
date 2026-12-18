@@ -25,12 +25,16 @@ const BROWSE_CATEGORIES = [
   { label: 'Thrift', cat: 'Thrift / Second Hand', photo: '1770012117468-9b1ee7aba977' },
 ];
 
-// Shown as chat bubbles in the contact section: the kinds of things people ask
-const TALK_TOPICS = [
-  'Where is my order?',
-  'How do I open a shop?',
-  'Can I pay with EcoCash?',
-  'I want to partner with Msika',
+// The chat in the contact section: customer questions and the Msika team's replies.
+// Keep the replies true to what the site does (see Orders, the trust page and the
+// payment methods in Footer).
+const TALK_CHAT: { from: 'customer' | 'team'; text: string }[] = [
+  { from: 'customer', text: 'Where is my order?' },
+  { from: 'team',     text: 'Open My orders to follow it from payment to delivery.' },
+  { from: 'customer', text: 'How do I open a shop?' },
+  { from: 'team',     text: 'Tap Start selling. Our team reviews every seller before their shop opens.' },
+  { from: 'customer', text: 'Can I pay with EcoCash?' },
+  { from: 'team',     text: 'Yes, and InnBucks, OneMoney, cash on delivery or bank transfer too.' },
 ];
 
 /** How long the typing dots show before each bubble, and the pause after it. */
@@ -44,7 +48,7 @@ const TalkChat = () => {
   const ref = useRef<HTMLUListElement>(null);
   // Each bubble takes two steps: 2i + 1 shows its typing dots, 2i + 2 shows it
   const [step, setStep] = useState(0);
-  const last = TALK_TOPICS.length * 2;
+  const last = TALK_CHAT.length * 2;
 
   useEffect(() => {
     const el = ref.current;
@@ -52,7 +56,7 @@ const TalkChat = () => {
     if (!el || reduced || typeof IntersectionObserver === 'undefined') { setStep(last); return; }
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setStep(1); io.disconnect(); }
-    }, { threshold: 0.4 });
+    }, { threshold: 0.25 });
     io.observe(el);
     return () => io.disconnect();
   }, [last]);
@@ -65,11 +69,12 @@ const TalkChat = () => {
 
   return (
     <ul ref={ref}>
-      {TALK_TOPICS.map((t, i) => {
+      {TALK_CHAT.map((m, i) => {
         const state = step >= 2 * i + 2 ? 'is-shown' : step === 2 * i + 1 ? 'is-typing' : undefined;
         return (
-          <li key={t} className={state}>
-            <span>{t}</span>
+          <li key={m.text} className={[m.from === 'team' ? 'is-team' : '', state].filter(Boolean).join(' ') || undefined}>
+            <span className="sr-only">{m.from === 'team' ? 'Msika team: ' : 'Customer: '}</span>
+            <span>{m.text}</span>
             {state === 'is-typing' && <span className="hp-typing" aria-hidden="true"><i /><i /><i /></span>}
           </li>
         );
@@ -242,7 +247,7 @@ export const LandingPage = () => {
             </a>
           </div>
           <div className="hp-talk-chat">
-            <p className="hp-talk-label">Things you can ask us</p>
+            <p className="hp-talk-label">How we help</p>
             <TalkChat />
           </div>
         </div>
