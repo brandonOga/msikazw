@@ -50,9 +50,12 @@
   .pg-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--color-brand-yellow); color: var(--color-brand-black); font-size: var(--text-sm); font-weight: 700; }
   .pg-sort { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-sm); font-weight: 400; color: var(--color-gray-600); white-space: nowrap; }
   .pg-sort select { field-sizing: content; min-height: 44px; padding: 0 24px 0 6px; border: 0; background: none; color: var(--color-brand-black); font-size: var(--text-sm); font-weight: 700; appearance: none; cursor: pointer; }
-  .pg-sort svg { position: absolute; right: 0; width: 18px; height: 18px; color: var(--color-brand-black); pointer-events: none; }
+  .pg-sort svg { position: absolute; right: 0; width: 18px; height: 18px; color: var(--color-brand-black); pointer-events: none; transition: rotate .25s cubic-bezier(.2, .7, .2, 1); }
+  .pg-sort[data-open] svg { rotate: 180deg; }
   .pg-sort:hover select { color: var(--color-brand-green-dark); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
-  .pg-sort select:focus-visible { border-radius: 6px; outline: 3px solid var(--color-brand-green); }
+  /* No ring on press; the keyboard gets an underline instead */
+  .pg-sort select:focus { outline: none; }
+  .pg-sort:not([data-pointer]) select:focus-visible { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
   .pg-sort option { background: #fff; color: var(--color-brand-black); }
 
   /* Market awning, from the seller section of the landing page */
@@ -64,3 +67,6 @@
     .pg-awning span:nth-child(n + 12) { display: none; }
   }
 }
+
+/* Kept apart: browsers that don't know :open would drop any rule it shares */
+.pg-sort:has(select:open) svg { rotate: 180deg; }
