@@ -111,12 +111,12 @@
 .hp-talk-btn:hover svg:last-child { transform: translateX(4px); }
 .hp-talk-btn:active { transform: scale(.98); }
 .hp-talk-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.hp-talk-chat { display: flex; flex-direction: column; justify-content: center; padding: 40px 36px; border-radius: 20px; position: relative; isolation: isolate; overflow: hidden; background: var(--color-brand-yellow); color: var(--color-brand-black); }
+.hp-talk-chat { display: flex; flex-direction: column; justify-content: center; padding: 40px 36px; border-radius: 20px; position: relative; isolation: isolate; overflow: hidden; background: var(--color-offwhite); color: var(--color-brand-black); }
 /* Doodle wallpaper, like a chat app. Faint so the bubbles stay easy to read. */
-.hp-talk-chat::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/chat-pattern.svg") 0 0 / 180px 180px; opacity: .13; }
+.hp-talk-chat::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/chat-pattern.svg") 0 0 / 180px 180px; opacity: .1; }
 .hp-talk-label { margin: 0 0 20px; font-size: var(--text-sm); font-weight: 700; }
 .hp-talk-chat ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.hp-talk-chat li { position: relative; align-self: flex-start; max-width: 85%; padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: var(--text-base); font-weight: 600; box-shadow: 0 2px 0 rgb(10 10 10 / .08); }
+.hp-talk-chat li { position: relative; align-self: flex-start; max-width: 85%; padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: var(--text-base); font-weight: 600; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); }
 .hp-talk-chat li:nth-child(even) { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--color-brand-black); color: #fff; }
 
 @media (max-width: 1180px) {

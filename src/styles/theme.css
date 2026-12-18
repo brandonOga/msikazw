@@ -15,6 +15,7 @@
   --color-brand-red: #CE1126;         /* errors, saved hearts, counts */
   --color-brand-black: #0a0a0a;       /* text, buttons, footer */
   --color-star: #f5b400;              /* review stars */
+  --color-offwhite: #f4f1ea;          /* warm off-white panels, such as the home page chat card */
   --color-control-border: #858b96;    /* search field outline */
 
   /* Greys: 700 to 500 for text, 400 to 50 for lines and backgrounds */
