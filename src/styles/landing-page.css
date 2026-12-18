@@ -118,9 +118,19 @@
 .hp-talk-chat ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .hp-talk-chat li { position: relative; align-self: flex-start; max-width: 85%; padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: var(--text-base); font-weight: 600; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); }
 .hp-talk-chat li:nth-child(even) { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); color: #fff; }
-/* Bubbles pop in one by one, 0.45s apart, from the corner their tail is on */
+/* Each bubble shows typing dots, then pops in from the corner its tail is on */
 .hp-talk-chat li { opacity: 0; transform: translateY(14px) scale(.92); transform-origin: 0 100%; }
-.hp-talk-chat .is-shown li { animation: hp-bubble .45s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * .45s + .1s); }
+.hp-talk-chat li.is-shown { animation: hp-bubble .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.hp-talk-chat li.is-typing { opacity: 1; transform: none; background: none; box-shadow: none; }
+.hp-talk-chat li.is-typing > span:first-child { visibility: hidden; }
+.hp-typing { position: absolute; bottom: 0; left: 0; display: flex; gap: 5px; padding: 14px 16px; border-radius: 18px 18px 18px 4px; background: #fff; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); animation: hp-typing-in .25s ease-out both; }
+.hp-talk-chat li:nth-child(even) .hp-typing { right: 0; left: auto; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); }
+.hp-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-gray-500); animation: hp-dot 1s ease-in-out infinite; }
+.hp-talk-chat li:nth-child(even) .hp-typing i { background: #fff; }
+.hp-typing i:nth-child(2) { animation-delay: .15s; }
+.hp-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes hp-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes hp-typing-in { from { opacity: 0; transform: scale(.8); } }
 @keyframes hp-bubble { to { opacity: 1; transform: none; } }
 .hp-talk-chat li:nth-child(even) { transform-origin: 100% 100%; }
 
@@ -166,7 +176,7 @@
   .hp-ticker-track { animation: none; }
   .hp *, .hp *::after { transition: none !important; }
   .hp-tile:hover img { transform: none; }
-  .hp-talk-chat li, .hp-talk-chat .is-shown li { opacity: 1; transform: none; animation: none; }
+  .hp-talk-chat li, .hp-talk-chat li.is-shown { opacity: 1; transform: none; animation: none; }
 }
 
 /* Phones show product cards two across */

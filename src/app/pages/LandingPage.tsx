@@ -33,24 +33,47 @@ const TALK_TOPICS = [
   'I want to partner with Msika',
 ];
 
-/** The chat bubbles pop in one by one the first time the card scrolls into view. */
+/** How long the typing dots show before each bubble, and the pause after it. */
+const TYPING_MS = 900;
+const PAUSE_MS = 350;
+
+/** The first time the card scrolls into view, each bubble shows typing dots and
+    then pops in, one after another. Every bubble keeps its space throughout, so
+    nothing moves as they appear. */
 const TalkChat = () => {
   const ref = useRef<HTMLUListElement>(null);
-  const [shown, setShown] = useState(false);
+  // Each bubble takes two steps: 2i + 1 shows its typing dots, 2i + 2 shows it
+  const [step, setStep] = useState(0);
+  const last = TALK_TOPICS.length * 2;
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') { setShown(true); return; }
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!el || reduced || typeof IntersectionObserver === 'undefined') { setStep(last); return; }
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setShown(true); io.disconnect(); }
+      if (entry.isIntersecting) { setStep(1); io.disconnect(); }
     }, { threshold: 0.4 });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [last]);
+
+  useEffect(() => {
+    if (step === 0 || step >= last) return;
+    const t = setTimeout(() => setStep(s => s + 1), step % 2 ? TYPING_MS : PAUSE_MS);
+    return () => clearTimeout(t);
+  }, [step, last]);
 
   return (
-    <ul ref={ref} className={shown ? 'is-shown' : undefined}>
-      {TALK_TOPICS.map((t, i) => <li key={t} style={{ '--i': i } as React.CSSProperties}>{t}</li>)}
+    <ul ref={ref}>
+      {TALK_TOPICS.map((t, i) => {
+        const state = step >= 2 * i + 2 ? 'is-shown' : step === 2 * i + 1 ? 'is-typing' : undefined;
+        return (
+          <li key={t} className={state}>
+            <span>{t}</span>
+            {state === 'is-typing' && <span className="hp-typing" aria-hidden="true"><i /><i /><i /></span>}
+          </li>
+        );
+      })}
     </ul>
   );
 };
