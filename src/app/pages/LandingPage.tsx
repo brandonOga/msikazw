@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Clock, MessageCircle } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useProducts } from '../../lib/hooks/useProducts';
 import { LandingHero } from '../components/LandingHero';
@@ -23,6 +23,14 @@ const BROWSE_CATEGORIES = [
   { label: 'Home',   cat: 'Home & Furniture',     photo: '1555041469-a586c61ea9bc' },
   { label: 'Tech',   cat: 'Phones & Computers',   photo: '1568746980529-9061a45c8c88' },
   { label: 'Thrift', cat: 'Thrift / Second Hand', photo: '1770012117468-9b1ee7aba977' },
+];
+
+// Shown as chat bubbles in the contact section: the kinds of things people ask
+const TALK_TOPICS = [
+  'Where is my order?',
+  'How do I open a shop?',
+  'Can I pay with EcoCash?',
+  'I want to partner with Msika',
 ];
 
 const PLANS = [
@@ -177,13 +185,23 @@ export const LandingPage = () => {
       </section>
 
       <section className="hp-section" aria-label="Get in touch">
-        <h2 className="pg-h2">Talk to us</h2>
-        <div className="hp-contact-row">
-          <p>Questions about buying, selling or partnerships? Message the Msika team, Monday to Saturday, 8 am to 8 pm.</p>
-          <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="hp-whatsapp">
-            <span>WhatsApp <span className="hp-number">+263 77 810 8027</span></span>
-            <span className="hp-whatsapp-btn">Message us</span>
-          </a>
+        <div className="hp-talk">
+          <div className="hp-talk-main">
+            <h2 className="pg-h2">Talk to us</h2>
+            <p>Questions about buying, selling or partnerships? The Msika team answers on WhatsApp.</p>
+            <p className="hp-talk-hours"><Clock aria-hidden="true" /> Monday to Saturday, 8 am to 8 pm</p>
+            <a href="https://wa.me/263778108027" target="_blank" rel="noopener noreferrer" className="hp-talk-btn">
+              <MessageCircle strokeWidth={2.2} aria-hidden="true" />
+              <span>Message us on WhatsApp <small>+263 77 810 8027</small></span>
+              <ArrowRight strokeWidth={2.4} aria-hidden="true" />
+            </a>
+          </div>
+          <div className="hp-talk-chat">
+            <p className="hp-talk-label">Things you can ask us</p>
+            <ul>
+              {TALK_TOPICS.map(t => <li key={t}>{t}</li>)}
+            </ul>
+          </div>
         </div>
       </section>
     </div>

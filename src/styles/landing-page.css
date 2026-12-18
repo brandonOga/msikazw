@@ -95,14 +95,27 @@
 .hp-checks li:first-child { border-top: 0; padding-top: 4px; }
 .hp-checks li span { color: var(--color-gray-300); text-align: right; }
 
-/* Contact */
-.hp-contact-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; margin-top: 32px; }
-.hp-contact-row p { margin: 0; max-width: 32rem; font-size: var(--text-lg); line-height: 1.55; color: var(--color-gray-700); }
-.hp-whatsapp { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 24px; border: 2px solid var(--color-brand-black); border-radius: 18px; font-size: var(--text-lg); font-weight: 700; transition: border-color .2s; }
-.hp-number { margin-left: 8px; font-weight: 400; color: var(--color-gray-600); white-space: nowrap; }
-.hp-whatsapp-btn { display: flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 12px; background: var(--color-brand-green); color: #fff; font-size: var(--text-base); white-space: nowrap; transition: background-color .2s; }
-.hp-whatsapp:hover { border-color: var(--color-brand-green); }
-.hp-whatsapp:hover .hp-whatsapp-btn { background: var(--color-brand-green-dark); }
+/* Contact: a green panel, with questions people ask shown as chat bubbles */
+.hp-section:has(.hp-talk) { padding-bottom: calc(var(--space) * .7); }
+.hp-talk { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; padding: 12px; border-radius: 28px; background: var(--color-brand-green-dark); color: #fff; }
+.hp-talk-main { display: flex; flex-direction: column; align-items: flex-start; padding: 52px 40px 40px; }
+.hp-talk-main > p { margin: 20px 0 0; max-width: 30rem; font-size: var(--text-lg); line-height: 1.55; }
+.hp-talk .hp-talk-hours { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; padding: 8px 14px; border-radius: 99px; background: rgb(255 255 255 / .14); font-size: var(--text-sm); font-weight: 600; }
+.hp-talk-hours svg { width: 16px; height: 16px; }
+.hp-talk-btn { display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 14px 22px; border-radius: var(--radius-control); background: var(--color-brand-yellow); color: var(--color-brand-black); font-size: var(--text-lg); font-weight: 700; line-height: 1.2; transition: background-color .2s, transform .2s; }
+.hp-talk-main > p + .hp-talk-btn, .hp-talk-hours + .hp-talk-btn { margin-top: 40px; }
+.hp-talk-btn small { display: block; margin-top: 2px; font-size: var(--text-sm); font-weight: 500; }
+.hp-talk-btn svg { flex: none; width: 22px; height: 22px; }
+.hp-talk-btn svg:last-child { margin-left: 12px; transition: transform .25s; }
+.hp-talk-btn:hover { background: #fff; }
+.hp-talk-btn:hover svg:last-child { transform: translateX(4px); }
+.hp-talk-btn:active { transform: scale(.98); }
+.hp-talk-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hp-talk-chat { display: flex; flex-direction: column; justify-content: center; padding: 40px 36px; border-radius: 20px; background: var(--color-brand-yellow); color: var(--color-brand-black); }
+.hp-talk-label { margin: 0 0 20px; font-size: var(--text-sm); font-weight: 700; }
+.hp-talk-chat ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.hp-talk-chat li { position: relative; align-self: flex-start; max-width: 85%; padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: var(--text-base); font-weight: 600; box-shadow: 0 2px 0 rgb(10 10 10 / .08); }
+.hp-talk-chat li:nth-child(even) { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--color-brand-black); color: #fff; }
 
 @media (max-width: 1180px) {
   /* The vertical padding leaves room for the card shadows */
@@ -133,11 +146,13 @@
   .hp-status { margin-bottom: 32px; }
   .hp-checks { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .hp-checks li { font-size: var(--text-base); }
-  .hp-contact-row { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 24px; }
-  .hp-contact-row p { font-size: var(--text-base); }
-  .hp-whatsapp { padding-left: 16px; font-size: var(--text-base); }
-  .hp-whatsapp-btn { padding: 0 18px; }
-  .hp-number { display: block; margin: 0; font-size: var(--text-sm); }
+  .hp-talk { grid-template-columns: minmax(0, 1fr); padding: 8px; border-radius: 24px; }
+  .hp-talk-main { padding: 32px 16px 16px; }
+  .hp-talk-main > p { font-size: var(--text-base); }
+  .hp-talk-main > p + .hp-talk-btn, .hp-talk-hours + .hp-talk-btn { margin-top: 32px; }
+  .hp-talk-btn { width: 100%; padding: 14px 16px; font-size: var(--text-base); }
+  .hp-talk-btn svg:last-child { margin-left: auto; }
+  .hp-talk-chat { padding: 28px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
