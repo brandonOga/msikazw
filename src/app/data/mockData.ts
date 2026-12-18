@@ -96,6 +96,8 @@ export interface SellerApplicationData {
   description: string;
   status: SellerApplicationStatus;
   submittedAt: string;
+  /** Raw timestamp, for sorting and weekly counts */
+  submittedIso?: string;
   documents: string[];
   reviewNotes?: string;
   logo?: string;
@@ -114,6 +116,7 @@ export interface Dispute {
   description: string;
   status: DisputeStatus;
   createdAt: string;
+  createdIso?: string;
   resolvedAt?: string;
   resolution?: string;
   amount: number;

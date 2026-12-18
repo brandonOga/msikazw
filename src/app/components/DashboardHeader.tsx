@@ -4,6 +4,7 @@ import { ChevronDown, LogOut, LayoutDashboard, Store, Bell, ShoppingBag } from '
 import { useStore } from '../context/StoreContext';
 import { MsikaLogo } from './MsikaLogo';
 import { getNotificationDestination } from '../../lib/notificationDestination';
+import { AdminSearch } from './AdminSearch';
 
 export const HEADER_H = 56; // px
 
@@ -46,6 +47,8 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
     >
       {/* Logo */}
       <MsikaLogo size="md" />
+
+      {role === 'admin' && <AdminSearch />}
 
       {/* Right — notifications + profile */}
       <div className="flex items-center gap-2">
@@ -113,8 +116,11 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
           onClick={() => setOpen(!open)}
           className="flex items-center gap-2.5 cursor-pointer bg-transparent border-none"
         >
-          <span className="text-sm text-gray-800 hidden sm:block" style={{ fontWeight: 500 }}>
-            {user?.name || (role === 'admin' ? 'Admin' : role === 'seller' ? 'Seller' : 'Buyer')}
+          <span className="hidden sm:flex flex-col items-end leading-tight">
+            <span className="text-sm text-gray-800" style={{ fontWeight: 600 }}>
+              {user?.name || (role === 'admin' ? 'Admin' : role === 'seller' ? 'Seller' : 'Buyer')}
+            </span>
+            <span className="text-xs text-gray-500">{role === 'admin' ? 'Admin' : role === 'seller' ? 'Seller' : 'Buyer'}</span>
           </span>
           <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
           {user?.avatar

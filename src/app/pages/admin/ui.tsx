@@ -1,11 +1,17 @@
-import React, { useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { X } from 'lucide-react';
 
-/** Every admin section opens the same way: what it is, what it's for, and its main action. */
-export function SectionHead({ title, sub, action }: { title: string; sub: string; action?: React.ReactNode }) {
+/** The menu group the open section sits in ("Marketplace", "Sales"…), shown above its title. */
+export const EyebrowContext = createContext('');
+
+/** Every admin section opens the same way: where it is, what it is, what it's for, and its main action. */
+export function SectionHead({ title, sub, action, eyebrow }: { title: string; sub: string; action?: React.ReactNode; eyebrow?: string }) {
+  const group = useContext(EyebrowContext);
+  const over = eyebrow ?? group;
   return (
     <div className="ad-head">
       <div>
+        {over && <p className="ad-eyebrow">{over}</p>}
         <h2 className="pg-h2">{title}</h2>
         <p>{sub}</p>
       </div>
@@ -16,7 +22,7 @@ export function SectionHead({ title, sub, action }: { title: string; sub: string
 
 export type PillTone = 'green' | 'yellow' | 'red' | 'grey' | 'blue';
 export function Pill({ tone = 'grey', children }: { tone?: PillTone; children: React.ReactNode }) {
-  return <span className={`ad-pill ad-pill-${tone}`}>{children}</span>;
+  return <span className={`ad-pill ad-pill-${tone}`}><i aria-hidden="true" />{children}</span>;
 }
 
 /** Filter tabs with a count on each. */

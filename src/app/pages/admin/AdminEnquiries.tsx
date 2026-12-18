@@ -13,11 +13,13 @@ export const ENQUIRY_LABEL: Record<EnquiryStatus, { label: string; tone: PillTon
 
 const whatsapp = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '263')}`;
 
-export function AdminEnquiries({ enquiries, setEnquiries }: {
+export function AdminEnquiries({ enquiries, setEnquiries, query }: {
+  query?: string;
   enquiries: Enquiry[]; setEnquiries: (fn: (list: Enquiry[]) => Enquiry[]) => void;
 }) {
   const [tab, setTab] = useState<EnquiryStatus | 'all'>(enquiries.some(e => e.status === 'new') ? 'new' : 'all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(query ?? '');
+  useEffect(() => { if (query !== undefined) { setSearch(query); setTab('all'); } }, [query]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [deleting, setDeleting] = useState(false);

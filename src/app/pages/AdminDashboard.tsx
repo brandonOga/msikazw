@@ -17,13 +17,14 @@ import {
   Dispute, DisputeStatus,
 } from '../data/mockData';
 import * as adminDb from '../../lib/db/admin';
-import type { PlatformStats, AdminUser, AdminRecord, AdminOrder, DayRevenue } from '../../lib/db/admin';
+import type { PlatformStats, AdminUser, AdminRecord, AdminOrder } from '../../lib/db/admin';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { fetchEnquiries, type Enquiry } from '../../lib/db/enquiries';
 import { AdminProducts } from './admin/AdminProducts';
 import { AdminCategories } from './admin/AdminCategories';
 import { AdminEnquiries } from './admin/AdminEnquiries';
-import { SectionHead } from './admin/ui';
+import { EyebrowContext, SectionHead } from './admin/ui';
+import { AdminOverview } from './admin/AdminOverview';
 import { saveSiteSettings, useSiteSettings } from '../../lib/siteSettings';
 import * as authDb from '../../lib/db/auth';
 import { toast } from 'sonner';
@@ -63,7 +64,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { id: 'enquiries',     Icon: Inbox,           label: 'Enquiries' },
     { id: 'users',         Icon: Users,           label: 'Users' },
   ] },
-  { title: 'You', items: [
+  { title: 'Your account', items: [
     { id: 'notifications', Icon: Bell,            label: 'Notifications' },
     { id: 'settings',      Icon: Settings,        label: 'Settings' },
   ] },
@@ -127,7 +128,7 @@ const Toggle = ({ val, set }: { val: boolean; set: (v: boolean) => void }) => (
 
 export const AdminDashboard = () => {
   const { user, authLoading, notifications, unreadCount, markAllRead, markNotificationRead, addNotification } = useStore();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [applications, setApplications] = useState<SellerApplicationData[]>([]);
   const [disputes,     setDisputes]     = useState<Dispute[]>([]);
@@ -135,7 +136,6 @@ export const AdminDashboard = () => {
   const [users,        setUsers]        = useState<AdminUser[]>([]);
   const [admins,       setAdmins]       = useState<AdminRecord[]>([]);
   const [orders,       setOrders]       = useState<AdminOrder[]>([]);
-  const [chartData,    setChartData]    = useState<DayRevenue[]>([]);
   const [enquiries,    setEnquiries]    = useState<Enquiry[]>([]);
   const [loading,      setLoading]      = useState(true);
 
@@ -161,6 +161,13 @@ export const AdminDashboard = () => {
     const filterParam = searchParams.get('filter');
     if (filterParam && (['all', 'pending', 'approved', 'suspended'] as string[]).includes(filterParam)) {
       setStoreFilter(filterParam as StoreFilter);
+    }
+    // ?q= comes from the search in the top bar
+    const q = searchParams.get('q');
+    if (q !== null) {
+      setSelectedApp(null);
+      if (tabParam === 'stores') { setStoreSearch(q); if (!filterParam) setStoreFilter('all'); }
+      if (tabParam === 'users') { setUserSearch(q); setUserFilter('all'); }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams.toString()]);
@@ -216,7 +223,6 @@ export const AdminDashboard = () => {
       adminDb.fetchUsers(),
       adminDb.fetchAdmins(),
       adminDb.fetchOrders(),
-      adminDb.fetchWeeklyGMV(),
     ]);
     function val<T>(r: PromiseSettledResult<T>, fallback: T): T {
       if (r.status === 'fulfilled') return r.value;
@@ -229,7 +235,6 @@ export const AdminDashboard = () => {
     setUsers(val(results[3], []));
     setAdmins(val(results[4], []));
     setOrders(val(results[5], []));
-    setChartData(val(results[6], []));
     setLoading(false);
   }, []);
 
@@ -332,8 +337,6 @@ export const AdminDashboard = () => {
     return true;
   });
 
-  const gmvTotal = platformStats?.totalRevenue ?? 0;
-  const chartMax = Math.max(...chartData.map(d => d.value), 1);
 
   // ── Auth guards ──
   if (authLoading || loading) return (
@@ -351,7 +354,11 @@ export const AdminDashboard = () => {
     </div>
   );
 
-  const navTo = (id: AdminView) => { setView(id); setSelectedApp(null); setSelectedDispute(null); };
+  // Keeps the address in step with the section, and drops any search from the top bar
+  const navTo = (id: AdminView) => {
+    setView(id); setSelectedApp(null); setSelectedDispute(null);
+    if (searchParams.toString() !== `tab=${id}`) setSearchParams({ tab: id }, { replace: true });
+  };
 
   const filterTabCls = (active: boolean) =>
     `px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
@@ -359,7 +366,7 @@ export const AdminDashboard = () => {
     }`;
 
   const TH = ({ label }: { label: string }) => (
-    <p className="text-xs text-gray-600" style={{ fontWeight: 700 }}>{label}</p>
+    <p className="ad-th">{label}</p>
   );
 
   return (
@@ -399,207 +406,15 @@ export const AdminDashboard = () => {
       </aside>
 
       {/* ── Main ── */}
-      <main className="md:ml-64 p-4 md:p-8 pt-6">
+      <main className="ad-main md:ml-64 p-4 md:p-8 pt-6">
+      <EyebrowContext.Provider value={NAV_GROUPS.find(g => g.items.some(n => n.id === view))?.title ?? ''}>
 
         {/* ── OVERVIEW ── */}
         {view === 'overview' && (
-          <div>
-            <SectionHead title={`Hello${user.name ? `, ${user.name.split(' ')[0]}` : ''}`}
-              sub="Here's what needs you today. Everything else on Msika is in the menu." />
-
-            {!isSupabaseConfigured && (
-              <p className="ad-banner"><Info aria-hidden="true" /> This is a local preview without a database. Categories, products and enquiries work and are saved in this browser only. Sellers, users, orders and disputes appear once Supabase is connected.</p>
-            )}
-
-            <div className="ad-todo">
-              {([
-                { id: 'stores' as AdminView,        n: pendingCount,     Icon: Store,         one: 'seller waiting for review',  many: 'sellers waiting for review',  none: 'No sellers waiting',   act: () => { setStoreFilter('pending'); } },
-                { id: 'enquiries' as AdminView,     n: newEnquiryCount,  Icon: Inbox,         one: 'new enquiry',                many: 'new enquiries',               none: 'No new enquiries' },
-                { id: 'disputes' as AdminView,      n: openDisputeCount, Icon: AlertTriangle, one: 'open dispute',               many: 'open disputes',               none: 'No open disputes' },
-                { id: 'notifications' as AdminView, n: unreadCount,      Icon: Bell,          one: 'unread notification',        many: 'unread notifications',        none: 'No unread notifications' },
-              ]).map(t => (
-                <button key={t.id} className={`ad-todo-item${t.n ? '' : ' is-clear'}`} onClick={() => { navTo(t.id); t.act?.(); }}>
-                  <span className="ad-todo-icon">{t.n ? <t.Icon /> : <CheckCircle2 />}</span>
-                  <span>
-                    <b>{t.n}</b>
-                    <small>{t.n ? (t.n === 1 ? t.one : t.many) : t.none}</small>
-                  </span>
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-
-            <div className="ad-quick">
-              <button className="pg-btn pg-btn-sm" onClick={() => navTo('categories')}><Plus /> Add a category</button>
-              <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => navTo('products')}><Package /> Review products</button>
-              <Link to="/" target="_blank" className="pg-btn pg-btn-line pg-btn-sm"><ExternalLink /> View the site</Link>
-            </div>
-
-            <h3 className="pg-h3 mb-4">How Msika is doing</h3>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              {[
-                { label: 'Gross Merchandise Value', value: gmvTotal > 0 ? `$${gmvTotal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}` : '$0', Icon: TrendingUp, color: 'var(--color-brand-green)' },
-                { label: 'Total Orders', value: String(platformStats?.totalOrders ?? 0), Icon: ShoppingBag, color: 'var(--color-brand-yellow)' },
-                { label: 'Active Sellers', value: String(platformStats?.approvedSellers ?? approvedCount), Icon: Store, color: 'var(--color-brand-green)' },
-                { label: 'Open Disputes', value: String(openDisputeCount), Icon: AlertTriangle, color: openDisputeCount > 0 ? 'var(--color-brand-red)' : 'var(--color-brand-green)' },
-              ].map(s => (
-                <div key={s.label} className="pg-card p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-xs text-gray-600" style={{ fontWeight: 600 }}>{s.label}</p>
-                  </div>
-                  <p className="pg-num">{s.value}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-4 mb-4">
-              {/* GMV Chart */}
-              <div className="pg-card p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="pg-h3">GMV — last 7 days</h3>
-                  <p className="text-xs text-gray-600">USD</p>
-                </div>
-                {chartData.length === 0 ? (
-                  <div className="flex items-center justify-center" style={{ height: 120 }}>
-                    <p className="text-xs text-gray-600">No sales data yet</p>
-                  </div>
-                ) : (
-                  <div className="flex items-end gap-2" style={{ height: 120 }}>
-                    {chartData.map((d, i) => (
-                      <div key={d.label} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                        <div className="w-full rounded-t" style={{ height: chartMax > 0 ? `${(d.value / chartMax) * 96}px` : '2px', background: i === chartData.length - 1 ? 'var(--color-brand-green)' : 'color-mix(in srgb, var(--color-brand-green) 20%, transparent)', minHeight: 2 }} />
-                        <span className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>{d.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Recent Stores */}
-              <div className="pg-card p-5">
-                <h3 className="pg-h3 mb-4">Recent Store Applications</h3>
-                {applications.length === 0 ? (
-                  <EmptyState icon={Store} title="No applications yet" sub="New seller applications will appear here." />
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    {applications.slice(0, 5).map(a => (
-                      <div key={a.id} className="flex items-center gap-3">
-                        {a.logo ? <img src={a.logo} alt={a.businessName} className="w-8 h-8 rounded-full object-cover flex-shrink-0" /> : <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white flex-shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>{a.businessName.charAt(0)}</div>}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs text-gray-900 truncate" style={{ fontWeight: 600 }}>{a.businessName}</p>
-                          <p className="text-xs text-gray-600">{a.sellerName} · {a.city}</p>
-                        </div>
-                        <span className={`px-2 py-0.5 rounded-full text-xs capitalize ${appStatusCls(a.status)}`} style={{ fontWeight: 700 }}>{a.status}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Orders summary */}
-              <div className="pg-card p-5">
-                <h3 className="pg-h3 mb-4">Order Status Split</h3>
-                {orders.length === 0 ? (
-                  <EmptyState icon={ShoppingBag} title="No orders yet" sub="Order stats will display here." />
-                ) : (() => {
-                  const delivered  = orders.filter(o => o.status === 'delivered').length;
-                  const confirmed  = orders.filter(o => o.status === 'confirmed').length;
-                  const pending    = orders.filter(o => o.status === 'pending').length;
-                  const cancelled  = orders.filter(o => o.status === 'cancelled').length;
-                  const total      = orders.length;
-                  const pct = (n: number) => total > 0 ? Math.round((n / total) * 100) : 0;
-                  const deliveredPct = pct(delivered);
-                  const confirmedPct = pct(confirmed);
-                  const pendingPct = pct(pending);
-                  const cancelledPct = pct(cancelled);
-                  return (
-                    <div className="flex items-center gap-4">
-                      <div className="w-24 h-24 rounded-full flex-shrink-0 flex items-center justify-center"
-                        style={{ background: `conic-gradient(var(--color-brand-green) 0% ${deliveredPct}%, var(--color-brand-yellow) ${deliveredPct}% ${deliveredPct + confirmedPct}%, var(--color-brand-red) ${deliveredPct + confirmedPct}% ${deliveredPct + confirmedPct + cancelledPct}%, var(--color-gray-300) ${deliveredPct + confirmedPct + cancelledPct}% 100%)` }}>
-                        <div className="w-[68px] h-[68px] bg-white rounded-full flex flex-col items-center justify-center">
-                          <span className="text-gray-900 leading-none" style={{ fontSize: 'var(--text-xs)', fontWeight: 800 }}>{total}</span>
-                          <span className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>orders</span>
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-2 flex-1">
-                        {[
-                          { label: 'Delivered', pct: deliveredPct, color: 'var(--color-brand-green)' },
-                          { label: 'Confirmed', pct: confirmedPct, color: 'var(--color-brand-yellow)' },
-                          { label: 'Pending',   pct: pendingPct,   color: 'var(--color-gray-300)' },
-                          { label: 'Cancelled', pct: cancelledPct, color: 'var(--color-brand-red)' },
-                        ].map(l => (
-                          <div key={l.label} className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-1.5">
-                              <div className="w-2 h-2 rounded-full" style={{ background: l.color }} />
-                              <span className="text-gray-600">{l.label}</span>
-                            </div>
-                            <span className="text-gray-900" style={{ fontWeight: 700 }}>{l.pct}%</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* Top stores */}
-              <div className="pg-card p-5">
-                <h3 className="pg-h3 mb-4">Top Performing Stores</h3>
-                {applications.filter(a => a.status === 'approved').length === 0 ? (
-                  <EmptyState icon={TrendingUp} title="No approved stores" sub="Approved stores will be ranked here." />
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    {applications.filter(a => a.status === 'approved').slice(0, 5).map((a, i, arr) => (
-                      <div key={a.id}>
-                        <div className="flex justify-between text-xs mb-1">
-                          <span className="text-gray-900 truncate mr-2" style={{ fontWeight: 600 }}>{a.businessName}</span>
-                        </div>
-                        <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-brand-green" style={{ width: `${((arr.length - i) / arr.length) * 100}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Users summary */}
-              <div className="pg-card p-5">
-                <h3 className="pg-h3 mb-4">Users by Role</h3>
-                {users.length === 0 ? (
-                  <EmptyState icon={Users} title="No users yet" sub="Registered users will appear here." />
-                ) : (() => {
-                  const buyers  = users.filter(u => u.role === 'buyer').length;
-                  const sellers = users.filter(u => u.role === 'seller').length;
-                  const adms    = users.filter(u => u.role === 'admin').length;
-                  const total   = users.length;
-                  return (
-                    <div className="flex flex-col gap-3">
-                      {[
-                        { label: 'Buyers',  count: buyers,  color: 'var(--color-brand-green)' },
-                        { label: 'Sellers', count: sellers, color: 'var(--color-brand-yellow)' },
-                        { label: 'Admins',  count: adms,    color: 'var(--color-gray-500)' },
-                      ].map(r => (
-                        <div key={r.label}>
-                          <div className="flex justify-between text-xs mb-1">
-                            <span className="text-gray-600">{r.label}</span>
-                            <span className="text-gray-900" style={{ fontWeight: 700 }}>{r.count}</span>
-                          </div>
-                          <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div className="h-full rounded-full" style={{ width: total > 0 ? `${(r.count / total) * 100}%` : '0%', background: r.color }} />
-                          </div>
-                        </div>
-                      ))}
-                      <p className="text-xs text-gray-600 mt-1">Total: {total} users</p>
-                    </div>
-                  );
-                })()}
-              </div>
-            </div>
-          </div>
+          <AdminOverview userName={user.name} applications={applications} orders={orders} users={users}
+            disputes={disputes} enquiries={enquiries} stats={platformStats} unreadCount={unreadCount}
+            maintenance={savedSettings.maintenance}
+            go={(to, filter) => { navTo(to); if (to === 'stores' && filter) setStoreFilter(filter as StoreFilter); }} />
         )}
 
         {/* ── STORES ── */}
@@ -652,15 +467,20 @@ export const AdminDashboard = () => {
               <ArrowLeft className="w-4 h-4" /> Back to sellers
             </button>
             <div className="max-w-2xl">
-              <div className="flex items-center gap-4 mb-6">
-                {selectedApp.logo ? <img src={selectedApp.logo} alt={selectedApp.businessName} className="w-14 h-14 rounded-2xl object-cover" /> : <div className="w-14 h-14 rounded-2xl bg-brand-green flex items-center justify-center text-white" style={{ fontWeight: 800, fontSize: 'var(--text-h4)' }}>{selectedApp.sellerName.charAt(0)}</div>}
-                <div>
-                  <h2 className="pg-h2">{selectedApp.businessName}</h2>
-                  <p className="text-sm text-gray-600">by {selectedApp.sellerName} · Applied {selectedApp.submittedAt}</p>
+              <div className="ad-hero">
+                {selectedApp.logo ? <img src={selectedApp.logo} alt="" className="w-16 h-16 rounded-full object-cover border-2 border-white" /> : <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center text-brand-green-dark" style={{ fontWeight: 800, fontSize: 'var(--text-h4)' }} aria-hidden="true">{selectedApp.businessName.charAt(0)}</div>}
+                <div className="min-w-0">
+                  <h2 className="pg-h3">{selectedApp.businessName}</h2>
+                  <p className="ad-hero-sub">by {selectedApp.sellerName} · Applied {selectedApp.submittedAt}</p>
+                  <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs capitalize ${appStatusCls(selectedApp.status)}`} style={{ fontWeight: 700 }}>{selectedApp.status}</span>
                 </div>
-                <span className={`ml-auto px-3 py-1 rounded-full text-xs capitalize ${appStatusCls(selectedApp.status)}`} style={{ fontWeight: 700 }}>{selectedApp.status}</span>
+                <div className="ad-hero-actions">
+                  {selectedApp.email && <a href={`mailto:${selectedApp.email}?subject=${encodeURIComponent(`Your Msika shop: ${selectedApp.businessName}`)}`}><span><Mail aria-hidden="true" /></span>Email</a>}
+                  {(selectedApp.whatsapp || selectedApp.phone) && <a href={`https://wa.me/${(selectedApp.whatsapp || selectedApp.phone).replace(/\D/g, '').replace(/^0/, '263')}`} target="_blank" rel="noreferrer"><span><MessageCircle aria-hidden="true" /></span>WhatsApp</a>}
+                  {selectedApp.phone && <a href={`tel:${selectedApp.phone}`}><span><Phone aria-hidden="true" /></span>Call</a>}
+                </div>
               </div>
-              <div className="pg-card p-6 mb-6">
+              <div className="pg-card ad-hero-body p-6 mb-6">
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   {[
                     { Icon: Phone, label: 'Phone', value: selectedApp.phone || '—' },
@@ -716,9 +536,9 @@ export const AdminDashboard = () => {
           </div>
         )}
 
-        {view === 'products' && <AdminProducts />}
+        {view === 'products' && <AdminProducts query={searchParams.get('tab') === 'products' ? searchParams.get('q') ?? undefined : undefined} />}
         {view === 'categories' && <AdminCategories />}
-        {view === 'enquiries' && <AdminEnquiries enquiries={enquiries} setEnquiries={fn => setEnquiries(fn)} />}
+        {view === 'enquiries' && <AdminEnquiries query={searchParams.get('tab') === 'enquiries' ? searchParams.get('q') ?? undefined : undefined} enquiries={enquiries} setEnquiries={fn => setEnquiries(fn)} />}
 
         {/* ── USERS ── */}
         {view === 'users' && (
@@ -1136,6 +956,7 @@ export const AdminDashboard = () => {
           );
         })()}
 
+      </EyebrowContext.Provider>
       </main>
 
       {/* ── Add Admin Modal ── */}

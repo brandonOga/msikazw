@@ -10,12 +10,13 @@ import { Dialog, Empty, Pill, SectionHead, Tabs } from './ui';
 
 const PAGE = 40;
 
-export function AdminProducts({ onCount }: { onCount?: (n: number) => void }) {
+export function AdminProducts({ onCount, query }: { onCount?: (n: number) => void; query?: string }) {
   const categories = useCategories({ includeHidden: true });
   const [products, setProducts] = useState<Product[] | null>(null);
   const [stock, setStock] = useState<'all' | 'in' | 'out'>('all');
   const [category, setCategory] = useState('all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(query ?? '');
+  useEffect(() => { if (query !== undefined) setSearch(query); }, [query]);
   const [shown, setShown] = useState(PAGE);
   const [removing, setRemoving] = useState<Product | null>(null);
 

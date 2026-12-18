@@ -28,6 +28,7 @@ export async function fetchSellerApplications(): Promise<SellerApplicationData[]
     description:  (row.description as string) || '',
     status:       (row.status as SellerApplicationStatus) || 'pending',
     submittedAt:  new Date(row.created_at as string).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
+    submittedIso: row.created_at as string,
     documents:    [],
     reviewNotes:  undefined,
     logo:         (row.logo_url as string) || '',
@@ -122,6 +123,7 @@ export async function fetchDisputes(): Promise<Dispute[]> {
     description: (row.description as string) || '',
     status:      (row.status as DisputeStatus) || 'open',
     createdAt:   new Date(row.created_at as string).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
+    createdIso:  row.created_at as string,
     amount:      Number((row.orders as { total: number } | null)?.total) || 0,
   }));
 }
@@ -149,6 +151,7 @@ export interface AdminUser {
   role: 'buyer' | 'seller' | 'admin';
   city: string;
   createdAt: string;
+  createdIso: string;
   status: 'active' | 'suspended';
 }
 
@@ -170,6 +173,7 @@ export async function fetchUsers(): Promise<AdminUser[]> {
     role:      (row.role as AdminUser['role']) || 'buyer',
     city:      (row.location as string) || '',
     createdAt: new Date(row.created_at as string).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
+    createdIso: row.created_at as string,
     status:    'active',
   }));
 }
@@ -237,6 +241,8 @@ export interface AdminOrder {
   status: string;
   escrowStatus: string;
   createdAt: string;
+  /** When the order was placed */
+  createdIso: string;
 }
 
 export async function fetchOrders(): Promise<AdminOrder[]> {
@@ -244,7 +250,7 @@ export async function fetchOrders(): Promise<AdminOrder[]> {
 
   const { data, error } = await supabase
     .from('orders')
-    .select('id, total, status, escrow_status, updated_at, profiles(name)')
+    .select('id, total, status, escrow_status, date, updated_at, profiles(name)')
     .order('updated_at', { ascending: false })
     .limit(100);
 
@@ -258,6 +264,7 @@ export async function fetchOrders(): Promise<AdminOrder[]> {
     status:       (row.status as string) || 'pending',
     escrowStatus: (row.escrow_status as string) || 'funds_held',
     createdAt:    new Date(row.updated_at as string).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
+    createdIso:   (row.date as string) || (row.updated_at as string),
   }));
 }
 
