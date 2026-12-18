@@ -41,8 +41,8 @@ const TALK_CHAT: { from: 'customer' | 'team'; text: string }[] = [
 const TYPING_MS = 900;
 const PAUSE_MS = 350;
 
-/** The first time the card scrolls into view, each bubble shows typing dots and
-    then pops in, one after another. Every bubble keeps its space throughout, so
+/** Each time the card scrolls into view, each bubble shows typing dots and then
+    pops in, one after another. It resets once the card is fully off screen. Every bubble keeps its space throughout, so
     nothing moves as they appear. */
 const TalkChat = () => {
   const ref = useRef<HTMLUListElement>(null);
@@ -55,8 +55,9 @@ const TalkChat = () => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (!el || reduced || typeof IntersectionObserver === 'undefined') { setStep(last); return; }
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setStep(1); io.disconnect(); }
-    }, { threshold: 0.25 });
+      if (!entry.isIntersecting) setStep(0);                              // fully off screen: reset
+      else if (entry.intersectionRatio >= 0.25) setStep(s => s || 1);    // a quarter in view: play
+    }, { threshold: [0, 0.25] });
     io.observe(el);
     return () => io.disconnect();
   }, [last]);
