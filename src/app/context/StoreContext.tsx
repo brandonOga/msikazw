@@ -84,20 +84,13 @@ export interface DisputeEntry {
 export interface SellerApplication {
   referenceNumber: string;
   businessName: string;
-  businessType: string;
   category: string;
-  phone: string;
   whatsapp: string;
   city: string;
-  address: string;
-  description: string;
+  description?: string;
   submittedAt: string;
-  documents: string[];
-  email?: string;
   logoUrl?: string;
   bannerUrl?: string;
-  bankName?: string;
-  bankAccount?: string;
 }
 
 export interface User {
@@ -193,7 +186,7 @@ interface StoreContextType {
   sellerDbId: string | null;  // UUID of the seller record in the sellers table
   login: (role: UserRole, name?: string, phone?: string, email?: string) => void;
   loginWithEmail: (email: string, password: string, role: 'buyer' | 'seller') => Promise<{ error: string | null }>;
-  signUpWithCode: (p: { email: string; code: string; password: string; name: string; phone: string }) => Promise<{ error: string | null; exists?: boolean }>;
+  loginWithCode: (p: { email: string; code: string; name?: string }) => Promise<{ error: string | null; isNew?: boolean; id?: string; role?: UserRole }>;
   logout: () => void;
   updateProfile: (data: Partial<User>) => void;
 
@@ -560,6 +553,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     setIsCartOpen(false);
   };
 
+  // With a password: admins only
   const loginWithEmail = async (email: string, password: string, role: 'buyer' | 'seller'): Promise<{ error: string | null }> => {
     if (!isSupabaseConfigured) {
       login(role, 'Demo User', '', email);
@@ -569,37 +563,38 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     const { data, error } = await authDb.signIn({ email, password });
     if (error) return { error: error.message };
 
-    if (data?.user) {
-      const profile = await authDb.getProfile(data.user.id);
-      if (profile) {
-        const u: User = {
-          id: profile.id,
-          name: profile.name,
-          phone: profile.phone || '',
-          email: data.user.email,
-          role: profile.role,
-          location: profile.location || undefined,
-          preferredPayment: profile.preferred_payment || undefined,
-        };
-        setUser(u);
-        save('user', u);
-      }
-    }
-
+    if (data?.user) await loadUser(data.user.id, data.user.email);
     return { error: null };
   };
 
-  /** Creates the account once the emailed code checks out, then signs in to it. */
-  const signUpWithCode = async (p: { email: string; code: string; password: string; name: string; phone: string }): Promise<{ error: string | null; exists?: boolean }> => {
+  /** Sets `user` straight away: the auth listener does too, but later than the next step may need it. */
+  const loadUser = async (id: string, email?: string) => {
+    const profile = await authDb.getProfile(id);
+    if (!profile) return null;
+    const u: User = {
+      id: profile.id,
+      name: profile.name,
+      phone: profile.phone || '',
+      email,
+      role: profile.role,
+      location: profile.location || undefined,
+      preferredPayment: profile.preferred_payment || undefined,
+    };
+    setUser(u);
+    save('user', u);
+    return u;
+  };
+
+  /** Logs in with the emailed code. A new email gets an account. */
+  const loginWithCode = async (p: { email: string; code: string; name?: string }) => {
     if (!isSupabaseConfigured) {
-      login('buyer', p.name, p.phone, p.email);
-      return { error: null };
+      login('buyer', p.name || 'Demo User', '', p.email);
+      return { error: null, isNew: !!p.name, id: 'u1', role: 'buyer' as UserRole };
     }
-    const made = await authDb.createAccountWithCode(p);
-    if (made.error) return made;
-    const { error } = await loginWithEmail(p.email, p.password, 'buyer');
-    // The account is there, so sending them round again would only say "already exists"
-    return error ? { error: 'Your account is ready, but we could not sign you in. Log in to carry on.', exists: true } : { error: null };
+    const { error, userId, isNew } = await authDb.logInWithCode(p);
+    if (error || !userId) return { error };
+    const u = await loadUser(userId, p.email);
+    return { error: null, isNew, id: userId, role: u?.role };
   };
 
   const logout = () => {
@@ -714,6 +709,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const addPlacedOrder = async (order: PlacedOrder) => {
     setPlacedOrders(prev => [order, ...prev]);
     addNotification({ type: 'order', title: 'Order Placed!', body: `Your order #${order.id} is confirmed.` });
+    // Sign-up doesn't ask for a phone, so keep the one they gave here for next time
+    if (user && !user.phone && order.phone) updateProfile({ phone: order.phone });
     // Persist to Supabase if user is logged in
     if (user?.id && isSupabaseConfigured) {
       const saved = await ordersDb.createOrder(user.id, order);
@@ -934,7 +931,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <StoreContext.Provider value={{
-      user, authLoading, sellerDbId, login, loginWithEmail, signUpWithCode, logout, updateProfile,
+      user, authLoading, sellerDbId, login, loginWithEmail, loginWithCode, logout, updateProfile,
       cart, addToCart, updateQuantity, removeFromCart, clearCart, cartTotal, cartItemsCount,
       wishlist, toggleWishlist, isWishlisted,
       recentlyViewed, addToRecentlyViewed,

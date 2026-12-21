@@ -40,7 +40,7 @@ export const ResetPassword = () => {
     setLoading(false);
     if (error) { toast.error(error); return; }
     setDone(true);
-    setTimeout(() => navigate('/login'), 2500);
+    setTimeout(() => navigate('/admin/login'), 2500);
   };
 
   if (!sessionReady) {
@@ -69,7 +69,7 @@ export const ResetPassword = () => {
             <h1 className="pg-h2 mb-3">Password updated</h1>
             <p className="text-sm text-gray-600 mb-5">You can now log in with your new password.</p>
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => navigate('/admin/login')}
               className="pg-btn"
             >
               Back to log in

@@ -1016,3 +1016,42 @@ drop trigger if exists a_protect_seller_fields on public.sellers;
 create trigger a_protect_seller_fields
   before insert or update on public.sellers
   for each row execute procedure public.protect_seller_fields();
+
+-- ── Migration: private seller details ────────────────────────────────────────
+-- Anyone can read an approved shop's whole row in "sellers", so payout details
+-- and addresses live here instead, where only the owner and admins can see them.
+-- Safe to run again: it moves across anything still sitting in the public row.
+create table if not exists public.seller_private (
+  seller_id     uuid primary key references public.sellers(id) on delete cascade,
+  address       text,
+  ecocash_phone text,
+  bank_name     text,
+  bank_account  text,
+  updated_at    timestamptz not null default now()
+);
+alter table public.seller_private enable row level security;
+revoke all on public.seller_private from anon;
+grant select, insert, update on public.seller_private to authenticated;
+grant all on public.seller_private to service_role;
+
+drop policy if exists "Owner manages their private seller details" on public.seller_private;
+create policy "Owner manages their private seller details"
+  on public.seller_private for all
+  using (exists (select 1 from public.sellers s where s.id = seller_id and s.user_id = auth.uid()))
+  with check (exists (select 1 from public.sellers s where s.id = seller_id and s.user_id = auth.uid()));
+drop policy if exists "Admin can view private seller details" on public.seller_private;
+create policy "Admin can view private seller details"
+  on public.seller_private for select using (
+    exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+  );
+
+insert into public.seller_private (seller_id, address, ecocash_phone, bank_name, bank_account)
+  select id, address, ecocash_phone, bank_name, bank_account from public.sellers
+  where coalesce(address, ecocash_phone, bank_name, bank_account) is not null
+on conflict (seller_id) do update set
+  address       = coalesce(seller_private.address, excluded.address),
+  ecocash_phone = coalesce(seller_private.ecocash_phone, excluded.ecocash_phone),
+  bank_name     = coalesce(seller_private.bank_name, excluded.bank_name),
+  bank_account  = coalesce(seller_private.bank_account, excluded.bank_account);
+update public.sellers set address = null, ecocash_phone = null, bank_name = null, bank_account = null
+  where coalesce(address, ecocash_phone, bank_name, bank_account) is not null;

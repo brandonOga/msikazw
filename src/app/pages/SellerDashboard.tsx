@@ -27,9 +27,9 @@ import { notify } from '../../lib/api';
 import { fetchSellerOrders, type SellerOrderItem } from '../../lib/db/orders';
 import * as ordersDb from '../../lib/db/orders';
 import * as quotationsDb from '../../lib/db/quotations';
-import { fetchSellerById, updateSeller } from '../../lib/db/sellers';
+import { fetchSellerById, fetchSellerPrivate, saveSellerPrivate, updateSeller } from '../../lib/db/sellers';
 import { SELLER_HEADER_H } from '../DashboardLayout';
-import { AFRICAN_CODES } from '../components/PhoneInput';
+import { AFRICAN_CODES, joinPhone, splitPhone } from '../components/PhoneInput';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Tab = 'overview' | 'products' | 'orders' | 'payments' | 'analytics' | 'profile' | 'notifications' | 'quotations';
@@ -609,7 +609,7 @@ export function SellerDashboard() {
     user, formatPrice, currency, toggleCurrency, sellerDbId,
     sellerProducts, addSellerProduct, updateSellerProduct, toggleProductStock, removeSellerProduct,
     notifications, unreadCount, markAllRead, markNotificationRead, addNotification,
-    onboardingStatus, updateProfile,
+    onboardingStatus, updateProfile, sellerApplication,
   } = useStore();
 
   const VALID_TABS: Tab[] = ['overview', 'products', 'orders', 'payments', 'analytics', 'profile', 'notifications', 'quotations'];
@@ -644,13 +644,44 @@ export function SellerDashboard() {
   const [settingsWebsite, setSettingsWebsite] = useState('');
   const [settingsLogo, setSettingsLogo] = useState('');
   const [settingsBanner, setSettingsBanner] = useState('');
+  const [settingsAddress, setSettingsAddress] = useState('');
+  const [settingsBankName, setSettingsBankName] = useState('');
+  const [settingsBankAccount, setSettingsBankAccount] = useState('');
   const [settingsSaving, setSettingsSaving] = useState(false);
+  // What the shop still needs, from what is saved rather than what is being typed. Null until loaded.
+  const [todo, setTodo] = useState<string[] | null>(null);
+  const missing = (v: { payout: string; description: string; address: string; logo: string }) => [
+    !v.payout && 'Where to send your money',
+    !v.description && 'A description of your shop',
+    !v.address && 'Your address',
+    !v.logo && 'A logo',
+  ].filter((x): x is string => !!x);
 
   // Load seller profile for settings
   useEffect(() => {
+    if (!isSupabaseConfigured && sellerApplication) {
+      // Local preview: show what was just typed at sign-up
+      const [code, number] = splitPhone(sellerApplication.whatsapp);
+      setSettingsName(sellerApplication.businessName);
+      setWhatsappCode(code);
+      setSettingsWhatsapp(number);
+      setSettingsLocation(sellerApplication.city);
+      setSettingsCategory([sellerApplication.category]);
+      setTodo(missing({ payout: '', description: '', address: '', logo: '' }));
+      return;
+    }
     if (!sellerDbId) return;
-    fetchSellerById(sellerDbId).then(seller => {
+    Promise.all([fetchSellerById(sellerDbId), fetchSellerPrivate(sellerDbId)]).then(([seller, payout]) => {
       if (!seller) return;
+      if (payout) {
+        const [code, number] = splitPhone(payout.payoutPhone);
+        setEcocashCode(code);
+        setSettingsEcocash(number);
+        setSettingsBankName(payout.bankName);
+        setSettingsBankAccount(payout.bankAccount);
+        setSettingsAddress(payout.address);
+        setTodo(missing({ payout: payout.payoutPhone, description: seller.description, address: payout.address, logo: seller.logo }));
+      }
       setSettingsName(seller.name ?? '');
       const wa = seller.whatsapp ?? '';
       const waMatch = wa.match(/^(\+\d{1,4})\s*(.*)/);
@@ -667,7 +698,8 @@ export function SellerDashboard() {
   const saveSettings = async () => {
     if (!sellerDbId) return;
     setSettingsSaving(true);
-    await updateSeller(sellerDbId, {
+    const payout = joinPhone(ecocashCode, settingsEcocash);
+    const saved = await updateSeller(sellerDbId, {
       name: settingsName,
       whatsapp: settingsWhatsapp ? `${whatsappCode} ${settingsWhatsapp}` : '',
       location: settingsLocation,
@@ -676,7 +708,14 @@ export function SellerDashboard() {
       logo: settingsLogo,
       banner: settingsBanner,
     });
+    // Left alone if they never loaded, so a failed load can't wipe them
+    const savedPrivate = !!saved && !!todo && await saveSellerPrivate(sellerDbId, {
+      payoutPhone: payout, bankName: settingsBankName.trim(), bankAccount: settingsBankAccount.trim(), address: settingsAddress.trim(),
+    });
     setSettingsSaving(false);
+    if (!saved) { toast.error("Your changes weren't saved", { description: 'Check your connection and try again.' }); return; }
+    if (!savedPrivate) { toast.error("Your address and payment details weren't saved", { description: 'The rest was. Reload the page and try again.' }); return; }
+    setTodo(missing({ payout, description: settingsDescription.trim(), address: settingsAddress.trim(), logo: settingsLogo }));
     // Keep header avatar in sync with the store logo
     if (settingsLogo) updateProfile({ avatar: settingsLogo });
     toast.success('Profile saved!');
@@ -1009,6 +1048,17 @@ export function SellerDashboard() {
                 <p className="font-semibold">Seller application under review</p>
                 <p className="mt-1 text-sm text-[#78350F]">Your store is not live yet. You can manage your profile, but product listings will only be available after approval.</p>
               </div>
+            </div>
+          )}
+
+          {!!todo?.length && (tab === 'overview' || tab === 'profile') && (
+            <div className="pg-card mb-6 p-6">
+              <h2 className="pg-h3">Finish setting up your shop</h2>
+              <p className="text-sm text-gray-600 mt-1 mb-4">Shops with these filled in are easier for buyers to trust.</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-gray-900">
+                {todo.map(t => <li key={t} className="flex items-center gap-3"><span className="w-5 h-5 shrink-0 rounded-full border-2 border-gray-300" aria-hidden="true" />{t}</li>)}
+              </ul>
+              {tab === 'overview' && <button onClick={() => setTab('profile')} className="pg-btn pg-btn-sm mt-5">Add these now</button>}
             </div>
           )}
 
@@ -1387,7 +1437,7 @@ export function SellerDashboard() {
                 <div className="relative z-10">
                   <p className="text-white mb-2" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Available Balance</p>
                   <p className="pg-h1 mb-2">{formatPrice(releasedNet)}</p>
-                  <p className="text-white" style={{ fontSize: 'var(--text-xs)' }}>EcoCash · +263 77x xxx xxx</p>
+                  <p className="text-white" style={{ fontSize: 'var(--text-xs)' }}>EcoCash · {joinPhone(ecocashCode, settingsEcocash) || 'add your number in your profile'}</p>
                   <div className="flex gap-3 mt-5">
                     <button onClick={() => setShowWithdrawal(true)}
                       className="pg-btn">
@@ -1413,7 +1463,7 @@ export function SellerDashboard() {
               </div>
 
               <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>
-                Payout method: EcoCash {settingsEcocash ? `+263 ${settingsEcocash}` : ''}
+                Payout method: EcoCash {joinPhone(ecocashCode, settingsEcocash)}
               </p>
 
               {/* Payout history */}
@@ -1558,7 +1608,7 @@ export function SellerDashboard() {
                     <div>
                       <p className="text-gray-900" style={{ fontWeight: 800, fontSize: 'var(--text-lg)' }}>{settingsName || user?.name}</p>
                       <p className="text-gray-600 flex items-center gap-1" style={{ fontSize: 'var(--text-xs)' }}>
-                        <BadgeCheck className="w-3.5 h-3.5 text-brand-green" /> Verified seller
+                        {sellerPending ? 'Waiting for approval' : <><BadgeCheck className="w-3.5 h-3.5 text-brand-green" /> Verified seller</>}
                       </p>
                     </div>
                     <div className="ml-auto flex items-center gap-4 text-center">
@@ -1643,6 +1693,13 @@ export function SellerDashboard() {
                         style={{ fontSize: 'var(--text-sm)' }} />
                     </div>
                   </div>
+                  <div>
+                    <label htmlFor="set-address" className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Shop or pick-up address (only Msika sees this)</label>
+                    <input id="set-address" type="text" value={settingsAddress} onChange={e => setSettingsAddress(e.target.value)}
+                      placeholder="12 Samora Machel Ave, Harare"
+                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
+                      style={{ fontSize: 'var(--text-sm)' }} />
+                  </div>
                   <div className="sm:col-span-2">
                     <label className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Store Description</label>
                     <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)}
@@ -1686,14 +1743,29 @@ export function SellerDashboard() {
                         style={{ fontSize: 'var(--text-sm)' }} />
                     </div>
                   </div>
+                  <div>
+                    <label htmlFor="set-bank" className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Bank name (optional)</label>
+                    <input id="set-bank" type="text" value={settingsBankName} onChange={e => setSettingsBankName(e.target.value)}
+                      placeholder="CBZ"
+                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
+                      style={{ fontSize: 'var(--text-sm)' }} />
+                  </div>
+                  <div>
+                    <label htmlFor="set-account" className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Bank account number (optional)</label>
+                    <input id="set-account" type="text" value={settingsBankAccount} onChange={e => setSettingsBankAccount(e.target.value)}
+                      inputMode="numeric" autoComplete="off"
+                      placeholder=""
+                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
+                      style={{ fontSize: 'var(--text-sm)' }} />
+                  </div>
                 </div>
               </div>
 
               {/* ── Save button ── */}
-              <div className="pg-card flex items-center justify-between px-6 py-4">
-                <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>Changes are visible to buyers on your store page.</p>
+              <div className="pg-card flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+                <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>Buyers see these changes on your store page, except your address and payment details.</p>
                 <button onClick={saveSettings} disabled={settingsSaving}
-                  className="pg-btn">
+                  className="pg-btn shrink-0">
                   {settingsSaving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : 'Save Profile'}
                 </button>
               </div>

@@ -72,12 +72,14 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
                     <Icon className="w-4 h-4 text-gray-500 shrink-0" />
                     <input
                       type={type}
+                      disabled={field === 'email'}
                       value={(form as any)[field]}
                       onChange={e => { setForm(f => ({ ...f, [field]: e.target.value })); setErrors(er => ({ ...er, [field]: '' })); }}
                       placeholder={placeholder}
                       className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900"
                     />
                   </div>
+                  {field === 'email' && <p className="text-sm text-gray-600 mt-1">You log in with this email.</p>}
                   {(errors as any)[field] && <p className="text-sm text-red-500 mt-1">{(errors as any)[field]}</p>}
                 </div>
               ))}

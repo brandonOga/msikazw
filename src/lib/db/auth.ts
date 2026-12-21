@@ -39,27 +39,35 @@ export async function getProfile(userId: string) {
   return data as { id: string; name: string; phone: string | null; role: UserRole; location: string | null; preferred_payment: string | null };
 }
 
-async function postOtp(body: Record<string, string>): Promise<{ error: string | null; exists?: boolean }> {
+async function postOtp(body: Record<string, string>): Promise<{ error: string | null; tokenHash?: string; isNew?: boolean }> {
   try {
     const res = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (res.ok) return { error: null };
-    const data = await res.json().catch(() => null) as { error?: string } | null;
-    return { error: data?.error || "Sign-up isn't available right now. Please try again later.", exists: res.status === 409 };
+    const data = await res.json().catch(() => null) as { error?: string; tokenHash?: string; isNew?: boolean } | null;
+    if (res.ok) return { error: null, ...data };
+    return { error: data?.error || "Logging in isn't available right now. Please try again later." };
   } catch {
     return { error: "We couldn't reach Msika. Check your connection and try again." };
   }
 }
 
 /** Emails a 6-digit code (Better Auth, see api/otp.ts). Without Supabase there is nothing to send. */
-export async function sendSignUpCode(email: string): Promise<{ error: string | null }> {
+export async function sendLoginCode(email: string): Promise<{ error: string | null }> {
   return isSupabaseConfigured ? postOtp({ action: 'send', email }) : { error: null };
 }
 
-/** Checks the code and, if it is right, creates the account. Sign in afterwards. */
-export async function createAccountWithCode(p: { email: string; code: string; password: string; name: string; phone: string }) {
-  return postOtp({ action: 'verify', ...p });
+/** Checks the code and starts a Supabase session. A new email gets an account. */
+export async function logInWithCode(p: { email: string; code: string; name?: string }): Promise<{ error: string | null; userId?: string; isNew?: boolean }> {
+  const { error, tokenHash, isNew } = await postOtp({ action: 'verify', email: p.email, code: p.code, name: p.name ?? '' });
+  if (error) return { error };
+  const { data, error: sessionError } = await supabase.auth.verifyOtp({ token_hash: tokenHash!, type: 'email' });
+  if (sessionError || !data.user) {
+    console.error('[auth] verifyOtp:', sessionError);
+    return { error: "Your code was right, but we couldn't log you in. Send a new code and try again." };
+  }
+  return { error: null, userId: data.user.id, isNew };
 }
 
+/** Admins only: everyone else logs in with a code. */
 export async function requestPasswordReset(email: string): Promise<{ error: string | null }> {
   if (!isSupabaseConfigured) return { error: 'Supabase not configured' };
   const { error } = await supabase.auth.resetPasswordForEmail(email, {

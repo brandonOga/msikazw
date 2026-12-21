@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useStore } from '../context/StoreContext';
 import { Shield, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -137,6 +137,7 @@ export const AdminLogin = () => {
               ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in…</>
               : 'Sign In to Admin'}
           </button>
+          <p className="text-center text-sm"><Link to="/forgot-password" className="text-gray-300 underline underline-offset-2">Forgot password?</Link></p>
         </div>
 
         <p className="text-center text-xs text-gray-400 mt-6">

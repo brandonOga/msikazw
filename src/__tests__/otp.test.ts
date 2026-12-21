@@ -2,7 +2,7 @@
 import { memoryAdapter } from 'better-auth/adapters/memory'
 import { vi, describe, expect, test, beforeEach, afterEach } from 'vitest'
 import { createOtp } from '../../api/_otp'
-import { createAccount } from '../../api/otp'
+import { logIn } from '../../api/otp'
 
 function setup(fail = false) {
   const inbox: string[] = []
@@ -72,26 +72,39 @@ describe('email codes', () => {
   })
 })
 
-describe('creating the account', () => {
-  const person = { email: 'a@example.test', password: 'password1', name: 'A', phone: '' }
-  const admin = (o: { taken?: boolean; confirmed?: boolean }) => ({ auth: { admin: {
-    createUser: vi.fn().mockResolvedValue({ error: o.taken ? { code: 'email_exists' } : null }),
-    generateLink: vi.fn().mockResolvedValue({ data: { user: { id: 'u1', email_confirmed_at: o.confirmed ? '2026-01-01' : undefined } } }),
-    updateUserById: vi.fn().mockResolvedValue({ error: null }),
-  } } }) as any
+describe('logging in once the code is right', () => {
+  const person = { email: 'a@example.test', name: 'A' }
+  const admin = (o: { exists?: boolean; confirmed?: boolean; role?: string }) => {
+    let links = 0
+    const query: any = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: { role: o.role ?? 'buyer' } }) }
+    return { from: () => query, auth: { admin: {
+      createUser: vi.fn().mockResolvedValue({ error: o.exists ? { code: 'email_exists' } : null }),
+      generateLink: vi.fn(async () => ({ data: { user: { id: 'u1', email_confirmed_at: o.confirmed ? '2026-01-01' : undefined }, properties: { hashed_token: `token${++links}` } }, error: null })),
+      updateUserById: vi.fn().mockResolvedValue({ error: null }),
+    } } } as any
+  }
 
-  test('new people always start as buyers', async () => {
+  test('a new email gets a buyer account with no password', async () => {
     const a = admin({})
-    expect(await createAccount(a, person)).toEqual({ status: 200 })
-    expect(a.auth.admin.createUser.mock.calls[0][0]).toMatchObject({ email_confirm: true, user_metadata: { role: 'buyer' } })
+    expect(await logIn(a, person)).toEqual({ status: 200, tokenHash: 'token1', isNew: true })
+    const made = a.auth.admin.createUser.mock.calls[0][0]
+    expect(made).toEqual({ email: 'a@example.test', email_confirm: true, user_metadata: { name: 'A', role: 'buyer' } })
   })
-  test('never changes the password of an existing account', async () => {
-    const a = admin({ taken: true, confirmed: true })
-    expect((await createAccount(a, person)).status).toBe(409)
+  test('an existing account is logged in and left as it is', async () => {
+    const a = admin({ exists: true, confirmed: true })
+    expect(await logIn(a, person)).toEqual({ status: 200, tokenHash: 'token1', isNew: false })
     expect(a.auth.admin.updateUserById).not.toHaveBeenCalled()
   })
-  test('finishes an old sign-up that was never confirmed', async () => {
-    const a = admin({ taken: true })
-    expect(await createAccount(a, person)).toEqual({ status: 200 })
+  test('an unconfirmed account loses any password someone else set', async () => {
+    const a = admin({ exists: true })
+    expect(await logIn(a, person)).toMatchObject({ status: 200, tokenHash: 'token2' })
+    const change = a.auth.admin.updateUserById.mock.calls[0][1]
+    expect(change.email_confirm).toBe(true)
+    expect(change.password.length).toBeGreaterThan(40)
+  })
+  test('admins still need their password', async () => {
+    const res = await logIn(admin({ exists: true, confirmed: true, role: 'admin' }), person)
+    expect(res).toMatchObject({ status: 403 })
+    expect(res).not.toHaveProperty('tokenHash')
   })
 })

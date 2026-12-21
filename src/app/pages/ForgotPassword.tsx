@@ -24,7 +24,7 @@ export const ForgotPassword = () => {
 
   return (
     <AuthShell title="It happens">
-        <Link to="/login" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-6 no-underline">
+        <Link to="/admin/login" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-6 no-underline">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to login
         </Link>
         <div className="mb-10">
@@ -42,7 +42,7 @@ export const ForgotPassword = () => {
             <p className="text-sm text-gray-600 leading-relaxed mb-5">
               We sent a password reset link to <strong>{email}</strong>. Check your inbox and click the link to continue.
             </p>
-            <Link to="/login" className="text-sm text-brand-green no-underline" style={{ fontWeight: 600 }}>
+            <Link to="/admin/login" className="text-sm text-brand-green no-underline" style={{ fontWeight: 600 }}>
               Back to log in
             </Link>
           </div>

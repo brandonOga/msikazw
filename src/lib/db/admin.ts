@@ -9,22 +9,27 @@ export async function fetchSellerApplications(): Promise<SellerApplicationData[]
 
   const { data, error } = await supabase
     .from('sellers')
-    .select('id, user_id, business_name, business_type, category, description, whatsapp, city, location, address, status, reference_no, logo_url, ecocash_phone, created_at, profiles(name, email)')
+    .select('id, user_id, business_name, business_type, category, description, whatsapp, city, location, status, reference_no, logo_url, created_at, profiles(name, email)')
     // Exclude the system/seed user used to populate demo products
     .neq('user_id', '00000000-0000-0000-0000-000000000000')
     .order('created_at', { ascending: false });
 
   if (error) { console.error('[admin] fetchSellerApplications:', error); return []; }
 
+  // On its own, so the list still loads if this doesn't
+  const { data: extra, error: extraError } = await supabase.from('seller_private').select('seller_id, address, ecocash_phone');
+  if (extraError) console.error('[admin] seller_private:', extraError);
+  const privateOf = new Map((extra || []).map(p => [p.seller_id as string, p]));
+
   return (data || []).map(row => ({
     id:           row.id as string,
     sellerName:   (row.profiles as unknown as { name: string; email: string } | null)?.name || (row.business_name as string),
     businessName: row.business_name as string,
     email:        (row.profiles as unknown as { name: string; email: string } | null)?.email || '',
-    phone:        (row.ecocash_phone as string) || '',
+    phone:        privateOf.get(row.id)?.ecocash_phone || '',
     whatsapp:     (row.whatsapp as string) || '',
     city:         (row.location as string) || (row.city as string) || '',
-    address:      (row.address as string) || '',
+    address:      privateOf.get(row.id)?.address || '',
     category:     (row.category as string) || '',
     description:  (row.description as string) || '',
     status:       (row.status as SellerApplicationStatus) || 'pending',

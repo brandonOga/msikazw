@@ -3,7 +3,7 @@ import { emailOTP } from 'better-auth/plugins'
 import type { BetterAuthOptions } from 'better-auth'
 
 /**
- * One-time email codes for sign-up, made and checked by Better Auth.
+ * One-time email codes for logging in and signing up, made and checked by Better Auth.
  *
  * Better Auth only proves that someone owns an email address. The account itself
  * lives in Supabase, because every database rule relies on Supabase sign-ins.
