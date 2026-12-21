@@ -107,7 +107,7 @@ function ReviewModal({ productName, onClose }: { productName: string; onClose: (
 }
 
 // ─── Placed Order Card (from StoreContext) ────────────────────────────────────
-function PlacedOrderCard({ order }: { order: PlacedOrder }) {
+export function PlacedOrderCard({ order }: { order: PlacedOrder }) {
   const { confirmDelivery, cancelOrder, reorder } = useStore();
   const navigate = useNavigate();
   const [showTracker, setShowTracker] = useState(false);
@@ -116,7 +116,7 @@ function PlacedOrderCard({ order }: { order: PlacedOrder }) {
 
   const firstItem = order.items[0];
   const sc = STEP_COLOR[order.escrowStatus] ?? STEP_COLOR.awaiting_payment;
-  const stepLabel = STEP_LABEL[order.escrowStatus] ?? 'Processing';
+  const stepLabel = order.status === 'cancelled' ? 'Cancelled' : STEP_LABEL[order.escrowStatus] ?? 'Processing';
 
   const handleConfirmDelivery = async () => {
     setConfirmLoading(true);

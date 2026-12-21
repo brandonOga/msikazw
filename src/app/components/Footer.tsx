@@ -52,7 +52,7 @@ export const Footer = () => {
           <h2>Support</h2>
           <ul>
             <li><Link to="/orders">Track an order</Link></li>
-            <li><Link to="/profile">My account</Link></li>
+            <li><Link to="/dashboard">My account</Link></li>
             <li><Link to="/cart">Shopping cart</Link></li>
             <li><Link to="/trust-center">Trust and safety</Link></li>
             <li><Link to="/contact">Contact us</Link></li>

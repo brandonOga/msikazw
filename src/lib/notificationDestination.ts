@@ -26,5 +26,6 @@ export function getNotificationDestination(n: Notification, role: Role): Notific
 
   // buyer
   if (n.type === 'order') return { path: '/dashboard', params: { tab: 'orders' } };
+  if (n.type === 'quotation') return { path: '/dashboard', params: { tab: 'quotes' } };
   return { path: '/dashboard', params: { tab: 'notifications' } };
 }

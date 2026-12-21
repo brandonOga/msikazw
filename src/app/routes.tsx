@@ -12,7 +12,6 @@ import { ProductPage }      from "./pages/ProductPage";
 import { CartPage }         from "./pages/CartPage";
 import { CheckoutPage }     from "./pages/CheckoutPage";
 import { Orders }           from "./pages/Orders";
-import { Profile }          from "./pages/Profile";
 import { BuyerDashboard }   from "./pages/BuyerDashboard";
 import { Categories }       from "./pages/Categories";
 import { SellerStore }      from "./pages/SellerStore";
@@ -47,7 +46,7 @@ export const router = createBrowserRouter([
       { path: 'cart',           Component: CartPage          },
       { path: 'checkout',       Component: CheckoutPage      },
       { path: 'orders',         Component: Orders            },
-      { path: 'profile',        Component: Profile           },
+      { path: 'profile',        Component: () => <Navigate to="/dashboard?tab=profile" replace /> },
       { path: 'categories',     Component: Categories        },
       { path: 'store/:id',      Component: SellerStore       },
       { path: 'trust-center',   Component: TrustCenterPage   },

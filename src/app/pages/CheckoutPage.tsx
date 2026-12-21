@@ -22,6 +22,10 @@ const paymentMethods = [
   { id: 'bank', label: 'Bank Transfer', sub: 'EFT or ZIPIT' },
 ];
 
+/** Their street address with the city. A city on its own isn't enough to deliver to. */
+const savedAddress = (u: { address?: string; location?: string } | null) =>
+  !u?.address ? '' : !u.location || u.address.includes(u.location) ? u.address : `${u.address}, ${u.location}`;
+
 // ── Platform delivery partners ────────────────────────────────────────────────
 const deliveryPartners = [
   { id: 'indrive', name: 'InDrive', est: '1-3 hours', price: 5, badge: 'Fastest' },
@@ -245,7 +249,7 @@ export const CheckoutPage = () => {
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
-    address: user?.location || '',
+    address: savedAddress(user),
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showEcoCash, setShowEcoCash] = useState(false);
@@ -255,7 +259,10 @@ export const CheckoutPage = () => {
 
   // Pre-fill if user logs in mid-flow
   useEffect(() => {
-    if (user) setForm(f => ({ ...f, name: f.name || user.name, phone: f.phone || user.phone }));
+    if (user) {
+      setForm(f => ({ ...f, name: f.name || user.name, phone: f.phone || user.phone, address: f.address || savedAddress(user) }));
+      if (!formPhoneNumber && user.phone) { const [code, number] = splitPhone(user.phone); setFormPhoneCode(code); setFormPhoneNumber(number); }
+    }
   }, [user]);
 
   // Delivery cost calculation
@@ -511,7 +518,7 @@ export const CheckoutPage = () => {
     <div className="pg pb-24">
       {showEcoCash && (
         <EcoCashModal
-          phone={form.phone}
+          phone={user?.preferredPayment || form.phone}
           amount={`$${grandTotal.toFixed(2)}`}
           onConfirm={handleEcoCashConfirm}
           onCancel={() => setShowEcoCash(false)}

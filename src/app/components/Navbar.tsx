@@ -223,10 +223,11 @@ export const Navbar = () => {
                         ] : user.role === 'admin' ? [
                           { icon: LayoutDashboard, label: 'Admin Dashboard', path: '/admin-dashboard' },
                         ] : [
-                          { icon: User, label: 'My Profile', path: '/dashboard?tab=profile' },
-                          { icon: Package, label: 'My Orders', path: '/dashboard?tab=orders' },
+                          { icon: LayoutDashboard, label: 'My dashboard', path: '/dashboard' },
+                          { icon: Package, label: 'My orders', path: '/dashboard?tab=orders' },
                           { icon: Bell, label: `Notifications${unreadCount > 0 ? ` (${unreadCount})` : ''}`, path: '/dashboard?tab=notifications' },
-                          { icon: Heart, label: 'Wishlist', path: '/wishlist' },
+                          { icon: Heart, label: 'Saved', path: '/dashboard?tab=saved' },
+                          { icon: User, label: 'My details', path: '/dashboard?tab=profile' },
                           { icon: ShoppingBag, label: `Cart (${cartItemsCount})`, action: openCart },
                         ]).map(item => (
                           <button

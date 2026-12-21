@@ -102,6 +102,8 @@ export interface User {
   location?: string;
   avatar?: string;
   preferredPayment?: string;
+  /** Where orders are delivered; `location` is the city */
+  address?: string;
 }
 
 export interface CartItem {
@@ -188,7 +190,8 @@ interface StoreContextType {
   loginWithEmail: (email: string, password: string, role: 'buyer' | 'seller') => Promise<{ error: string | null }>;
   loginWithCode: (p: { email: string; code: string; name?: string }) => Promise<{ error: string | null; isNew?: boolean; id?: string; role?: UserRole }>;
   logout: () => void;
-  updateProfile: (data: Partial<User>) => void;
+  /** False when it couldn't be saved */
+  updateProfile: (data: Partial<User>) => Promise<boolean>;
 
   cart: CartItem[];
   addToCart: (product: Product, quantity?: number, options?: { openCart?: boolean }) => void;
@@ -491,6 +494,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
             role: profile.role,
             location: profile.location || undefined,
             preferredPayment: profile.preferred_payment || undefined,
+            address: profile.address || undefined,
           };
           setUser(u);
           save('user', u);
@@ -526,6 +530,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
             role: profile.role,
             location: profile.location || undefined,
             preferredPayment: profile.preferred_payment || undefined,
+            address: profile.address || undefined,
           };
           setUser(u);
           save('user', u);
@@ -579,6 +584,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       role: profile.role,
       location: profile.location || undefined,
       preferredPayment: profile.preferred_payment || undefined,
+      address: profile.address || undefined,
     };
     setUser(u);
     save('user', u);
@@ -620,13 +626,16 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     // re-rendered with the freshly-set `user`, silently skipping this write.
     const authUserId = isSupabaseConfigured ? (await supabase.auth.getUser()).data.user?.id : undefined;
     if (authUserId && isSupabaseConfigured) {
-      await authDb.updateProfile(authUserId, {
+      const saved = await authDb.updateProfile(authUserId, {
         name: data.name,
         phone: data.phone,
         location: data.location,
         preferredPayment: data.preferredPayment,
+        address: data.address,
       });
+      return !!saved;
     }
+    return !isSupabaseConfigured;
   };
 
   // ── Cart ───────────────────────────────────────────────────────────────────
@@ -709,8 +718,11 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const addPlacedOrder = async (order: PlacedOrder) => {
     setPlacedOrders(prev => [order, ...prev]);
     addNotification({ type: 'order', title: 'Order Placed!', body: `Your order #${order.id} is confirmed.` });
-    // Sign-up doesn't ask for a phone, so keep the one they gave here for next time
-    if (user && !user.phone && order.phone) updateProfile({ phone: order.phone });
+    // Sign-up doesn't ask for these, so keep what they gave here for next time
+    const learned: Partial<User> = {};
+    if (!user?.phone && order.phone) learned.phone = order.phone;
+    if (!user?.address && order.delivery?.deliveryAddress) learned.address = order.delivery.deliveryAddress;
+    if (user && Object.keys(learned).length) updateProfile(learned);
     // Persist to Supabase if user is logged in
     if (user?.id && isSupabaseConfigured) {
       const saved = await ordersDb.createOrder(user.id, order);

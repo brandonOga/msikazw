@@ -1,245 +1,355 @@
-import { useState, useEffect, useRef } from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router';
-import { Package, Bell, User, Mail, MapPin, Wallet, ChevronDown, LogOut, ShoppingBag } from 'lucide-react';
-import { useStore } from '../context/StoreContext';
-import { Orders } from './Orders';
-import { NotificationsPage } from './NotificationsPage';
-import { PhoneInput, joinPhone, splitPhone } from '../components/PhoneInput';
+import React, { useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router';
+import { Bell, ChevronRight, FileText, Heart, LayoutGrid, Loader2, Package, ShoppingBag, UserRound } from 'lucide-react';
+import { toast } from 'sonner';
+import { useStore, type PlacedOrder, type QuotationRequest, type User } from '../context/StoreContext';
 import { ZIM_CITIES } from '../data/mockData';
+import { useProducts } from '../../lib/hooks/useProducts';
+import { getNotificationDestination } from '../../lib/notificationDestination';
 import { MsikaLogo } from '../components/MsikaLogo';
-import { PageTitle } from '../components/page';
+import { PhoneInput, joinPhone, splitPhone } from '../components/PhoneInput';
+import { ProductGrid } from '../components/BrowseLayout';
+import { BuyerBar, NoteRow } from '../components/BuyerBar';
+import { Pill, SectionHead, Tabs, type PillTone } from './admin/ui';
+import { PlacedOrderCard } from './Orders';
+import '../../styles/admin.css';
+import '../../styles/buyer.css';
 
-type Tab = 'orders' | 'notifications' | 'profile';
+type Tab = 'home' | 'orders' | 'saved' | 'quotes' | 'profile' | 'notifications';
 
-// ─── Simple buyer profile form ─────────────────────────────────────────────
-function BuyerProfileForm() {
-  const { user, updateProfile } = useStore();
-  const [name, setName] = useState(user?.name || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [phoneCode, setPhoneCode] = useState(() => splitPhone(user?.phone || '')[0]);
-  const [phoneNumber, setPhoneNumber] = useState(() => splitPhone(user?.phone || '')[1]);
-  const [location, setLocation] = useState(user?.location || '');
-  const [payCode, setPayCode] = useState(() => splitPhone(user?.preferredPayment || '')[0]);
-  const [payNumber, setPayNumber] = useState(() => splitPhone(user?.preferredPayment || '')[1]);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+const NAV: { id: Tab; label: string; short: string; Icon: React.ElementType }[] = [
+  { id: 'home',    label: 'Dashboard',  short: 'Home',    Icon: LayoutGrid },
+  { id: 'orders',  label: 'My orders',  short: 'Orders',  Icon: Package },
+  { id: 'saved',   label: 'Saved',      short: 'Saved',   Icon: Heart },
+  { id: 'quotes',  label: 'Quotes',     short: 'Quotes',  Icon: FileText },
+  { id: 'profile', label: 'My details', short: 'Details', Icon: UserRound },
+];
 
-  const handleSave = async () => {
-    setSaving(true);
-    setSaved(false);
-    await updateProfile({
-      name,
-      phone: joinPhone(phoneCode, phoneNumber),
-      location,
-      preferredPayment: joinPhone(payCode, payNumber),
-    });
-    setSaving(false);
-    setSaved(true);
-  };
+const isOpen = (o: PlacedOrder) => o.status !== 'cancelled' && o.status !== 'delivered' && o.escrowStatus !== 'released';
+
+function orderState(o: PlacedOrder): [string, PillTone] {
+  if (o.status === 'cancelled') return ['Cancelled', 'grey'];
+  switch (o.escrowStatus) {
+    case 'awaiting_payment': return ['Awaiting payment', 'yellow'];
+    case 'in_transit': return ['Out for delivery', 'blue'];
+    case 'disputed': return ['Under dispute', 'red'];
+    case 'delivery_confirmed': case 'released': return ['Delivered', 'green'];
+    default: return ['Seller processing', 'yellow'];
+  }
+}
+
+const QUOTE_STATE: Record<QuotationRequest['status'], [string, PillTone]> = {
+  pending: ['Waiting for a reply', 'yellow'], replied: ['Seller replied', 'blue'], accepted: ['Accepted', 'green'], declined: ['Declined', 'red'],
+};
+
+/** What delivery needs that sign-up doesn't ask. */
+const missingDetails = (u: User) => [
+  !u.phone && { id: 'phone', label: 'Phone number', why: 'So the seller or driver can reach you' },
+  !u.address && { id: 'address', label: 'Delivery address', why: 'Filled in for you at checkout' },
+  !u.location && { id: 'city', label: 'City', why: 'So sellers know how far to deliver' },
+].filter((x): x is { id: string; label: string; why: string } => !!x);
+
+function Empty({ Icon, title, children }: { Icon: React.ElementType; title: string; children: React.ReactNode }) {
+  return (
+    <div className="ad-card by-empty">
+      <Icon aria-hidden="true" />
+      <h3 className="pg-h3">{title}</h3>
+      <p>{children}</p>
+      <Link to="/shop" className="pg-btn pg-btn-sm">Browse the shop</Link>
+    </div>
+  );
+}
+
+function Thumb({ src }: { src?: string }) {
+  return src ? <img src={src} alt="" loading="lazy" /> : <span className="by-noimg"><Package aria-hidden="true" /></span>;
+}
+
+// ── Dashboard ───────────────────────────────────────────────────────────────
+function Home({ go }: { go: (t: Tab) => void }) {
+  const { user, placedOrders, wishlist, quotations, formatPrice } = useStore();
+  const open = placedOrders.filter(isOpen);
+  const moving = open.filter(o => o.escrowStatus === 'in_transit').length;
+  const answered = quotations.filter(q => q.status === 'replied').length;
+  const missing = missingDetails(user!);
+  const count = (n: number) => `${n} ${n === 1 ? 'order' : 'orders'}`;
 
   return (
     <>
-      <PageTitle title="Profile" sub="Your details and payment preferences." />
-      <div className="pg-wrap pb-24">
-
-      <div className="pg-card max-w-3xl p-6 sm:p-8 flex flex-col gap-5">
+      <section className="by-hero">
         <div>
-          <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Full name</label>
-          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-brand-black transition-colors">
-            <User className="w-4 h-4 text-gray-500 shrink-0" />
-            <input value={name} onChange={e => setName(e.target.value)} placeholder="Your full name"
-              className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900" />
+          <p>Welcome back, {user!.name.split(' ')[0]}</p>
+          <h1 className="pg-h2">
+            {moving ? <><mark>{count(moving)}</mark> out for delivery</>
+              : open.length ? <><mark>{count(open.length)}</mark> being prepared</>
+              : placedOrders.length ? <>Ready for <mark>something new?</mark></>
+              : <>Find your <mark>first buy</mark></>}
+          </h1>
+        </div>
+        {open.length ? <button className="pg-btn" onClick={() => go('orders')}>Track my orders</button> : <Link to="/shop" className="pg-btn">Browse the shop</Link>}
+      </section>
+
+      {(placedOrders.length > 0 || wishlist.length > 0 || quotations.length > 0) && (
+        <div className="ad-kpis">
+          {([
+            ['Open orders', open.length, `${placedOrders.length} in total`, 'orders'],
+            ['Saved', wishlist.length, wishlist.length === 1 ? 'product' : 'products', 'saved'],
+            ['Quotes', quotations.length, answered ? `${answered} answered` : 'requested', 'quotes'],
+          ] as [string, number, string, Tab][]).map(([label, n, sub, to]) => (
+            <button key={label} className="ad-kpi text-left" onClick={() => go(to)}>
+              <span className="ad-kpi-label">{label}</span><span className="ad-kpi-value">{n}</span><span className="ad-kpi-sub">{sub}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className={missing.length ? 'ad-split' : ''}>
+        <section className="ad-card">
+          <div className="by-sec-head">
+            <h2 className="pg-h3">Latest orders</h2>
+            {placedOrders.length > 0 && <button className="by-textbtn" onClick={() => go('orders')}>See all</button>}
           </div>
-        </div>
+          {placedOrders.length === 0 ? <p className="text-gray-600 py-4">When you buy something, you can follow it here from payment to your door.</p> : (
+            <ul className="by-rows">
+              {placedOrders.slice(0, 4).map(o => {
+                const first = o.items[0]?.product;
+                const [label, tone] = orderState(o);
+                return (
+                  <li key={o.id}>
+                    <button className="by-row" onClick={() => go('orders')}>
+                      <Thumb src={first?.image} />
+                      <span className="by-row-text"><b>{first?.name ?? 'Order'}{o.items.length > 1 && ` +${o.items.length - 1} more`}</b><small>{o.date}</small></span>
+                      <span className="by-row-end">{formatPrice(o.total)}<Pill tone={tone}>{label}</Pill></span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Email address</label>
-          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-brand-black transition-colors">
-            <Mail className="w-4 h-4 text-gray-500 shrink-0" />
-            <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="you@example.com"
-              className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900" />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Phone number</label>
-          <PhoneInput
-            code={phoneCode}
-            onCodeChange={setPhoneCode}
-            number={phoneNumber}
-            onNumberChange={setPhoneNumber}
-            inputClassName="rounded-xl py-2.5"
-            selectClassName="rounded-xl py-2.5"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Location</label>
-          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 border-2 border-gray-200 focus-within:border-brand-black transition-colors">
-            <MapPin className="w-4 h-4 text-gray-500 shrink-0" />
-            <select value={location} onChange={e => setLocation(e.target.value)}
-              className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 cursor-pointer">
-              <option value="">Select your city</option>
-              {ZIM_CITIES.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Preferred mobile money number</label>
-          <PhoneInput
-            code={payCode}
-            onCodeChange={setPayCode}
-            number={payNumber}
-            onNumberChange={setPayNumber}
-            inputClassName="rounded-xl py-2.5"
-            selectClassName="rounded-xl py-2.5"
-          />
-          <p className="text-xs text-gray-600 mt-1 flex items-center gap-1"><Wallet className="w-3 h-3" />Used to pre-fill EcoCash/OneMoney at checkout</p>
-        </div>
-
-        <div className="flex items-center gap-3 pt-1">
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="pg-btn"
-          >
-            {saving ? 'Saving…' : 'Save changes'}
-          </button>
-          {saved && !saving && <span className="text-sm text-brand-green" style={{ fontWeight: 600 }}>Saved.</span>}
-        </div>
-      </div>
+        {missing.length > 0 && (
+          <section className="ad-card">
+            <h2 className="pg-h3">Finish your details</h2>
+            <p className="text-sm text-gray-600 mt-1 mb-2">Add these once and checkout is quicker.</p>
+            {missing.map(m => (
+              <button key={m.id} className="by-todo" onClick={() => go('profile')}>
+                <i aria-hidden="true" /><span><b>{m.label}</b><small>{m.why}</small></span><ChevronRight aria-hidden="true" />
+              </button>
+            ))}
+          </section>
+        )}
       </div>
     </>
   );
 }
 
-const TABS: { id: Tab; icon: React.ElementType; label: string }[] = [
-  { id: 'orders',        icon: Package, label: 'My Orders' },
-  { id: 'notifications', icon: Bell,    label: 'Notifications' },
-  { id: 'profile',       icon: User,    label: 'Profile' },
-];
+// ── My orders ───────────────────────────────────────────────────────────────
+function OrdersTab() {
+  const { placedOrders, preOrders, formatPrice } = useStore();
+  const [show, setShow] = useState<'open' | 'past'>(() => placedOrders.length > 0 && !placedOrders.some(isOpen) ? 'past' : 'open');
+  const open = placedOrders.filter(isOpen);
+  const past = placedOrders.filter(o => !isOpen(o));
+  const list = show === 'open' ? open : past;
+  return (
+    <>
+      <SectionHead title="My orders" sub="Follow everything you've bought, from payment to delivery." />
+      {placedOrders.length === 0 ? <Empty Icon={Package} title="No orders yet">When you buy something, you can follow it here.</Empty> : <>
+        <div className="ad-toolbar"><Tabs value={show} onChange={setShow} items={[{ id: 'open', label: 'Open', count: open.length }, { id: 'past', label: 'Past', count: past.length }]} /></div>
+        {list.length === 0 && <p className="ad-card text-gray-600">{show === 'open' ? 'No open orders right now.' : 'No past orders yet.'}</p>}
+        <div className="space-y-3">{list.map(o => <PlacedOrderCard key={o.id} order={o} />)}</div>
+      </>}
+      {preOrders.length > 0 && (
+        <section className="ad-card mt-5">
+          <h2 className="pg-h3">Deposits paid</h2>
+          <ul className="by-rows">
+            {preOrders.map(p => (
+              <li key={p.id} className="by-row">
+                <Thumb src={p.productImage} />
+                <span className="by-row-text"><b>{p.productName}</b><small>{p.sellerName} · {p.date}</small></span>
+                <span className="by-row-end">{formatPrice(p.depositAmount)}<small className="text-sm font-normal text-gray-600">{formatPrice(p.remainingAmount)} left to pay</small></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
 
-// ─── Compact profile menu (avatar + logout, folded into the single header row) ──
-function ProfileMenu() {
-  const { user, logout } = useStore();
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+// ── Saved ───────────────────────────────────────────────────────────────────
+function SavedTab() {
+  const { wishlist } = useStore();
+  const { products, loading } = useProducts({ ids: wishlist, limit: wishlist.length, skip: wishlist.length === 0 });
+  const saved = wishlist.flatMap(id => products.find(p => p.id === id) ?? []);
+  return (
+    <>
+      <SectionHead title="Saved" sub="Products you tapped the heart on." />
+      {saved.length ? <ProductGrid products={saved} />
+        : loading && wishlist.length ? <div className="min-h-60" aria-busy="true" />
+        : <Empty Icon={Heart} title="Nothing saved yet">Tap the heart on any product to keep it here.</Empty>}
+    </>
+  );
+}
 
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
+// ── Quotes ──────────────────────────────────────────────────────────────────
+function QuotesTab() {
+  const { quotations, formatPrice } = useStore();
+  return (
+    <>
+      <SectionHead title="Quotes" sub="Prices you've asked sellers for, and what they said." />
+      {quotations.length === 0 ? <Empty Icon={FileText} title="No quotes yet">Buying in bulk? Ask for a quote on the product's page and the seller's answer shows up here.</Empty> : (
+        <ul className="ad-card by-rows">
+          {quotations.map(q => {
+            const [label, tone] = QUOTE_STATE[q.status];
+            return (
+              <li key={q.id}>
+                <Link to={q.productId ? `/product/${q.productId}` : '/shop'} className="by-row">
+                  <Thumb src={q.productImage} />
+                  <span className="by-row-text"><b>{q.productName}</b><small>{q.quantity} from {q.sellerName || 'the seller'} · {q.date}</small></span>
+                  <span className="by-row-end">{q.offeredPrice !== undefined && formatPrice(q.offeredPrice)}<Pill tone={tone}>{label}</Pill></span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
 
-  const initials = user?.name
-    ? user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
-    : '??';
+// ── My details ──────────────────────────────────────────────────────────────
+function DetailsTab() {
+  const { user, updateProfile } = useStore();
+  const [phoneCode, phoneNo] = splitPhone(user!.phone);
+  const [payCode, payNo] = splitPhone(user!.preferredPayment || '');
+  const [f, setF] = useState({ name: user!.name, phoneCode, phoneNo, address: user!.address || '', city: user!.location || '', payCode, payNo });
+  const [nameError, setNameError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (patch: Partial<typeof f>) => setF(x => ({ ...x, ...patch }));
+  // Keep a city saved before this list existed
+  const cities = f.city && !ZIM_CITIES.includes(f.city) ? [f.city, ...ZIM_CITIES] : ZIM_CITIES;
 
-  const handleLogout = () => {
-    logout();
-    localStorage.removeItem('msika_user');
-    navigate('/login', { replace: true });
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!f.name.trim()) { setNameError('Enter your name'); return; }
+    setBusy(true);
+    const ok = await updateProfile({
+      name: f.name.trim(), phone: joinPhone(f.phoneCode, f.phoneNo), address: f.address.trim(),
+      location: f.city, preferredPayment: joinPhone(f.payCode, f.payNo),
+    });
+    setBusy(false);
+    if (ok) toast.success('Your details are saved');
+    else toast.error("Your details weren't saved", { description: 'Check your connection and try again.' });
   };
 
   return (
-    <div className="relative shrink-0" ref={ref}>
-      <button onClick={() => setOpen(!open)} className="flex items-center gap-1.5 cursor-pointer bg-transparent border-none p-1">
-        <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--color-brand-green)' }}>
-          <span className="text-white text-sm" style={{ fontWeight: 700 }}>{initials}</span>
-        </div>
-        <ChevronDown className="w-3.5 h-3.5 text-gray-500 hidden sm:block" />
-      </button>
-      {open && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1 z-50" style={{ border: '1px solid var(--color-gray-200)' }}>
-          <button
-            onClick={() => { navigate('/shop'); setOpen(false); }}
-            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer border-none bg-transparent text-left"
-          >
-            <ShoppingBag className="w-4 h-4 text-gray-500" /> Continue Shopping
-          </button>
-          <div className="border-t border-gray-50 mt-1">
-            <button
-              onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer border-none bg-transparent text-left"
-            >
-              <LogOut className="w-4 h-4" /> Log out
-            </button>
+    <>
+      <SectionHead title="My details" sub="We use these to fill in checkout for you. Sellers only see them when you order." />
+      <form className="ad-card" noValidate onSubmit={save}>
+        <div className="by-form">
+          <div className="by-form-2">
+            <div>
+              <label htmlFor="by-name">Your name</label>
+              <input id="by-name" className="pg-input" autoComplete="name" value={f.name} aria-invalid={!!nameError} onChange={e => { set({ name: e.target.value }); setNameError(''); }} />
+              {nameError && <p className="text-sm text-red-600 mt-1">{nameError}</p>}
+            </div>
+            <div>
+              <label htmlFor="by-email">Email address</label>
+              <input id="by-email" className="pg-input" value={user!.email || ''} disabled aria-describedby="by-email-h" />
+              <p id="by-email-h" className="by-hint">You log in with this email.</p>
+            </div>
           </div>
+          <div role="group" aria-labelledby="by-phone">
+            <p id="by-phone" className="by-label">Phone number</p>
+            <PhoneInput code={f.phoneCode} onCodeChange={v => set({ phoneCode: v })} number={f.phoneNo} onNumberChange={v => set({ phoneNo: v })} inputClassName="py-3" />
+            <p className="by-hint">So the seller or driver can reach you.</p>
+          </div>
+          <div className="by-form-2">
+            <div>
+              <label htmlFor="by-address">Delivery address</label>
+              <input id="by-address" className="pg-input" autoComplete="street-address" placeholder="22 Samora Machel Ave" value={f.address} onChange={e => set({ address: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="by-city">City</label>
+              <select id="by-city" className="pg-input" value={f.city} onChange={e => set({ city: e.target.value })}>
+                <option value="">Choose your city</option>
+                {cities.map(c => <option key={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+          <div role="group" aria-labelledby="by-pay">
+            <p id="by-pay" className="by-label">Mobile money number (optional)</p>
+            <PhoneInput code={f.payCode} onCodeChange={v => set({ payCode: v })} number={f.payNo} onNumberChange={v => set({ payNo: v })} inputClassName="py-3" />
+            <p className="by-hint">Only if you pay from a different number.</p>
+          </div>
+          <div><button type="submit" className="pg-btn" disabled={busy}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}Save details</button></div>
+        </div>
+      </form>
+    </>
+  );
+}
+
+// ── Notifications (opened from the bell) ────────────────────────────────────
+function NotificationsTab() {
+  const { notifications, unreadCount, markAllRead, markNotificationRead } = useStore();
+  const [, setParams] = useSearchParams();
+  return (
+    <>
+      <SectionHead title="Notifications" sub="Updates on your orders and quotes."
+        action={unreadCount > 0 ? <button className="pg-btn pg-btn-line pg-btn-sm" onClick={markAllRead}>Mark all read</button> : undefined} />
+      {notifications.length === 0 ? <Empty Icon={Bell} title="All quiet">Order updates and messages show up here.</Empty> : (
+        <div className="ad-card" style={{ padding: 0, overflow: 'hidden' }}>
+          {notifications.map(n => <NoteRow key={n.id} n={n} onOpen={() => { markNotificationRead(n.id); const { params } = getNotificationDestination(n, 'buyer'); if (params) setParams(params); }} />)}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
 export function BuyerDashboard() {
-  const { unreadCount } = useStore();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { user, authLoading, placedOrders, quotations } = useStore();
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('tab');
+  const tab: Tab = asked === 'notifications' ? asked : NAV.find(n => n.id === asked)?.id ?? 'home';
 
-  const initialTab = TABS.some(t => t.id === searchParams.get('tab'))
-    ? (searchParams.get('tab') as Tab)
-    : 'orders';
-  const [tab, setTab] = useState<Tab>(initialTab);
+  if (!user) return authLoading ? <div className="min-h-screen" aria-busy="true" /> : <Navigate to="/login" replace />;
 
-  // React to ?tab= changes even when this page is already mounted (e.g.
-  // clicking a notification in the header bell while already on this page).
-  useEffect(() => {
-    const tabParam = searchParams.get('tab');
-    if (TABS.some(t => t.id === tabParam)) setTab(tabParam as Tab);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams.toString()]);
-
-  const selectTab = (id: Tab) => {
-    setTab(id);
-    setSearchParams(id === 'orders' ? {} : { tab: id }, { replace: true });
+  const go = (id: Tab) => { setParams(id === 'home' ? {} : { tab: id }); window.scrollTo({ top: 0 }); };
+  const badge: Partial<Record<Tab, number>> = {
+    orders: placedOrders.filter(isOpen).length,
+    quotes: quotations.filter(q => q.status === 'replied').length,
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Single-row header: logo + tabs + profile menu, matching the mockup */}
-      <div className="sticky top-0 z-30 bg-white border-b border-gray-100">
-        <div className="pg-wrap flex items-center gap-1">
-          <Link to="/" className="flex items-center pr-5 shrink-0 no-underline">
-            <MsikaLogo size="md" />
-          </Link>
-          <div className="flex gap-1 overflow-x-auto">
-            {TABS.map(t => {
-              const active = tab === t.id;
-              const badge = t.id === 'notifications' && unreadCount > 0 ? unreadCount : undefined;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => selectTab(t.id)}
-                  className="flex items-center gap-2 px-4 py-3.5 text-sm whitespace-nowrap cursor-pointer bg-transparent border-none"
-                  style={{
-                    color: active ? 'var(--color-brand-green)' : 'var(--color-gray-500)',
-                    fontWeight: active ? 700 : 500,
-                    borderBottom: active ? '2px solid var(--color-brand-green)' : '2px solid transparent',
-                  }}
-                >
-                  <t.icon className="w-4 h-4" />
-                  {t.label}
-                  {badge != null && (
-                    <span className="px-1.5 py-0 rounded-full text-white min-w-[18px] text-center"
-                      style={{ background: 'var(--color-brand-red)', fontSize: 'var(--text-xs)', fontWeight: 700 }}>
-                      {badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex-1" />
-          <ProfileMenu />
-        </div>
-      </div>
+    <div className="by pg-compact">
+      <aside className="by-side">
+        <Link to="/" className="by-logo" aria-label="Msika home"><MsikaLogo size="md" /></Link>
+        <nav aria-label="Your account">
+          {NAV.map(({ id, label, Icon }) => (
+            <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+              <Icon aria-hidden="true" /><span>{label}</span>{!!badge[id] && <span className="ad-count">{badge[id]}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="by-side-foot"><Link to="/shop" className="ad-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link></div>
+      </aside>
 
-      {tab === 'orders' && <Orders />}
-      {tab === 'notifications' && <NotificationsPage />}
-      {tab === 'profile' && <BuyerProfileForm />}
+      <BuyerBar />
+
+      <main className="by-main">
+        {tab === 'home' && <Home go={go} />}
+        {tab === 'orders' && <OrdersTab />}
+        {tab === 'saved' && <SavedTab />}
+        {tab === 'quotes' && <QuotesTab />}
+        {tab === 'profile' && <DetailsTab key={user.id} />}
+        {tab === 'notifications' && <NotificationsTab />}
+      </main>
+
+      <nav className="by-tabs" aria-label="Your account">
+        {NAV.map(({ id, short, Icon }) => (
+          <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><span><Icon aria-hidden="true" /></span>{short}</button>
+        ))}
+      </nav>
     </div>
   );
 }

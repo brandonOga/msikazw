@@ -1055,3 +1055,8 @@ on conflict (seller_id) do update set
   bank_account  = coalesce(seller_private.bank_account, excluded.bank_account);
 update public.sellers set address = null, ecocash_phone = null, bank_name = null, bank_account = null
   where coalesce(address, ecocash_phone, bank_name, bank_account) is not null;
+
+-- ── Migration: buyer delivery address ────────────────────────────────────────
+-- Only the buyer and admins can read "profiles". Safe to run again.
+alter table public.profiles
+  add column if not exists address text;

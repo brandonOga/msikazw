@@ -36,7 +36,7 @@ export async function getProfile(userId: string) {
     .single();
 
   if (error) { console.error('[auth] getProfile:', error); return null; }
-  return data as { id: string; name: string; phone: string | null; role: UserRole; location: string | null; preferred_payment: string | null };
+  return data as { id: string; name: string; phone: string | null; role: UserRole; location: string | null; preferred_payment: string | null; address: string | null };
 }
 
 async function postOtp(body: Record<string, string>): Promise<{ error: string | null; tokenHash?: string; isNew?: boolean }> {
@@ -97,7 +97,7 @@ export async function changePassword(current: string, next: string): Promise<str
   return error ? error.message : null;
 }
 
-export async function updateProfile(userId: string, updates: { name?: string; phone?: string; location?: string; preferredPayment?: string }) {
+export async function updateProfile(userId: string, updates: { name?: string; phone?: string; location?: string; preferredPayment?: string; address?: string }) {
   if (!isSupabaseConfigured) return null;
 
   const { preferredPayment, ...rest } = updates;
@@ -111,6 +111,14 @@ export async function updateProfile(userId: string, updates: { name?: string; ph
     .select()
     .single();
 
-  if (error) { console.error('[auth] updateProfile:', error); return null; }
+  if (error) {
+    console.error('[auth] updateProfile:', error);
+    // The address column arrived later. Without it, still save everything else.
+    if (error.code === 'PGRST204' && updates.address !== undefined) {
+      const { address: _address, ...others } = updates;
+      if (Object.values(others).some(v => v !== undefined)) await updateProfile(userId, others);
+    }
+    return null;
+  }
   return data;
 }
