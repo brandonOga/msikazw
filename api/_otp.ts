@@ -84,7 +84,9 @@ export function createOtp({ database, secret, sendCode }: {
       if (res.status === 429) return { ok: false, status: 429, error: 'Too many codes requested. Wait a minute, then try again.' }
       // Don't make them wait out the gap for a code that never left
       await ctx.internalAdapter.deleteVerificationByIdentifier(`sign-in-otp-${email}`)
-      return { ok: false, status: 502, error: "We couldn't send your code. Check the email address and try again." }
+      if (failed) return { ok: false, status: 502, error: "We can't send codes right now. It's a problem on our side, so please try again in a few minutes." }
+      if (res.status === 400) return { ok: false, status: 400, error: "That email address doesn't look right. Check it and try again." }
+      return { ok: false, status: 502, error: "We couldn't send your code. Please try again." }
     },
 
     /** Uses the code up: a second try with the same one fails. */

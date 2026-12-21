@@ -68,7 +68,8 @@ describe('email codes', () => {
 
   test('says so when the email could not be sent', async () => {
     const { otp } = setup(true)
-    expect(await otp.send('a@example.test', '1.1.1.1')).toMatchObject({ ok: false, status: 502 })
+    expect(await otp.send('a@example.test', '1.1.1.1')).toMatchObject({ ok: false, status: 502, error: expect.stringContaining('on our side') })
+    expect(await otp.send('not-an-email', '1.1.1.1')).toMatchObject({ ok: false, status: 400 })
   })
 })
 
