@@ -1,531 +1,777 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { OTPInput } from 'input-otp';
+import React, { useState, useRef, useCallback } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router';
 import {
-  AlertCircle, Building2, Check, ImagePlus, Loader2, Search, ShoppingBag, Store, User, Users,
+  User, Store, ShoppingBag, ChevronRight, ChevronLeft, Loader2,
+  Mail, Lock, MapPin, AlertCircle, Upload, X, Check, MailCheck, RefreshCw,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { useStore } from '../context/StoreContext';
-import { MsikaLogo } from '../components/MsikaLogo';
-import { PhoneInput, joinPhone, splitPhone } from '../components/PhoneInput';
 import { useCategories } from '../../lib/categories';
-import { sendSignUpCode } from '../../lib/db/auth';
-import { useSiteSettings } from '../../lib/siteSettings';
+import { toast } from 'sonner';
 import { uploadSellerImage } from '../../lib/storage';
-import { isSupabaseConfigured } from '../../lib/supabase';
-import '../../styles/signup.css';
+import { sendSignUpCode } from '../../lib/db/auth';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { PhoneInput, joinPhone } from '../components/PhoneInput';
+import { MsikaLogo } from '../components/MsikaLogo';
+import { AuthShell } from '../components/page';
 
-// ─── Steps ────────────────────────────────────────────────────────────────────
-// The email is confirmed first, so everything after it belongs to a real account:
-// pictures can upload, and a seller who stops halfway can pick up where they left off.
+// ─── Types ────────────────────────────────────────────────────────────────────
 type Role = 'buyer' | 'seller';
-type Step = 'account' | 'code' | 'shop' | 'sell' | 'reach' | 'paid' | 'look' | 'check';
+type Step = 'splash' | 'role' | 'form' | 'branding' | 'review' | 'otp' | 'success' | 'pending';
 
-const STEP_NAME: Record<Step, string> = {
-  account: 'Your account', code: 'Confirm your email', shop: 'Your shop', sell: 'What you sell',
-  reach: 'Where to find you', paid: 'Getting paid', look: 'Logo and cover', check: 'Check and send',
-};
-const SHOP_STEPS: Step[] = ['shop', 'sell', 'reach', 'paid', 'look', 'check'];
+interface BuyerFormData {
+  name: string; email: string; password: string; confirmPassword: string;
+  phone: string; location: string;
+}
+interface SellerFormData {
+  name: string; email: string; password: string; confirmPassword: string;
+  businessName: string; businessType: string; category: string; description: string;
+  ecocashPhone: string; whatsapp: string; address: string;
+  bankName: string; bankAccount: string;
+}
 
-const BUSINESS_TYPES = [
-  { value: 'Individual Seller', Icon: User, note: 'Just me' },
-  { value: 'Small Business', Icon: Store, note: 'A shop or stall' },
-  { value: 'Partnership', Icon: Users, note: 'Two or more owners' },
-  { value: 'Registered Company', Icon: Building2, note: 'Officially registered' },
-];
+const BUSINESS_TYPES = ['Individual Seller', 'Small Business', 'Partnership', 'Registered Company'];
 const ZIM_CITIES = ['Harare', 'Bulawayo', 'Mutare', 'Gweru', 'Masvingo', 'Chitungwiza', 'Other'];
-const RESEND_SECONDS = 30;
-const DESCRIPTION_MIN = 20;
 
-const EMPTY = {
-  name: '', email: '', password: '', city: '', phoneCode: '+263', phone: '',
-  businessName: '', businessType: '', category: '', description: '',
-  waCode: '+263', wa: '', address: '',
-  payCode: '+263', pay: '', bankName: '', bankAccount: '',
-};
-type Form = typeof EMPTY;
-type Errors = Partial<Record<keyof Form, string>>;
+// Buyer flow: role → form → otp. Seller flow: role → form → branding → review → otp.
+const BUYER_DOTS: Record<Step, number> = { splash: -1, role: 0, form: 1, branding: -1, review: -1, otp: 2, success: -1, pending: -1 };
+const SELLER_DOTS: Record<Step, number> = { splash: -1, role: 0, form: 1, branding: 2, review: 3, otp: 4, success: -1, pending: -1 };
 
-// ─── Saved answers ────────────────────────────────────────────────────────────
-// Shop answers only: never the password or anything about payments.
-const DRAFT_KEY = 'msika_seller_draft';
-const DRAFT_FIELDS = ['businessName', 'businessType', 'category', 'description', 'waCode', 'wa', 'address'] as const;
-
-function readDraft(userId?: string): { form: Partial<Form>; step: Step } | null {
-  try {
-    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-    if (!d || !userId || d.userId !== userId || !SHOP_STEPS.includes(d.step)) return null;
-    // Payment details aren't kept, so never resume past that step
-    const step = SHOP_STEPS.indexOf(d.step) > SHOP_STEPS.indexOf('paid') ? 'paid' : d.step;
-    return { form: d.form, step };
-  } catch { return null; }
+// ─── Shared field atoms ─────────────────────────────────────────────────────
+function FieldError({ msg }: { msg?: string }) {
+  if (!msg) return null;
+  return <p className="flex items-center gap-1 text-sm text-red-500 mt-1"><AlertCircle className="w-3 h-3 shrink-0" /> {msg}</p>;
 }
 
-// ─── Pieces ───────────────────────────────────────────────────────────────────
-function Field({ label, hint, error, children }: {
-  label: string; hint?: string; error?: string;
-  children: (p: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => React.ReactNode;
+function InputField({
+  label, value, onChange, placeholder, type = 'text', icon: Icon, error, required, disabled, full,
+}: {
+  label: string; value: string; onChange: (v: string) => void; placeholder: string; type?: string;
+  icon?: React.ElementType; error?: string; required?: boolean; disabled?: boolean; full?: boolean;
 }) {
-  const id = useId();
   return (
-    <div className="pg-form-row">
-      <span><label htmlFor={id}>{label}</label>{hint && <small> {hint}</small>}</span>
-      {children({ id, 'aria-invalid': !!error, 'aria-describedby': error ? `${id}-e` : undefined })}
-      {error && <em id={`${id}-e`}>{error}</em>}
+    <div className={full ? 'sm:col-span-2' : undefined}>
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>
+        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      </label>
+      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-3 border-2 transition-all ${
+        error ? 'border-red-400 bg-red-50/30' : 'border-gray-200 focus-within:border-brand-black focus-within:bg-white'
+      }`}>
+        {Icon && <Icon className="w-4 h-4 text-gray-500 shrink-0" />}
+        <input
+          type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+          disabled={disabled}
+          className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900 placeholder-gray-400 disabled:text-gray-500"
+        />
+      </div>
+      <FieldError msg={error} />
     </div>
   );
 }
 
-function PhoneField({ label, error, code, number, onCode, onNumber }: {
-  label: string; error?: string; code: string; number: string; onCode: (v: string) => void; onNumber: (v: string) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="pg-form-row" role="group" aria-labelledby={id}>
-      <span id={id}>{label}</span>
-      <PhoneInput code={code} number={number} onCodeChange={onCode} onNumberChange={onNumber} error={!!error} inputClassName="min-h-12" />
-      {error && <em>{error}</em>}
-    </div>
-  );
-}
-
-function Upload({ title, note, url, wide, onFile }: {
-  title: string; note: string; url: string; wide?: boolean; onFile: (f: File | null) => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false);
-  const pick = async (f: File | null) => { setBusy(true); await onFile(f); setBusy(false); };
+function PasswordField({
+  label, value, onChange, placeholder, error,
+}: { label: string; value: string; onChange: (v: string) => void; placeholder: string; error?: string }) {
   return (
     <div>
-      <label className={`sg-upload${wide ? ' is-wide' : ''}`}>
-        <span>{busy ? <Loader2 className="animate-spin" /> : url ? <img src={url} alt="" /> : <ImagePlus aria-hidden="true" />}</span>
-        <span><b>{url ? `Change ${title.toLowerCase()}` : `Add a ${title.toLowerCase()}`}</b><small>{busy ? 'Uploading…' : note}</small></span>
-        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" disabled={busy}
-          onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pick(f); }} />
-      </label>
-      {url && !busy && <button type="button" className="sg-link mt-2 text-sm" onClick={() => pick(null)}>Remove {title.toLowerCase()}</button>}
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label} *</label>
+      <div className={`flex items-center gap-2 bg-white rounded-xl px-3 py-3 border-2 transition-all ${error ? 'border-red-400' : 'border-gray-200 focus-within:border-brand-black'}`}>
+        <Lock className="w-4 h-4 text-gray-500 shrink-0" />
+        <input type="password" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900" />
+      </div>
+      <FieldError msg={error} />
     </div>
   );
 }
 
-/** The white card, with the logo and progress above it and Back / Continue along the bottom. */
-function Card({ stepKey, progress, title, sub, children, onSubmit, onBack, cta, busy, disabled, under }: {
-  stepKey: string; progress?: { at: number; of: number; name: string };
-  title: string; sub: React.ReactNode; children?: React.ReactNode;
-  onSubmit?: () => void; onBack?: () => void; cta?: string; busy?: boolean; disabled?: boolean; under?: React.ReactNode;
+function SelectField({
+  label, value, onChange, options, error, required, placeholder, full,
+}: {
+  label: string; value: string; onChange: (v: string) => void; options: string[];
+  error?: string; required?: boolean; placeholder?: string; full?: boolean;
 }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  const shown = useRef(stepKey);
-  // Each new question starts at the top, and screen readers hear it
-  useEffect(() => {
-    if (shown.current === stepKey) return;
-    shown.current = stepKey;
-    window.scrollTo({ top: 0 });
-    if (stepKey !== 'code') heading.current?.focus({ preventScroll: true });
-  }, [stepKey]);
   return (
-    <div className="pg sg">
-      <Link to="/" className="sg-logo"><MsikaLogo size="lg" /></Link>
-      {progress && (
-        <div className="sg-progress">
-          <p><span>Step {progress.at} of {progress.of}</span><b>{progress.name}</b></p>
-          <div className="sg-bar" aria-hidden="true">
-            {Array.from({ length: progress.of }, (_, i) => <i key={i} className={i < progress.at ? 'is-done' : ''} />)}
-          </div>
-        </div>
-      )}
-      <form className="sg-card" noValidate onSubmit={e => { e.preventDefault(); if (!busy && !disabled) onSubmit?.(); }}>
-        <div className="sg-body" key={stepKey}>
-          <div>
-            <h1 className="sg-title" ref={heading} tabIndex={-1}>{title}</h1>
-            <p className="sg-sub">{sub}</p>
-          </div>
-          {children}
-        </div>
-        {(onBack || cta) && (
-          <div className="sg-foot">
-            {onBack && <button type="button" className="pg-btn pg-btn-line pg-btn-sm" onClick={onBack} disabled={busy}>Back</button>}
-            {cta && <button type="submit" className="pg-btn pg-btn-sm" disabled={busy || disabled}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}{cta}</button>}
-          </div>
-        )}
-      </form>
-      {under && <p className="sg-under">{under}</p>}
+    <div className={full ? 'sm:col-span-2' : undefined}>
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>
+        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      </label>
+      <select
+        value={value} onChange={e => onChange(e.target.value)}
+        className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none transition-all appearance-none bg-white cursor-pointer ${
+          error ? 'border-red-400' : 'border-gray-200 focus:border-brand-black'
+        } ${value ? 'text-gray-900' : 'text-gray-500'}`}
+      >
+        <option value="">{placeholder || 'Select…'}</option>
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+      <FieldError msg={error} />
     </div>
   );
 }
 
-function Done({ title, sub, cta, onClick }: { title: string; sub: string; cta: string; onClick: () => void }) {
+// ─── Section label (groups fields for quick scanning) ──────────────────────
+function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="pg sg">
-      <Link to="/" className="sg-logo"><MsikaLogo size="lg" /></Link>
-      <div className="sg-card">
-        <div className="sg-body sg-done">
-          <Check aria-hidden="true" />
-          <div role="status"><h1 className="sg-title">{title}</h1><p className="sg-sub">{sub}</p></div>
-          <button className="pg-btn" onClick={onClick}>{cta}</button>
-        </div>
+    <h3 className="pg-h3 mb-5">{children}</h3>
+  );
+}
+
+// ─── Back button + progress dots ────────────────────────────────────────────
+function StepHeader({ onBack, activeDot, totalDots }: { onBack: () => void; activeDot: number; totalDots: number }) {
+  return (
+    <div className="flex items-center gap-4 mb-6">
+      <button onClick={onBack} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-brand-black bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
+        <ChevronLeft className="w-4 h-4 text-gray-900" />
+      </button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: totalDots }, (_, i) => (
+          <div key={i} className="h-1 rounded-full" style={{ width: 28, background: i <= activeDot ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
+        ))}
       </div>
     </div>
   );
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
+// ─── Logo/banner upload box ─────────────────────────────────────────────────
+function BrandingUploadBox({
+  label, hint, url, uploading, onUpload,
+}: {
+  label: string; hint: string; url: string | null; uploading: boolean;
+  onUpload: (file: File) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files[0];
+    if (file) onUpload(file);
+  }, [onUpload]);
+
+  return (
+    <div>
+      <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>{label}</label>
+      {url ? (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-brand-green bg-green-50">
+          <div className="w-8 h-8 rounded-lg bg-brand-green flex items-center justify-center shrink-0">
+            <Check className="w-4 h-4 text-white" />
+          </div>
+          <p className="flex-1 text-sm text-brand-green truncate" style={{ fontWeight: 600 }}>Added — tap to remove</p>
+          <button onClick={() => onUpload(null as unknown as File)} className="p-1 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      ) : uploading ? (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-200 bg-gray-50">
+          <Loader2 className="w-4 h-4 text-gray-600 animate-spin" />
+          <p className="text-sm text-gray-600">Uploading…</p>
+        </div>
+      ) : (
+        <div
+          onClick={() => inputRef.current?.click()}
+          onDragOver={e => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+          className="flex flex-col items-center justify-center gap-2 px-4 py-6 rounded-xl border-2 border-dashed cursor-pointer transition-all"
+          style={{ borderColor: dragging ? 'var(--color-brand-green)' : 'var(--color-gray-200)', background: dragging ? 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' : '#fafafa' }}
+        >
+          <Upload className="w-5 h-5 text-gray-500" />
+          <p className="text-sm text-gray-600">{hint}</p>
+        </div>
+      )}
+      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={e => {
+        const file = e.target.files?.[0];
+        if (file) onUpload(file);
+      }} />
+    </div>
+  );
+}
+
+// ─── Shell ──────────────────────────────────────────────────────────────────
+function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
+  return (
+    <AuthShell title="Join the market" wide={wide}>{children}</AuthShell>
+  );
+}
+
+// ─── Main page ────────────────────────────────────────────────────────────────
 export function Onboarding() {
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
   const categories = useCategories();
-  const { autoApproveSellers } = useSiteSettings();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, onboardingStatus, signUpWithCode, updateProfile, submitSellerApplication } = useStore();
 
-  // Fixed when the page opens: signing up partway through mustn't renumber the steps
-  const [hadAccount] = useState(!!user);
-  const [draft] = useState(() => readDraft(user?.id));
-  const asked = params.get('role');
-  const [role, setRole] = useState<Role | null>(hadAccount || asked === 'seller' ? 'seller' : asked === 'buyer' ? 'buyer' : null);
-  const [step, setStep] = useState<Step>(hadAccount ? draft?.step ?? 'shop' : 'account');
-  const [finished, setFinished] = useState(false);
-  const [editing, setEditing] = useState(false); // opened from the last step, so go straight back to it
-
-  const [form, setForm] = useState<Form>(() => {
-    const [waCode, wa] = user?.phone ? splitPhone(user.phone) : ['+263', ''];
-    return { ...EMPTY, name: user?.name ?? '', waCode, wa, ...draft?.form };
+  const alreadyAuthed = !!user;
+  const [role, setRole] = useState<Role>(searchParams.get('role') === 'seller' ? 'seller' : 'buyer');
+  const [step, setStep] = useState<Step>(() => {
+    if (alreadyAuthed) {
+      if (onboardingStatus === 'pending' || onboardingStatus === 'approved') return 'pending';
+      return 'form'; // existing buyer upgrading to seller — straight to the business form
+    }
+    return searchParams.get('role') ? 'form' : 'splash';
   });
-  const [errors, setErrors] = useState<Errors>({});
-  const set = (patch: Partial<Form>) => {
-    setForm(f => ({ ...f, ...patch }));
-    setErrors(e => { const n = { ...e }; for (const k of Object.keys(patch)) delete n[k as keyof Form]; return n; });
+
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const [buyerForm, setBuyerForm] = useState<BuyerFormData>({
+    name: '', email: '', password: '', confirmPassword: '', phone: '', location: '',
+  });
+  const [sellerForm, setSellerForm] = useState<SellerFormData>({
+    name: user?.name || '', email: '', password: '', confirmPassword: '',
+    businessName: '', businessType: '', category: '', description: '',
+    ecocashPhone: user?.phone || '', whatsapp: user?.phone || '', address: '',
+    bankName: '', bankAccount: '',
+  });
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
+  // Pictures picked before the account exists, uploaded once it does
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [bannerUploading, setBannerUploading] = useState(false);
+  const [agreedTerms, setAgreedTerms] = useState(false);
+  const [agreedAge, setAgreedAge] = useState(false);
+
+  const [otp, setOtp] = useState('');
+  const [otpError, setOtpError] = useState('');
+  const [resending, setResending] = useState(false);
+  const pendingEmail = (role === 'seller' ? sellerForm.email : buyerForm.email).trim().toLowerCase();
+  const codeSent = useRef<{ email: string; at: number } | null>(null);
+
+  const [bPhoneCode, setBPhoneCode] = useState('+263');
+  const [bPhoneNumber, setBPhoneNumber] = useState('');
+  const [ecoCode, setEcoCode] = useState('+263');
+  const [ecoNumber, setEcoNumber] = useState('');
+  const [waCode, setWaCode] = useState('+263');
+  const [waNumber, setWaNumber] = useState('');
+
+  const goTo = (s: Step) => { setStep(s); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const dots = role === 'seller' ? SELLER_DOTS : BUYER_DOTS;
+  const totalDots = role === 'seller' ? 5 : 3;
+
+  // ── Validation ────────────────────────────────────────────────────────────
+  const validateBuyerForm = () => {
+    const e: Record<string, string> = {};
+    if (!buyerForm.name.trim()) e.name = 'Full name is required';
+    if (!buyerForm.email.trim()) e.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerForm.email.trim())) e.email = 'Enter a valid email address';
+    if (!buyerForm.password) e.password = 'Password is required';
+    else if (buyerForm.password.length < 8) e.password = 'Password must be at least 8 characters';
+    if (buyerForm.password !== buyerForm.confirmPassword) e.confirmPassword = 'Passwords do not match';
+    if (!bPhoneNumber.trim()) e.phone = 'Phone number is required';
+    if (!buyerForm.location) e.location = 'Select your city';
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
-  const [busy, setBusy] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [find, setFind] = useState('');
-  const [logo, setLogo] = useState('');
-  const [banner, setBanner] = useState('');
-  const [agreed, setAgreed] = useState(false);
-  const [adult, setAdult] = useState(false);
-
-  // ── Code ──
-  const [code, setCode] = useState('');
-  const [codeError, setCodeError] = useState<{ text: string; exists?: boolean } | null>(null);
-  const [sent, setSent] = useState<{ email: string; at: number } | null>(null);
-  const [now, setNow] = useState(Date.now());
-  const wait = sent ? Math.max(0, Math.ceil(RESEND_SECONDS - (now - sent.at) / 1000)) : 0;
-  useEffect(() => {
-    if (step !== 'code' || wait === 0) return;
-    const t = setTimeout(() => setNow(Date.now()), 1000);
-    return () => clearTimeout(t);
-  }, [step, wait, now]);
-
-  // ── Keep shop answers on this device until they're sent ──
-  useEffect(() => {
-    if (role !== 'seller' || !user?.id || finished || !SHOP_STEPS.includes(step)) return;
-    const saved = Object.fromEntries(DRAFT_FIELDS.map(k => [k, form[k]]));
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ userId: user.id, step, form: saved }));
-  }, [form, step, role, user?.id, finished]);
-
-  const steps: Step[] = role === 'buyer' ? ['account', 'code'] : hadAccount ? SHOP_STEPS : ['account', 'code', ...SHOP_STEPS];
-  const at = steps.indexOf(step);
-  const move = (by: 1 | -1) => { setErrors({}); setStep(editing ? 'check' : steps[at + by]); setEditing(false); };
-
-  const email = form.email.trim().toLowerCase();
-
-  // ── Checks for each question ──
-  const problems = (): Errors => {
-    const e: Errors = {};
-    const phoneOk = (n: string) => n.replace(/\D/g, '').length >= 7;
-    if (step === 'account') {
-      if (!form.name.trim()) e.name = 'Enter your full name';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email address';
-      if (form.password.length < 8) e.password = 'Use at least 8 characters';
-      else if (form.password.length > 72) e.password = 'Use 72 characters or fewer';
-      if (role === 'buyer') {
-        if (!phoneOk(form.phone)) e.phone = 'Enter your phone number';
-        if (!form.city) e.city = 'Choose your city';
-      }
+  const validateSellerForm = () => {
+    const e: Record<string, string> = {};
+    if (!alreadyAuthed) {
+      if (!sellerForm.name.trim()) e.name = 'Full name is required';
+      if (!sellerForm.email.trim()) e.email = 'Email is required';
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sellerForm.email.trim())) e.email = 'Enter a valid email address';
+      if (!sellerForm.password) e.password = 'Password is required';
+      else if (sellerForm.password.length < 8) e.password = 'Password must be at least 8 characters';
+      if (sellerForm.password !== sellerForm.confirmPassword) e.confirmPassword = 'Passwords do not match';
     }
-    if (step === 'shop') {
-      if (!form.businessName.trim()) e.businessName = 'Enter your shop name';
-      if (!form.businessType) e.businessType = 'Choose one';
-    }
-    if (step === 'sell') {
-      if (!form.category) e.category = 'Choose a category from the list';
-      if (form.description.trim().length < DESCRIPTION_MIN) e.description = `Write at least ${DESCRIPTION_MIN} characters`;
-    }
-    if (step === 'reach') {
-      if (!phoneOk(form.wa)) e.wa = 'Enter your WhatsApp number';
-      if (!form.address.trim()) e.address = 'Enter your address';
-    }
-    if (step === 'paid') {
-      if (!phoneOk(form.pay)) e.pay = 'Enter your mobile money number';
-      if (!!form.bankName.trim() !== !!form.bankAccount.trim()) {
-        e[form.bankName.trim() ? 'bankAccount' : 'bankName'] = 'Fill in both, or leave both empty';
-      }
-    }
-    return e;
+    if (!sellerForm.businessName.trim()) e.businessName = 'Store name is required';
+    if (!sellerForm.businessType) e.businessType = 'Select a business type';
+    if (!sellerForm.category) e.category = 'Select a category';
+    if (!sellerForm.description.trim()) e.description = 'Description is required';
+    else if (sellerForm.description.trim().length < 20) e.description = 'Please write at least 20 characters';
+    if (!ecoNumber.trim()) e.ecocashPhone = 'Mobile money number is required';
+    if (!waNumber.trim()) e.whatsapp = 'WhatsApp number is required';
+    if (!sellerForm.address.trim()) e.address = 'Business address is required';
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
-  const sendCode = async () => {
-    setBusy(true);
-    const { error } = await sendSignUpCode(email);
-    setBusy(false);
-    if (error) return error;
-    setSent({ email, at: Date.now() });
-    setNow(Date.now());
-    setCode('');
-    setCodeError(null);
+  // ── Step handlers ─────────────────────────────────────────────────────────
+  const handleFormNext = () => {
+    if (role === 'buyer') {
+      if (!validateBuyerForm()) return;
+      setBuyerForm(f => ({ ...f, phone: joinPhone(bPhoneCode, bPhoneNumber) }));
+      handleCredentialsSubmit();
+      return;
+    }
+    if (!validateSellerForm()) return;
+    setSellerForm(f => ({ ...f, ecocashPhone: joinPhone(ecoCode, ecoNumber), whatsapp: joinPhone(waCode, waNumber) }));
+    goTo('branding');
+  };
+
+  // Buyers have nothing left to collect after the single form, so their code
+  // goes out now. Sellers get theirs at the end of review.
+  const createAccount = (code: string) => {
+    const data = role === 'buyer' ? buyerForm : sellerForm;
+    const phone = role === 'buyer' ? joinPhone(bPhoneCode, bPhoneNumber) : joinPhone(ecoCode, ecoNumber);
+    return signUpWithCode({ email: pendingEmail, code, password: data.password, name: data.name.trim(), phone });
+  };
+
+  const finishSignUp = async () => {
+    if (role === 'seller') { await submitApplication(); return; }
+    await updateProfile({ location: buyerForm.location });
+    goTo('success');
+  };
+
+  const handleCredentialsSubmit = async () => {
+    // The local preview has no real accounts, so there is no code to send
+    if (!isSupabaseConfigured) { await createAccount(''); await finishSignUp(); return; }
+    // Going back to fix a detail shouldn't need a new code
+    const last = codeSent.current;
+    if (last?.email === pendingEmail && Date.now() - last.at < 9 * 60_000) { goTo('otp'); return; }
+    setLoading(true);
+    const { error } = await sendSignUpCode(pendingEmail);
+    setLoading(false);
+    if (error) { toast.error('Sign up failed', { description: error }); return; }
+    codeSent.current = { email: pendingEmail, at: Date.now() };
+    setOtp('');
+    setOtpError('');
+    goTo('otp');
+  };
+
+  const handleReviewSubmit = async () => {
+    if (!agreedTerms || !agreedAge) return;
+    await handleCredentialsSubmit();
+  };
+
+  // Already-authenticated buyer upgrading to seller — no signup step at all.
+  const handleUpgradeSubmit = async () => {
+    if (!agreedTerms || !agreedAge) return;
+    await submitApplication();
+  };
+
+  const uploadHeld = async (kind: 'logo' | 'banner', file: File | null, url: string | null) => {
+    if (!file || !isSupabaseConfigured) return url;
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return null;
+    const saved = await uploadSellerImage(data.user.id, kind, file);
+    if (!saved.error && saved.url) {
+      if (kind === 'logo') { setLogoUrl(saved.url); setLogoFile(null); } else { setBannerUrl(saved.url); setBannerFile(null); }
+      return saved.url;
+    }
+    toast.error(`Your ${kind} didn't upload`, { description: 'You can add it later from your store settings.' });
     return null;
   };
 
-  const onContinue = async () => {
-    const e = problems();
-    setErrors(e);
-    if (Object.keys(e).length) return;
-    // Coming back to fix their name shouldn't cost them a new code
-    const stillGood = sent?.email === email && Date.now() - sent.at < 9 * 60_000;
-    if (step === 'account' && !stillGood) {
-      const error = await sendCode();
-      if (error) { setErrors({ email: error }); return; }
-    }
-    move(1);
-  };
-
-  const confirmCode = async (value = code) => {
-    if (busy) return;
-    if (value.length !== 6) { setCodeError({ text: 'Enter all 6 digits.' }); return; }
-    setBusy(true);
-    setCodeError(null);
-    const { error, exists } = await signUpWithCode({
-      email, code: value, password: form.password, name: form.name.trim(),
-      phone: form.phone ? joinPhone(form.phoneCode, form.phone) : '',
-    });
-    if (error) { setBusy(false); setCodeError({ text: error, exists }); setCode(''); return; }
-    if (role === 'buyer') await updateProfile({ location: form.city });
-    setBusy(false);
-    set({ password: '' });
-    if (role === 'buyer') setFinished(true); else move(1);
-  };
-
-  const upload = (kind: 'logo' | 'banner') => async (file: File | null) => {
-    const put = kind === 'logo' ? setLogo : setBanner;
-    if (!file) { put(''); return; }
-    if (!isSupabaseConfigured) { put(URL.createObjectURL(file)); return; }
-    const { url, error } = await uploadSellerImage(user!.id, kind, file);
-    if (error || !url) toast.error("That picture didn't upload", { description: error ?? undefined }); else put(url);
-  };
-
-  const submit = async () => {
-    setBusy(true);
-    const whatsapp = joinPhone(form.waCode, form.wa);
+  const submitApplication = async () => {
+    setLoading(true);
+    const [logo, banner] = await Promise.all([uploadHeld('logo', logoFile, logoUrl), uploadHeld('banner', bannerFile, bannerUrl)]);
     const result = await submitSellerApplication({
-      businessName: form.businessName.trim(), businessType: form.businessType, category: form.category,
-      description: form.description.trim(), phone: joinPhone(form.payCode, form.pay), whatsapp, city: '',
-      address: form.address.trim(), documents: [], logoUrl: logo || undefined, bannerUrl: banner || undefined,
-      bankName: form.bankName.trim() || undefined, bankAccount: form.bankAccount.trim() || undefined,
+      businessName: sellerForm.businessName,
+      businessType: sellerForm.businessType,
+      category: sellerForm.category,
+      phone: sellerForm.ecocashPhone,
+      whatsapp: sellerForm.whatsapp,
+      city: '',
+      address: sellerForm.address,
+      description: sellerForm.description,
+      documents: [],
+      logoUrl: logo ?? undefined,
+      bannerUrl: banner ?? undefined,
+      bankName: sellerForm.bankName || undefined,
+      bankAccount: sellerForm.bankAccount || undefined,
     });
-    if (result.success && !user?.phone) await updateProfile({ phone: whatsapp });
-    setBusy(false);
-    if (!result.success) { toast.error("Your shop wasn't sent", { description: result.error ?? undefined }); return; }
-    localStorage.removeItem(DRAFT_KEY);
-    setFinished(true);
+    setLoading(false);
+    if (!result.success) { toast.error(result.error || 'Failed to submit seller application.'); return; }
+    goTo('success');
   };
 
-  // ── Finished ──
-  if (finished && role === 'buyer') {
-    return <Done title={`Welcome, ${form.name.trim().split(' ')[0]}`} sub="Your account is ready. Have a look at what people near you are selling." cta="Start shopping" onClick={() => navigate('/shop')} />;
-  }
-  if (finished) {
-    const toShop = () => navigate('/seller-dashboard?tab=profile');
-    return autoApproveSellers
-      ? <Done title={`${form.businessName.trim()} is open`} sub="Add your first product so buyers can find you." cta="Go to my shop" onClick={toShop} />
-      : <Done title="We've got your shop" sub="We check every new shop before it opens, usually within 1 to 2 business days. We'll let you know as soon as yours is approved." cta="Go to my dashboard" onClick={toShop} />;
-  }
-
-  // ── Already applied ──
-  if (hadAccount && onboardingStatus === 'approved') {
-    return <Done title="Your shop is already open" sub="Add products and see your orders in your dashboard." cta="Go to my dashboard" onClick={() => navigate('/seller-dashboard')} />;
-  }
-  if (hadAccount && onboardingStatus === 'pending') {
-    return <Done title="We're checking your shop" sub="You've already sent us your details. We'll let you know as soon as your shop is approved." cta="Back to my profile" onClick={() => navigate('/profile')} />;
-  }
-
-  const logIn = <>Already have an account? <Link to="/login">Log in</Link></>;
-
-  // ── Buyer or seller ──
-  if (!role) {
-    return (
-      <Card stepKey="role" title="What brings you to Msika?" sub="You can open a shop later, even if you start by buying." under={logIn}>
-        <div className="sg-options">
-          <button type="button" onClick={() => setRole('buyer')}><ShoppingBag aria-hidden="true" /><span><b>I want to buy</b><small>Shop from sellers across Zimbabwe</small></span></button>
-          <button type="button" onClick={() => setRole('seller')}><Store aria-hidden="true" /><span><b>I want to sell</b><small>Open a shop for free</small></span></button>
-        </div>
-      </Card>
-    );
-  }
-
-  const common = {
-    stepKey: step, progress: { at: at + 1, of: steps.length, name: STEP_NAME[step] }, busy, onSubmit: onContinue,
-    cta: editing ? 'Save' : 'Continue',
-    // Once the account exists there's no going back to creating it
-    onBack: editing || (at > 0 && step !== 'shop') ? () => move(-1) : undefined,
+  const handleVerifyOtp = async () => {
+    if (otp.length !== 6) { setOtpError('Enter the 6-digit code from your email'); return; }
+    // The code already worked but sending the shop failed: just try that again
+    if (alreadyAuthed) { await finishSignUp(); return; }
+    setLoading(true);
+    setOtpError('');
+    const { error } = await createAccount(otp);
+    setLoading(false);
+    if (error) { setOtpError(error); return; }
+    await finishSignUp();
   };
 
-  if (step === 'account') {
-    return (
-      <Card {...common} title={role === 'seller' ? "First, who's selling?" : 'Tell us about you'}
-        sub={role === 'seller' ? "This is the owner's login for the shop. We'll email you a code to confirm it's you." : "We'll email you a code to confirm it's you."}
-        onBack={asked ? undefined : () => { setErrors({}); setRole(null); }} under={logIn}>
-        <Field label="Full name" error={errors.name}>{p => <input {...p} className="pg-input" autoComplete="name" value={form.name} onChange={e => set({ name: e.target.value })} />}</Field>
-        <Field label="Email" error={errors.email}>{p => <input {...p} className="pg-input" type="email" autoComplete="email" value={form.email} onChange={e => set({ email: e.target.value })} />}</Field>
-        <Field label="Password" hint="at least 8 characters" error={errors.password}>{p => (
-          <div className="sg-pass">
-            <input {...p} className="pg-input" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={form.password} onChange={e => set({ password: e.target.value })} />
-            <button type="button" onClick={() => setShowPassword(s => !s)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
-          </div>
-        )}</Field>
-        {role === 'buyer' && <>
-          <PhoneField label="Phone number" error={errors.phone} code={form.phoneCode} number={form.phone} onCode={v => set({ phoneCode: v })} onNumber={v => set({ phone: v })} />
-          <Field label="City" error={errors.city}>{p => (
-            <select {...p} className="pg-input" value={form.city} onChange={e => set({ city: e.target.value })}>
-              <option value="">Choose your city</option>
-              {ZIM_CITIES.map(c => <option key={c}>{c}</option>)}
-            </select>
-          )}</Field>
-        </>}
-      </Card>
-    );
-  }
+  const handleResendEmail = async () => {
+    setResending(true);
+    setOtp('');
+    setOtpError('');
+    const { error } = await sendSignUpCode(pendingEmail);
+    setResending(false);
+    if (error) { toast.error('Could not resend code', { description: error }); return; }
+    codeSent.current = { email: pendingEmail, at: Date.now() };
+    toast.success('Code resent!', { description: `Check your inbox at ${pendingEmail}` });
+  };
 
-  if (step === 'code') {
-    return (
-      <Card {...common} title="Check your email" onSubmit={() => confirmCode()} cta="Confirm"
-        sub={isSupabaseConfigured
-          ? <>We sent a 6-digit code to <b>{email}</b>. It works for 10 minutes.</>
-          : <>This is a local preview, so no email was sent to <b>{email}</b>. Type any 6 digits.</>}>
-        <OTPInput maxLength={6} value={code} onChange={v => { setCode(v); setCodeError(null); }} onComplete={(v: string) => confirmCode(v)}
-          disabled={busy} autoFocus pattern="^\d+$" pasteTransformer={t => t.replace(/\D/g, '')} aria-label="6-digit code" aria-invalid={!!codeError}
-          render={({ slots }) => (
-            <div className={`sg-code${codeError ? ' is-wrong' : ''}`}>
-              {slots.map((s, i) => <div key={i} className={s.isActive ? 'is-active' : ''}>{s.char}</div>)}
-            </div>
-          )} />
-        {codeError && <p className="sg-error" role="alert"><AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /><span>{codeError.text} {codeError.exists && <Link to="/login">Log in</Link>}</span></p>}
-        <p className="sg-hint">
-          Nothing yet? Check your spam folder, or{' '}
-          <button type="button" className="sg-link" disabled={wait > 0 || busy}
-            onClick={async () => { const error = await sendCode(); if (error) setCodeError({ text: error }); else toast.success('New code sent'); }}>
-            {wait > 0 ? `send a new code in ${wait}s` : 'send a new code'}
-          </button>.
-        </p>
-      </Card>
-    );
-  }
+  const handleLogoUpload = async (file: File | null) => {
+    if (!file) { setLogoUrl(null); setLogoFile(null); return; }
+    if (alreadyAuthed && user) {
+      setLogoUploading(true);
+      const { url, error } = await uploadSellerImage(user.id, 'logo', file);
+      setLogoUploading(false);
+      if (error || !url) { toast.error(error ?? 'Failed to upload logo'); return; }
+      setLogoUrl(url);
+    } else {
+      // Not authenticated yet (account is created later, at review) — hold the
+      // file locally as a preview only; it gets uploaded once signup succeeds.
+      setLogoFile(file);
+      setLogoUrl(URL.createObjectURL(file));
+    }
+  };
+  const handleBannerUpload = async (file: File | null) => {
+    if (!file) { setBannerUrl(null); setBannerFile(null); return; }
+    if (alreadyAuthed && user) {
+      setBannerUploading(true);
+      const { url, error } = await uploadSellerImage(user.id, 'banner', file);
+      setBannerUploading(false);
+      if (error || !url) { toast.error(error ?? 'Failed to upload cover photo'); return; }
+      setBannerUrl(url);
+    } else {
+      setBannerFile(file);
+      setBannerUrl(URL.createObjectURL(file));
+    }
+  };
 
-  if (step === 'shop') {
+  const backFromForm = () => goTo('role');
+  const backFromOtp = () => goTo(role === 'seller' ? 'review' : 'form');
+
+  // ── Already pending/approved ────────────────────────────────────────────
+  if (step === 'pending') {
     return (
-      <Card {...common} title="What's your shop called?" sub="Buyers see this name on everything you sell.">
-        <Field label="Shop name" error={errors.businessName}>{p => <input {...p} className="pg-input" autoComplete="organization" maxLength={60} value={form.businessName} onChange={e => set({ businessName: e.target.value })} />}</Field>
-        <div className="pg-form-row">
-          <span id="sg-type">What kind of seller are you?</span>
-          <div className="sg-options sg-options-2" role="group" aria-labelledby="sg-type">
-            {BUSINESS_TYPES.map(t => (
-              <button key={t.value} type="button" aria-pressed={form.businessType === t.value} onClick={() => set({ businessType: t.value })}>
-                <t.Icon aria-hidden="true" /><span><b>{t.value}</b><small>{t.note}</small></span>
-              </button>
-            ))}
+      <Shell>
+        <div className="text-center">
+          <div className="mx-auto w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-4" style={{ border: '3px solid var(--color-brand-green)' }}>
+            <Store className="w-7 h-7 text-brand-green" />
           </div>
-          {errors.businessType && <em role="alert">{errors.businessType}</em>}
+          <h2 className="pg-h2 mb-2">
+            {onboardingStatus === 'approved' ? "You're already a seller!" : 'Application already submitted'}
+          </h2>
+          <p className="text-sm text-gray-600 mb-6">
+            {onboardingStatus === 'approved'
+              ? 'Your store is live on Msika.'
+              : 'Your seller application is under review. We\'ll notify you once it\'s approved.'}
+          </p>
+          <button
+            onClick={() => navigate(onboardingStatus === 'approved' ? '/seller-dashboard' : '/profile')}
+            className="pg-btn w-full"
+          >
+            {onboardingStatus === 'approved' ? 'Go to my dashboard' : 'Back to profile'}
+          </button>
         </div>
-      </Card>
+      </Shell>
     );
   }
 
-  if (step === 'sell') {
-    const q = find.trim().toLowerCase();
-    const matches = categories.filter(c => c.name.toLowerCase().includes(q));
-    // The one they picked stays at the top, whatever they search for next
-    const picked = categories.find(c => c.name === form.category);
-    const list = picked ? [picked, ...matches.filter(c => c !== picked)] : matches;
+  // ── Splash ───────────────────────────────────────────────────────────────
+  if (step === 'splash') {
     return (
-      <Card {...common} title="What do you sell?" sub="Pick the closest match. You can still list products in other categories.">
-        <div className="pg-form-row">
-          <Field label="Main category" error={errors.category}>{p => (
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" aria-hidden="true" />
-              <input {...p} className="pg-input" style={{ paddingLeft: 42 }} placeholder="Search categories" autoComplete="off" value={find} onChange={e => setFind(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && q) { e.preventDefault(); if (matches[0]) { set({ category: matches[0].name }); setFind(''); } } }} />
-            </div>
-          )}</Field>
-          <div className="sg-list" role="group" aria-label="Categories">
-            {list.map(c => (
-              <button key={c.id} type="button" aria-pressed={form.category === c.name} onClick={() => { set({ category: c.name }); setFind(''); }}>
-                <c.Icon aria-hidden="true" />{c.name}{form.category === c.name && <Check aria-hidden="true" />}
-              </button>
-            ))}
-            {matches.length === 0 && <p>Nothing called “{find.trim()}”. Try a simpler word, like “clothing” or “food”.</p>}
+      <Shell wide>
+        <div className="text-center py-10">
+          <div className="flex justify-center mb-5">
+            <MsikaLogo size="xl" />
           </div>
+          <p className="text-sm text-gray-600 mt-3 max-w-xs mx-auto">Buy and sell with people in your community.</p>
+          <button onClick={() => goTo('role')} className="pg-btn mt-8">
+            Get started
+          </button>
+          <p className="text-sm text-gray-600 mt-4">
+            Already have an account? <Link to="/login" className="text-brand-green" style={{ fontWeight: 600 }}>Log in</Link>
+          </p>
         </div>
-        <Field label="Describe your shop" error={errors.description}>{p => (
+      </Shell>
+    );
+  }
+
+  // ── Role select ──────────────────────────────────────────────────────────
+  if (step === 'role') {
+    return (
+      <Shell wide>
+        <StepHeader onBack={() => goTo('splash')} activeDot={dots.role} totalDots={totalDots} />
+        <h2 className="pg-h2 mb-3">Join Msika</h2>
+        <p className="text-sm text-gray-600 mb-7">How would you like to get started?</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button
+            onClick={() => { setRole('buyer'); goTo('form'); }}
+            className="pg-card text-left border-2 border-transparent hover:border-brand-black p-7 flex flex-col gap-5 cursor-pointer transition-colors"
+          >
+            <ShoppingBag className="w-8 h-8 text-brand-green-dark" aria-hidden="true" />
+            <div>
+              <p className="pg-h3">I'm a buyer</p>
+              <p className="text-gray-600 text-sm mt-1">Browse and buy from local sellers</p>
+            </div>
+          </button>
+          <button
+            onClick={() => { setRole('seller'); goTo('form'); }}
+            className="pg-card text-left border-2 border-transparent hover:border-brand-black p-7 flex flex-col gap-5 cursor-pointer transition-colors"
+          >
+            <Store className="w-8 h-8 text-brand-green-dark" aria-hidden="true" />
+            <div>
+              <p className="pg-h3">I'm a seller</p>
+              <p className="text-gray-600 text-sm mt-1">List products and reach buyers nearby</p>
+            </div>
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
+  // ── Form step ────────────────────────────────────────────────────────────
+  if (step === 'form') {
+    if (role === 'buyer') {
+      return (
+        <Shell>
+          <StepHeader onBack={backFromForm} activeDot={dots.form} totalDots={totalDots} />
+          <h2 className="pg-h2 mb-3">Tell us about you</h2>
+          <p className="text-sm text-gray-600 mb-7">Just the basics to get you browsing.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7">
+            <InputField full label="Full name" value={buyerForm.name} onChange={v => setBuyerForm(f => ({ ...f, name: v }))} placeholder="Tendai Moyo" icon={User} error={errors.name} required />
+            <InputField full label="Email address" value={buyerForm.email} onChange={v => setBuyerForm(f => ({ ...f, email: v }))} placeholder="tendai@email.com" type="email" icon={Mail} error={errors.email} required />
+            <PasswordField label="Password" value={buyerForm.password} onChange={v => setBuyerForm(f => ({ ...f, password: v }))} placeholder="Min. 8 characters" error={errors.password} />
+            <InputField label="Confirm password" value={buyerForm.confirmPassword} onChange={v => setBuyerForm(f => ({ ...f, confirmPassword: v }))} placeholder="Repeat password" type="password" icon={Lock} error={errors.confirmPassword} required />
+            <div className="min-w-0">
+              <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Phone number *</label>
+              <PhoneInput code={bPhoneCode} onCodeChange={setBPhoneCode} number={bPhoneNumber} onNumberChange={setBPhoneNumber} error={!!errors.phone} inputClassName="rounded-xl py-3" selectClassName="rounded-xl py-3" />
+              <FieldError msg={errors.phone} />
+            </div>
+            <SelectField label="Location" value={buyerForm.location} onChange={v => setBuyerForm(f => ({ ...f, location: v }))} options={ZIM_CITIES} error={errors.location} required placeholder="Select your city" />
+          </div>
+          <button onClick={handleFormNext} disabled={loading} className="pg-btn">
+            {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Creating account…</> : <>Continue <ChevronRight className="w-4 h-4" /></>}
+          </button>
+        </Shell>
+      );
+    }
+
+    // Seller form
+    return (
+      <Shell wide>
+        <StepHeader onBack={backFromForm} activeDot={dots.form} totalDots={totalDots} />
+        <h2 className="pg-h2 mb-3">Set up your store</h2>
+        <p className="text-sm text-gray-600">We verify every seller to keep Msika trustworthy.</p>
+        <p className="text-sm text-brand-green mt-1 mb-7" style={{ fontWeight: 700 }}>Free store setup · Payout in 24h</p>
+
+        <div className="flex flex-col gap-12 mb-10">
+
+          {!alreadyAuthed && (
+            <div>
+              <SectionLabel>Your account</SectionLabel>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <InputField label="Owner's full name" value={sellerForm.name} onChange={v => setSellerForm(f => ({ ...f, name: v }))} placeholder="Tendai Moyo" icon={User} error={errors.name} required />
+                <InputField label="Email address" value={sellerForm.email} onChange={v => setSellerForm(f => ({ ...f, email: v }))} placeholder="tendai@email.com" type="email" icon={Mail} error={errors.email} required />
+                <PasswordField label="Password" value={sellerForm.password} onChange={v => setSellerForm(f => ({ ...f, password: v }))} placeholder="Min. 8 characters" error={errors.password} />
+                <InputField label="Confirm password" value={sellerForm.confirmPassword} onChange={v => setSellerForm(f => ({ ...f, confirmPassword: v }))} placeholder="Repeat password" type="password" icon={Lock} error={errors.confirmPassword} required />
+              </div>
+            </div>
+          )}
+
           <div>
-            <textarea {...p} className="pg-input" rows={3} maxLength={300} value={form.description} onChange={e => set({ description: e.target.value })} />
-            <p className="sg-hint sg-row-end"><span>What you make or sell, and why people buy from you</span><span>{form.description.length}/300</span></p>
+            <SectionLabel>Store details</SectionLabel>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputField label="Store name" value={sellerForm.businessName} onChange={v => setSellerForm(f => ({ ...f, businessName: v }))} placeholder="Mai Tendai's Fresh Produce" icon={Store} error={errors.businessName} required />
+              <SelectField label="Business type" value={sellerForm.businessType} onChange={v => setSellerForm(f => ({ ...f, businessType: v }))} options={BUSINESS_TYPES} error={errors.businessType} required placeholder="Select business type" />
+              <SelectField full label="Category" value={sellerForm.category} onChange={v => setSellerForm(f => ({ ...f, category: v }))} options={categories.map(c => c.name)} error={errors.category} required placeholder="Select a category" />
+              <div className="sm:col-span-2">
+                <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Business description *</label>
+                <textarea value={sellerForm.description} onChange={e => setSellerForm(f => ({ ...f, description: e.target.value }))} placeholder="What do you sell, and what makes your store stand out?" rows={3} maxLength={300}
+                  className={`w-full px-3 py-3 rounded-xl border-2 text-sm outline-none resize-none bg-white transition-all placeholder-gray-400 ${errors.description ? 'border-red-400' : 'border-gray-200 focus:border-brand-black'}`} />
+                <div className="flex items-center justify-between mt-0.5">
+                  <FieldError msg={errors.description} />
+                  <span className="text-xs text-gray-600 ml-auto">{sellerForm.description.length}/300</span>
+                </div>
+              </div>
+            </div>
           </div>
-        )}</Field>
-      </Card>
+
+          <div>
+            <SectionLabel>Contact & location</SectionLabel>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="min-w-0">
+                <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>WhatsApp number *</label>
+                <PhoneInput code={waCode} onCodeChange={setWaCode} number={waNumber} onNumberChange={setWaNumber} error={!!errors.whatsapp} inputClassName="rounded-xl py-3" selectClassName="rounded-xl py-3" />
+                <FieldError msg={errors.whatsapp} />
+              </div>
+              <InputField label="Business address" value={sellerForm.address} onChange={v => setSellerForm(f => ({ ...f, address: v }))} placeholder="12 Samora Machel Ave, Harare" icon={MapPin} error={errors.address} required />
+            </div>
+          </div>
+
+          <div>
+            <SectionLabel>Payout details</SectionLabel>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2 min-w-0">
+                <label className="block text-sm text-gray-700 mb-1.5" style={{ fontWeight: 600 }}>Mobile money number *</label>
+                <PhoneInput code={ecoCode} onCodeChange={setEcoCode} number={ecoNumber} onNumberChange={setEcoNumber} error={!!errors.ecocashPhone} inputClassName="rounded-xl py-3" selectClassName="rounded-xl py-3" />
+                <FieldError msg={errors.ecocashPhone} />
+              </div>
+              <InputField label="Bank name" value={sellerForm.bankName} onChange={v => setSellerForm(f => ({ ...f, bankName: v }))} placeholder="Optional" />
+              <InputField label="Account no." value={sellerForm.bankAccount} onChange={v => setSellerForm(f => ({ ...f, bankAccount: v }))} placeholder="Optional" />
+            </div>
+          </div>
+
+        </div>
+        <button onClick={handleFormNext} disabled={loading} className="pg-btn">
+          Continue <ChevronRight className="w-4 h-4" />
+        </button>
+      </Shell>
     );
   }
 
-  if (step === 'reach') {
+  // ── Branding (optional) ─────────────────────────────────────────────────
+  if (step === 'branding') {
     return (
-      <Card {...common} title="Where can buyers find you?" sub="Buyers message you on WhatsApp about orders and delivery.">
-        <PhoneField label="WhatsApp number" error={errors.wa} code={form.waCode} number={form.wa} onCode={v => set({ waCode: v })} onNumber={v => set({ wa: v })} />
-        <Field label="Shop or pick-up address" error={errors.address}>{p => <input {...p} className="pg-input" autoComplete="street-address" value={form.address} onChange={e => set({ address: e.target.value })} />}</Field>
-      </Card>
+      <Shell>
+        <StepHeader onBack={() => goTo('form')} activeDot={dots.branding} totalDots={totalDots} />
+        <h2 className="pg-h2 mb-3">Store branding</h2>
+        <p className="text-sm text-gray-600 mb-7">Optional — add a logo and banner now, or skip and add them later from settings.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <BrandingUploadBox label="Store logo" hint="Tap to add a square logo" url={logoUrl} uploading={logoUploading} onUpload={handleLogoUpload} />
+          <BrandingUploadBox label="Store banner" hint="Tap to add a wide cover photo" url={bannerUrl} uploading={bannerUploading} onUpload={handleBannerUpload} />
+        </div>
+        <button onClick={() => goTo('review')} className="pg-btn mt-7">
+          {logoUrl || bannerUrl ? <>Continue <ChevronRight className="w-4 h-4" /></> : 'Skip for now'}
+        </button>
+      </Shell>
     );
   }
 
-  if (step === 'paid') {
+  // ── Review ───────────────────────────────────────────────────────────────
+  if (step === 'review') {
+    const allAgreed = agreedTerms && agreedAge;
     return (
-      <Card {...common} title="How should we pay you?" sub="We send your money here once a buyer has their order.">
-        <PhoneField label="Mobile money number" error={errors.pay} code={form.payCode} number={form.pay} onCode={v => set({ payCode: v })} onNumber={v => set({ pay: v })} />
-        {form.wa && !form.pay && <button type="button" className="sg-link self-start text-sm" onClick={() => set({ payCode: form.waCode, pay: form.wa })}>Use my WhatsApp number</button>}
-        <Field label="Bank name" hint="optional" error={errors.bankName}>{p => <input {...p} className="pg-input" value={form.bankName} onChange={e => set({ bankName: e.target.value })} />}</Field>
-        <Field label="Account number" hint="optional" error={errors.bankAccount}>{p => <input {...p} className="pg-input" inputMode="numeric" autoComplete="off" value={form.bankAccount} onChange={e => set({ bankAccount: e.target.value })} />}</Field>
-      </Card>
+      <Shell>
+        <StepHeader onBack={() => goTo('branding')} activeDot={dots.review} totalDots={totalDots} />
+        <h2 className="pg-h2 mb-3">Review & submit</h2>
+        <p className="text-sm text-gray-600 mb-6">Confirm your details before we verify your account.</p>
+
+        <div className="pg-card p-4 mb-6">
+          {[
+            ['Store', sellerForm.businessName],
+            ['Owner', sellerForm.name],
+            ['Type', sellerForm.businessType],
+            ['Category', sellerForm.category],
+            ['Address', sellerForm.address],
+            ['Mobile money', joinPhone(ecoCode, ecoNumber)],
+            ['Branding', (logoUrl || bannerUrl) ? [logoUrl && 'Logo', bannerUrl && 'Banner'].filter(Boolean).join(' + ') : 'Not added'],
+          ].map(([k, v]) => (
+            <div key={k} className="flex items-center justify-between text-sm py-1.5">
+              <span className="text-gray-600">{k}</span>
+              <span className="text-gray-900 truncate ml-4" style={{ fontWeight: 600 }}>{v}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-3 mb-6">
+          {[
+            { id: 'terms', checked: agreedTerms, set: setAgreedTerms, text: 'I agree to the Msika Seller Terms of Service and Privacy Policy.', link: true },
+            { id: 'age', checked: agreedAge, set: setAgreedAge, text: "I confirm I'm at least 18 and the information given is accurate." },
+          ].map(({ id, checked, set, text, link }) => (
+            <label key={id} className="flex items-start gap-3 cursor-pointer group">
+              <div onClick={() => set(!checked)} className="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all cursor-pointer"
+                style={{ borderColor: checked ? 'var(--color-brand-green)' : 'var(--color-gray-300)', background: checked ? 'var(--color-brand-green)' : '#fff' }}>
+                {checked && <Check className="w-3 h-3 text-white" />}
+              </div>
+              <p className="text-sm text-gray-600 leading-relaxed" style={{ fontWeight: 500 }}>
+                {text}
+                {link && <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-brand-green ml-1 underline text-sm">View Terms</Link>}
+              </p>
+            </label>
+          ))}
+        </div>
+
+        <button
+          onClick={alreadyAuthed ? handleUpgradeSubmit : handleReviewSubmit}
+          disabled={!allAgreed || loading}
+          className="pg-btn"
+        >
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+          {loading ? 'Submitting…' : alreadyAuthed ? 'Submit Application' : 'Continue to verification'}
+        </button>
+      </Shell>
     );
   }
 
-  if (step === 'look') {
+  // ── OTP ──────────────────────────────────────────────────────────────────
+  if (step === 'otp') {
     return (
-      <Card {...common} title="Make it yours" sub="Shops with a logo are easier to remember. You can add these later too."
-        cta={editing ? 'Save' : logo || banner ? 'Continue' : 'Skip for now'}>
-        <Upload title="Logo" note="A square picture works best" url={logo} onFile={upload('logo')} />
-        <Upload title="Cover photo" note="A wide picture of your shop or products" url={banner} wide onFile={upload('banner')} />
-      </Card>
+      <Shell>
+        <div className="text-center">
+          <div className="flex items-center gap-4 mb-2">
+            <button onClick={backFromOtp} aria-label="Back" className="w-11 h-11 rounded-xl border-2 border-brand-black bg-white flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors shrink-0">
+              <ChevronLeft className="w-4 h-4 text-gray-900" />
+            </button>
+            <div className="flex gap-1.5">
+              {Array.from({ length: totalDots }, (_, i) => (
+                <div key={i} className="h-1 rounded-full" style={{ width: 28, background: i <= dots.otp ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
+              ))}
+            </div>
+          </div>
+          <div className="mx-auto w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mb-5 mt-6" style={{ border: '3px solid var(--color-brand-green)' }}>
+            <MailCheck className="w-8 h-8 text-brand-green" />
+          </div>
+          <h2 className="pg-h2 mb-2">Verify your email</h2>
+          <p className="text-sm text-gray-600 mb-1">We sent a 6-digit code to</p>
+          <p className="text-sm text-brand-green mb-6" style={{ fontWeight: 700 }}>{pendingEmail}</p>
+
+          <div className="flex items-center justify-center gap-2 mb-3">
+            {Array.from({ length: 6 }, (_, i) => (
+              <input
+                key={i} id={`onb-otp-${i}`} type="text" inputMode="numeric" maxLength={1} value={otp[i] || ''}
+                onChange={e => {
+                  const val = e.target.value.replace(/\D/g, '');
+                  const next = otp.split('');
+                  next[i] = val.slice(-1);
+                  const joined = next.join('').slice(0, 6);
+                  setOtp(joined);
+                  setOtpError('');
+                  if (val && i < 5) (document.getElementById(`onb-otp-${i + 1}`) as HTMLInputElement)?.focus();
+                }}
+                onKeyDown={e => { if (e.key === 'Backspace' && !otp[i] && i > 0) (document.getElementById(`onb-otp-${i - 1}`) as HTMLInputElement)?.focus(); }}
+                onPaste={e => {
+                  const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                  setOtp(pasted);
+                  setOtpError('');
+                  (document.getElementById(`onb-otp-${Math.min(pasted.length, 5)}`) as HTMLInputElement)?.focus();
+                  e.preventDefault();
+                }}
+                className="w-11 h-12 text-center text-h4 border-2 rounded-xl outline-none transition-all"
+                style={{ fontWeight: 800, borderColor: otpError ? 'var(--color-brand-red)' : otp[i] ? 'var(--color-brand-green)' : 'var(--color-gray-200)', background: otp[i] ? 'color-mix(in srgb, var(--color-brand-green) 4%, transparent)' : '#fafafa' }}
+              />
+            ))}
+          </div>
+          {otpError && <p className="text-sm text-red-500 mb-4">{otpError}</p>}
+          <button onClick={handleVerifyOtp} disabled={loading || otp.length !== 6} className="pg-btn w-full mb-3">
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+            {loading ? 'Verifying…' : 'Verify & Continue'}
+          </button>
+          <button onClick={handleResendEmail} disabled={resending} className="pg-btn pg-btn-line w-full mb-3">
+            {resending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+            {resending ? 'Sending…' : 'Resend code'}
+          </button>
+          <p className="text-sm text-gray-600">Didn't get it? Check your spam folder.</p>
+        </div>
+      </Shell>
     );
   }
 
-  // ── Check and send ──
-  const answers: [string, string, Step][] = [
-    ['Shop', `${form.businessName} (${form.businessType.toLowerCase()})`, 'shop'],
-    ['Sells', form.category, 'sell'],
-    ['About', form.description, 'sell'],
-    ['WhatsApp', joinPhone(form.waCode, form.wa), 'reach'],
-    ['Address', form.address, 'reach'],
-    ['Paid to', [joinPhone(form.payCode, form.pay), form.bankName && `${form.bankName} ${form.bankAccount}`].filter(Boolean).join(', '), 'paid'],
-    ['Pictures', [logo && 'Logo', banner && 'Cover photo'].filter(Boolean).join(' and ') || 'None yet', 'look'],
-  ];
+  // ── Success ──────────────────────────────────────────────────────────────
+  const buyerFirstName = buyerForm.name.split(' ')[0] || 'there';
   return (
-    <Card {...common} title="Does this look right?" onSubmit={submit} cta="Send my shop" disabled={!agreed || !adult}
-      sub={autoApproveSellers ? 'Your shop opens as soon as you send it.' : "We'll check your shop, then let you know when it's open."}>
-      <dl className="sg-answers">
-        {answers.map(([label, value, to]) => (
-          <div key={label}>
-            <dt>{label}</dt><dd>{value}</dd>
-            <button type="button" className="sg-link" aria-label={`Change ${label.toLowerCase()}`} onClick={() => { setEditing(true); setStep(to); }}>Change</button>
-          </div>
-        ))}
-      </dl>
-      <label className="sg-check"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /><span>I agree to the <Link to="/terms" target="_blank">Seller Terms and Privacy Policy</Link>.</span></label>
-      <label className="sg-check"><input type="checkbox" checked={adult} onChange={e => setAdult(e.target.checked)} /><span>I'm 18 or older, and these details are true.</span></label>
-    </Card>
+    <Shell>
+      <div className="text-center">
+        <div className="mx-auto w-16 h-16 rounded-full bg-brand-green flex items-center justify-center mb-6">
+          <Check className="w-8 h-8 text-white" />
+        </div>
+        <h2 className="pg-h2 mb-2">
+          {role === 'seller' ? "You're verified!" : `Welcome, ${buyerFirstName}!`}
+        </h2>
+        <p className="text-sm text-gray-600 mb-8 leading-relaxed">
+          {role === 'seller'
+            ? 'Your store is under review. Once approved, you can start listing products for buyers across Zimbabwe.'
+            : 'Your account is ready. Start browsing listings from sellers in your community.'}
+        </p>
+        <button
+          onClick={() => navigate(role === 'seller' ? '/seller-dashboard?tab=profile' : '/shop')}
+          className="pg-btn w-full"
+        >
+          {role === 'seller' ? 'Go to my dashboard' : 'Start browsing'}
+        </button>
+      </div>
+    </Shell>
   );
 }
