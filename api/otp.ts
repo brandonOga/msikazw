@@ -12,7 +12,7 @@ import { db, sendEmail } from './_server.js'
  *   { action: 'verify', email, code, name? }  logs in, creating the account if the email is new
  */
 
-const NEEDED = ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'SENDGRID_API_KEY', 'SENDGRID_FROM', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']
+const NEEDED = ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'RESEND_API_KEY', 'EMAIL_FROM', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']
 
 const sendCode = (to: string, code: string) => sendEmail({
   to,

@@ -62,20 +62,21 @@ export const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 export async function sendEmail({ to, subject, html, text }: { to: string; subject: string; html: string; text?: string }) {
-  const { SENDGRID_API_KEY, SENDGRID_FROM } = process.env
-  if (!SENDGRID_API_KEY || !SENDGRID_FROM) throw new Error('SENDGRID_API_KEY or SENDGRID_FROM is not set')
-  const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
+  const { RESEND_API_KEY, EMAIL_FROM } = process.env
+  if (!RESEND_API_KEY || !EMAIL_FROM) throw new Error('RESEND_API_KEY or EMAIL_FROM is not set')
+  const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${SENDGRID_API_KEY}`, 'Content-Type': 'application/json' },
+    // Resend refuses requests that don't name a user agent
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json', 'User-Agent': 'msika/1.0' },
     body: JSON.stringify({
-      personalizations: [{ to: [{ email: to }] }],
-      from: { email: SENDGRID_FROM, name: 'Msika' },
+      from: `Msika <${EMAIL_FROM}>`,
+      to,
       subject: subject.replace(/\s+/g, ' ').slice(0, 200),
-      // SendGrid wants plain text first
-      content: [...(text ? [{ type: 'text/plain', value: text }] : []), { type: 'text/html', value: html }],
+      html,
+      ...(text && { text }),
     }),
   })
-  if (!res.ok) throw new Error(`SendGrid ${res.status}: ${await res.text()}`)
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`)
 }
 
 /** For emails that follow something already done: a failure is logged, not shown as if that thing failed. */

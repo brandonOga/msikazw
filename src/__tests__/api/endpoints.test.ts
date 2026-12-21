@@ -60,7 +60,7 @@ async function call(handler: any, as: string | null, body: Row = {}, method = 'P
 }
 
 beforeEach(() => {
-  Object.assign(process.env, { SUPABASE_URL: 'https://x.test', SUPABASE_SERVICE_ROLE_KEY: 'k', SENDGRID_API_KEY: 'k', SENDGRID_FROM: 'hello@example.test' })
+  Object.assign(process.env, { SUPABASE_URL: 'https://x.test', SUPABASE_SERVICE_ROLE_KEY: 'k', RESEND_API_KEY: 'k', EMAIL_FROM: 'hello@example.test' })
   deleted = []; mail = []; mailWorks = true
   tables = {
     profiles: [{ id: 'admin', role: 'admin' }, { id: 'buyer', role: 'buyer' }, { id: 'seller', role: 'buyer' }],
@@ -72,7 +72,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async (_url: string, init: any) => {
     const b = JSON.parse(init.body)
     if (!mailWorks) return new Response('no', { status: 401 })
-    mail.push({ to: b.personalizations[0].to[0].email, subject: b.subject, html: b.content.at(-1).value })
+    mail.push({ to: b.to, subject: b.subject, html: b.html })
     return new Response(null, { status: 202 })
   }))
 })

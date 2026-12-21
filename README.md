@@ -49,11 +49,11 @@ Define the following environment variables:
 | `VITE_SUPABASE_URL` | Frontend | Your Supabase project URL (from Settings → API). |
 | `VITE_SUPABASE_ANON_KEY` | Frontend | Your Supabase public anonymous key. |
 | `VITE_ACCESS_PASSCODE` | Frontend | *(Optional)* Custom passcode for unauthorized domain access (defaults to `kawerifytech2026`). |
-| `SENDGRID_API_KEY` | Serverless API | Your SendGrid API key with Mail Send permissions. |
-| `SENDGRID_FROM` | Serverless API | The verified sender email registered in SendGrid. |
+| `RESEND_API_KEY` | Serverless API | Your Resend API key, with sending access. |
+| `EMAIL_FROM` | Serverless API | The address emails come from, on a domain verified in Resend. |
 | `DELIVERY_API_KEY` | Serverless API | Delivery provider integration key. |
 | `DELIVERY_WEBHOOK_SECRET` | Serverless API | Secret to verify delivery webhook payloads. |
-| `EMAIL_WEBHOOK_SECRET` | Serverless API | Secret to verify inbound SendGrid webhook events. |
+| `EMAIL_WEBHOOK_SECRET` | Serverless API | Secret to verify inbound email webhook events. |
 | `SENTRY_DSN` | Frontend | Sentry DSN key for client error tracking. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Serverless API | Supabase service role key (keep secret, server-side only). |
 
