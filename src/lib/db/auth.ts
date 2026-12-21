@@ -1,33 +1,9 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
 import type { UserRole } from '../../app/context/StoreContext';
 
-export interface SignUpParams {
-  email: string;
-  password: string;
-  name?: string;
-  phone?: string;
-  role: 'buyer' | 'seller';
-}
-
 export interface SignInParams {
   email: string;
   password: string;
-}
-
-export async function signUp({ email, password, name, phone, role }: SignUpParams) {
-  if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase not configured — running in offline mode') };
-  }
-
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { name, phone, role },
-    },
-  });
-
-  return { data, error };
 }
 
 export async function signIn({ email, password }: SignInParams) {
@@ -63,25 +39,25 @@ export async function getProfile(userId: string) {
   return data as { id: string; name: string; phone: string | null; role: UserRole; location: string | null; preferred_payment: string | null };
 }
 
-export async function resendConfirmationEmail(email: string): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured) return { error: 'Supabase not configured' };
-  const { error } = await supabase.auth.resend({ type: 'signup', email });
-  return { error: error ? error.message : null };
+async function postOtp(body: Record<string, string>): Promise<{ error: string | null; exists?: boolean }> {
+  try {
+    const res = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (res.ok) return { error: null };
+    const data = await res.json().catch(() => null) as { error?: string } | null;
+    return { error: data?.error || "Sign-up isn't available right now. Please try again later.", exists: res.status === 409 };
+  } catch {
+    return { error: "We couldn't reach Msika. Check your connection and try again." };
+  }
 }
 
-export async function verifyEmailOtp(
-  email: string,
-  token: string,
-): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured) return { error: null }; // offline — skip
+/** Emails a 6-digit code (Better Auth, see api/otp.ts). Without Supabase there is nothing to send. */
+export async function sendSignUpCode(email: string): Promise<{ error: string | null }> {
+  return isSupabaseConfigured ? postOtp({ action: 'send', email }) : { error: null };
+}
 
-  const { error } = await supabase.auth.verifyOtp({
-    email,
-    token,
-    type: 'signup',
-  });
-
-  return { error: error ? error.message : null };
+/** Checks the code and, if it is right, creates the account. Sign in afterwards. */
+export async function createAccountWithCode(p: { email: string; code: string; password: string; name: string; phone: string }) {
+  return postOtp({ action: 'verify', ...p });
 }
 
 export async function requestPasswordReset(email: string): Promise<{ error: string | null }> {

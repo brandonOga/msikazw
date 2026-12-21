@@ -193,8 +193,7 @@ interface StoreContextType {
   sellerDbId: string | null;  // UUID of the seller record in the sellers table
   login: (role: UserRole, name?: string, phone?: string, email?: string) => void;
   loginWithEmail: (email: string, password: string, role: 'buyer' | 'seller') => Promise<{ error: string | null }>;
-  signUpWithEmail: (params: { email: string; password: string; name?: string; phone?: string; role: 'buyer' | 'seller' }) => Promise<{ error: string | null; needsEmailConfirmation: boolean }>;
-  verifyEmailOtp: (email: string, token: string) => Promise<{ error: string | null }>;
+  signUpWithCode: (p: { email: string; code: string; password: string; name: string; phone: string }) => Promise<{ error: string | null; exists?: boolean }>;
   logout: () => void;
   updateProfile: (data: Partial<User>) => void;
 
@@ -590,53 +589,22 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     return { error: null };
   };
 
-  const signUpWithEmail = async (params: {
-    email: string; password: string; name?: string; phone?: string; role: 'buyer' | 'seller';
-  }): Promise<{ error: string | null; needsEmailConfirmation: boolean }> => {
+  /** Creates the account once the emailed code checks out, then signs in to it. */
+  const signUpWithCode = async (p: { email: string; code: string; password: string; name: string; phone: string }): Promise<{ error: string | null; exists?: boolean }> => {
     if (!isSupabaseConfigured) {
-      login(params.role, params.name, params.phone || '', params.email);
-      return { error: null, needsEmailConfirmation: false };
+      login('buyer', p.name, p.phone, p.email);
+      return { error: null };
     }
-
-    const { data, error } = await authDb.signUp(params);
-    if (error) return { error: error.message, needsEmailConfirmation: false };
-
-    // If session is null after signup, Supabase requires email confirmation
-    const needsEmailConfirmation = !data?.session;
-    return { error: null, needsEmailConfirmation };
-  };
-
-  const verifyEmailOtp = async (email: string, token: string): Promise<{ error: string | null }> => {
-    const result = await authDb.verifyEmailOtp(email, token);
-    if (result.error) return result;
-
-    // Don't rely on the onAuthStateChange listener alone to populate `user` —
-    // it fires asynchronously and callers (e.g. Onboarding submitting the
-    // seller application right after OTP verification) need `user` set
-    // before they proceed, or they silently skip the Supabase write.
-    const { data: { user: authUser } } = await supabase.auth.getUser();
-    if (authUser) {
-      const profile = await authDb.getProfile(authUser.id);
-      if (profile) {
-        const u: User = {
-          id: profile.id,
-          name: profile.name,
-          phone: profile.phone || '',
-          email: authUser.email,
-          role: profile.role,
-          location: profile.location || undefined,
-          preferredPayment: profile.preferred_payment || undefined,
-        };
-        setUser(u);
-        save('user', u);
-      }
-    }
-
-    return result;
+    const made = await authDb.createAccountWithCode(p);
+    if (made.error) return made;
+    const { error } = await loginWithEmail(p.email, p.password, 'buyer');
+    // The account is there, so sending them round again would only say "already exists"
+    return error ? { error: 'Your account is ready, but we could not sign you in. Log in to carry on.', exists: true } : { error: null };
   };
 
   const logout = () => {
     localStorage.removeItem('msika_addresses');
+    localStorage.removeItem('msika_seller_draft');
     setUser(null);
     save('user', null);
     setIsCartOpen(false);
@@ -858,6 +826,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   // ── Seller onboarding ──────────────────────────────────────────────────────
 
   const submitSellerApplication = async (app: Omit<SellerApplication, 'referenceNumber' | 'submittedAt'>) => {
+    let approved = false; // true straight away when the dashboard auto-approves sellers
     let referenceNumber = `MSK-S${Date.now().toString().slice(-6)}`;
 
     // Read the auth session directly instead of the `user` state closure —
@@ -880,6 +849,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
 
       setSellerDbId(seller.id as string);
       save('sellerDbId', seller.id as string);
+      approved = (seller as { status?: string }).status === 'approved';
     }
 
     const application: SellerApplication = {
@@ -888,8 +858,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       submittedAt: new Date().toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
     };
     setSellerApplication(application);
-    setOnboardingStatus('pending');
-    addNotification({ type: 'system', title: 'Application Received', body: `Your seller application ${referenceNumber} is under review.` });
+    setOnboardingStatus(approved ? 'approved' : 'pending');
+    if (!approved) addNotification({ type: 'system', title: 'Application Received', body: `Your seller application ${referenceNumber} is under review.` });
 
     // Trigger transactional email via serverless endpoint (non-blocking)
     try {
@@ -1015,7 +985,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <StoreContext.Provider value={{
-      user, authLoading, sellerDbId, login, loginWithEmail, signUpWithEmail, verifyEmailOtp, logout, updateProfile,
+      user, authLoading, sellerDbId, login, loginWithEmail, signUpWithCode, logout, updateProfile,
       cart, addToCart, updateQuantity, removeFromCart, clearCart, cartTotal, cartItemsCount,
       wishlist, toggleWishlist, isWishlisted,
       recentlyViewed, addToRecentlyViewed,

@@ -839,3 +839,65 @@ $$;
 create extension if not exists pg_cron with schema extensions;
 select cron.unschedule('msika-auto-release') where exists (select 1 from cron.job where jobname = 'msika-auto-release');
 select cron.schedule('msika-auto-release', '15 * * * *', $$select public.auto_release_orders()$$);
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- Migration: sign-up codes (Better Auth)
+-- Better Auth sends and checks the emailed code; accounts stay in auth.users.
+-- These tables sit in their own schema, which the public API does not serve,
+-- and the public roles get no access to it. Only api/otp.ts uses them.
+-- Safe to run more than once.
+-- ═════════════════════════════════════════════════════════════════════════════
+create schema if not exists better_auth;
+revoke all on schema better_auth from public, anon, authenticated;
+
+create table if not exists better_auth."user" (
+  "id"            text primary key,
+  "name"          text not null,
+  "email"         text not null unique,
+  "emailVerified" boolean not null,
+  "image"         text,
+  "createdAt"     timestamptz not null default now(),
+  "updatedAt"     timestamptz not null default now()
+);
+create table if not exists better_auth."session" (
+  "id"        text primary key,
+  "expiresAt" timestamptz not null,
+  "token"     text not null unique,
+  "createdAt" timestamptz not null default now(),
+  "updatedAt" timestamptz not null,
+  "ipAddress" text,
+  "userAgent" text,
+  "userId"    text not null references better_auth."user"("id") on delete cascade
+);
+create index if not exists "session_userId_idx" on better_auth."session" ("userId");
+create table if not exists better_auth."account" (
+  "id"                    text primary key,
+  "accountId"             text not null,
+  "providerId"            text not null,
+  "userId"                text not null references better_auth."user"("id") on delete cascade,
+  "accessToken"           text,
+  "refreshToken"          text,
+  "idToken"               text,
+  "accessTokenExpiresAt"  timestamptz,
+  "refreshTokenExpiresAt" timestamptz,
+  "scope"                 text,
+  "password"              text,
+  "createdAt"             timestamptz not null default now(),
+  "updatedAt"             timestamptz not null
+);
+create index if not exists "account_userId_idx" on better_auth."account" ("userId");
+create table if not exists better_auth."verification" (
+  "id"         text primary key,
+  "identifier" text not null,
+  "value"      text not null,
+  "expiresAt"  timestamptz not null,
+  "createdAt"  timestamptz not null default now(),
+  "updatedAt"  timestamptz not null default now()
+);
+create index if not exists "verification_identifier_idx" on better_auth."verification" ("identifier");
+create table if not exists better_auth."rateLimit" (
+  "id"          text primary key,
+  "key"         text not null unique,
+  "count"       integer not null,
+  "lastRequest" bigint not null
+);
