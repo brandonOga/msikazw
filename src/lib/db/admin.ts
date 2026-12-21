@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
+import { notify } from '../api';
 import type { SellerApplicationData, SellerApplicationStatus, Dispute, DisputeStatus } from '../../app/data/mockData';
 
 // ── Seller Applications ───────────────────────────────────────────────────────
@@ -54,7 +55,7 @@ export async function updateSellerApplicationStatus(
   if (error) { console.error('[admin] updateSellerApplicationStatus:', error); return; }
 
   if (status === 'approved' && seller?.user_id) {
-    const { error: roleError } = await supabase.from('profiles').update({ role: 'seller' }).eq('id', seller.user_id);
+    const { error: roleError } = await supabase.from('profiles').update({ role: 'seller' }).eq('id', seller.user_id).eq('role', 'buyer');
     if (roleError) console.error('[admin] failed to grant seller role:', roleError);
   }
 
@@ -64,12 +65,7 @@ export async function updateSellerApplicationStatus(
   if (status === 'approved' || status === 'rejected') {
     const endpoint = status === 'approved' ? '/api/admin/approve-seller' : '/api/admin/reject-seller';
     const body = status === 'approved' ? { sellerId: id, reviewNotes } : { sellerId: id, reason: reviewNotes };
-    fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    }).then(res => { if (!res.ok) console.warn(`[admin] ${endpoint} email step failed:`, res.status); })
-      .catch(err => console.warn(`[admin] ${endpoint} email step unreachable:`, err));
+    notify(endpoint, body);
   }
 }
 

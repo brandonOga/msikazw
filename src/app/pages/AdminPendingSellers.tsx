@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { callApi } from '../../lib/api'
 
 type PendingSeller = {
   id: string
@@ -17,8 +18,9 @@ export function AdminPendingSellers() {
   const load = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/admin/list-pending-sellers')
+      const res = await callApi('/api/admin/list-pending-sellers')
       const json = await res.json()
+      if (!res.ok) throw new Error(json.error)
       setSellers(json.sellers || [])
     } catch (e) {
       toast.error('Failed to load pending sellers')
@@ -30,7 +32,7 @@ export function AdminPendingSellers() {
 
   const reNotify = async (s: PendingSeller) => {
     try {
-      const res = await fetch('/api/notify-admins-new-seller', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ businessName: s.business_name, referenceNumber: s.reference_no || s.id }) })
+      const res = await callApi('/api/notify-admins-new-seller', { sellerId: s.id })
       const j = await res.json()
       if (res.ok) {
         toast.success('Re-notified admins')
@@ -45,7 +47,7 @@ export function AdminPendingSellers() {
 
   const approve = async (s: PendingSeller) => {
     try {
-      const res = await fetch('/api/admin/approve-seller', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sellerId: s.id }) })
+      const res = await callApi('/api/admin/approve-seller', { sellerId: s.id })
       const j = await res.json()
       if (res.ok) {
         toast.success('Seller approved')
@@ -61,7 +63,7 @@ export function AdminPendingSellers() {
   const reject = async (s: PendingSeller) => {
     const reason = window.prompt('Optional rejection reason') || ''
     try {
-      const res = await fetch('/api/admin/reject-seller', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sellerId: s.id, reason }) })
+      const res = await callApi('/api/admin/reject-seller', { sellerId: s.id, reason })
       const j = await res.json()
       if (res.ok) {
         toast('Seller rejected')

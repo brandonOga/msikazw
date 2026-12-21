@@ -33,7 +33,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   } else if (eventType === 'spamreport' || eventType === 'unsubscribe') {
     const email: string = event?.email || ''
     console.warn(`[email-webhook] Unsubscribe/spam report for ${email}`)
-    // TODO: record unsubscribe in DB and honour in sendTransactionalEmail
+    // TODO: record unsubscribe in DB and honour in sendEmail (api/_server.ts)
   }
 
   res.status(200).json({ received: true })

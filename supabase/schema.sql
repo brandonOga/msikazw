@@ -40,7 +40,7 @@ begin
     new.id,
     coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
     new.raw_user_meta_data->>'phone',
-    coalesce(new.raw_user_meta_data->>'role', 'buyer')
+    'buyer' -- never from sign-up details, which anyone can fill in
   );
   return new;
 end;
@@ -901,3 +901,118 @@ create table if not exists better_auth."rateLimit" (
   "count"       integer not null,
   "lastRequest" bigint not null
 );
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- Migration: lock roles and shop approval
+-- Run this block once in the Supabase SQL editor. Safe to run again.
+-- People could make themselves admins (at sign-up or by editing their own
+-- profile), and sellers could approve their own shop. Row rules can't protect
+-- single columns, so these triggers do: for anyone who isn't an admin, changes
+-- to the columns below are quietly ignored. The server and this SQL editor
+-- aren't affected.
+-- ═════════════════════════════════════════════════════════════════════════════
+
+-- The dashboard already uses these
+alter table public.profiles
+  add column if not exists email text,
+  add column if not exists status text default 'active',
+  add column if not exists admin_role text;
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+$$;
+
+-- Without this, "Remove admin" and the Users list in the dashboard only reach
+-- the admin's own profile, because changing a row needs permission to see it
+drop policy if exists "Admin can view all profiles" on public.profiles;
+create policy "Admin can view all profiles"
+  on public.profiles for select using (public.is_admin());
+
+-- Everyone starts as a buyer, whatever the sign-up details say
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, name, phone, email, role)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    new.raw_user_meta_data->>'phone',
+    new.email,
+    'buyer'
+  );
+  return new;
+end;
+$$;
+
+-- Not "security definer": current_user has to be whoever is really asking
+create or replace function public.protect_profile_fields()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user not in ('anon', 'authenticated') or public.is_admin() then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    new.role := 'buyer';
+    new.status := 'active';
+    new.admin_role := null;
+    new.email := auth.jwt() ->> 'email';
+    return new;
+  end if;
+  -- The site marks someone a seller once their shop is approved
+  if new.role is distinct from old.role and not (
+    old.role = 'buyer' and new.role = 'seller' and exists (
+      select 1 from public.sellers s where s.user_id = old.id and s.status in ('approved', 'suspended'))
+  ) then
+    new.role := old.role;
+  end if;
+  new.status := old.status;
+  new.admin_role := old.admin_role;
+  new.email := old.email;
+  return new;
+end;
+$$;
+
+drop trigger if exists a_protect_profile_fields on public.profiles;
+create trigger a_protect_profile_fields
+  before insert or update on public.profiles
+  for each row execute procedure public.protect_profile_fields();
+
+create or replace function public.protect_seller_fields()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user not in ('anon', 'authenticated') or public.is_admin() then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    new.status := 'pending';
+    new.verified := false;
+    new.rating := 0;
+    new.review_count := 0;
+    new.followers := 0;
+    new.approved_at := null;
+    new.review_notes := null;
+    new.notify_attempts := 0;
+    new.notified_at := null;
+    return new;
+  end if;
+  new.user_id := old.user_id;
+  new.status := old.status;
+  new.verified := old.verified;
+  new.rating := old.rating;
+  new.review_count := old.review_count;
+  new.followers := old.followers;
+  new.reference_no := old.reference_no;
+  new.approved_at := old.approved_at;
+  new.review_notes := old.review_notes;
+  new.notify_attempts := old.notify_attempts;
+  new.notified_at := old.notified_at;
+  return new;
+end;
+$$;
+
+-- Triggers run in name order: this one goes before the auto-approve setting's
+drop trigger if exists a_protect_seller_fields on public.sellers;
+create trigger a_protect_seller_fields
+  before insert or update on public.sellers
+  for each row execute procedure public.protect_seller_fields();
