@@ -82,7 +82,7 @@ export function SellerProductEdit() {
   const categories = useCategories();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user, sellerDbId, onboardingStatus, addSellerProduct, updateSellerProduct } = useStore();
+  const { user, sellerDbId, onboardingStatus, sellerProducts, addSellerProduct, updateSellerProduct } = useStore();
   const isEdit = !!id;
 
   const [loading, setLoading] = useState(isEdit);
@@ -112,7 +112,9 @@ export function SellerProductEdit() {
   // Load existing product when editing
   useEffect(() => {
     if (!isEdit) return;
-    fetchProductById(id!).then(product => {
+    // Offline there is no database: the shop's products are kept in this browser
+    const load = isSupabaseConfigured ? fetchProductById(id!) : Promise.resolve(sellerProducts.find(p => p.id === id) ?? null);
+    load.then(product => {
       if (product) {
         setForm({
           name: product.name,
@@ -230,6 +232,17 @@ export function SellerProductEdit() {
       return;
     }
 
+    if (!isSupabaseConfigured) {
+      // Offline: save to this browser only
+      const shopName = sellerProducts[0]?.sellerName ?? '';
+      if (isEdit) updateSellerProduct(id!, payload);
+      else addSellerProduct({ ...payload, sellerId, sellerName: shopName, rating: 0, reviews: [], reviewCount: 0 });
+      toast.success(isEdit ? 'Product saved' : 'Product added to your store');
+      setSaving(false);
+      if (!isEdit) navigate('/seller-dashboard?tab=products');
+      return;
+    }
+
     if (isEdit) {
       const updated = await updateProduct(id!, payload);
       if (updated) {
@@ -264,26 +277,28 @@ export function SellerProductEdit() {
     <div className="min-h-screen bg-white">
       {/* ── Top bar ── */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
-              onClick={() => navigate('/seller-dashboard')}
-              className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors border-none bg-transparent text-gray-500"
+              onClick={() => navigate('/seller-dashboard?tab=products')}
+              aria-label="Back to products"
+              className="shrink-0 p-1.5 rounded-lg hover:bg-gray-100 transition-colors border-none bg-transparent text-gray-500"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             {/* Breadcrumb */}
-            <div className="flex items-center gap-1.5 text-sm">
-              <button onClick={() => navigate('/seller-dashboard')} className="text-gray-500 hover:text-gray-600 border-none bg-transparent p-0 cursor-pointer">
+            {/* On phones only the page name shows: the arrow already goes back */}
+            <div className="flex items-center gap-1.5 text-sm min-w-0">
+              <button onClick={() => navigate('/seller-dashboard?tab=products')} className="hidden sm:inline text-gray-500 hover:text-gray-600 border-none bg-transparent p-0 cursor-pointer">
                 Products
               </button>
-              <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
-              <span className="font-semibold text-gray-900">{isEdit ? (form.name || 'Edit product') : 'Add product'}</span>
+              <ChevronRight className="hidden sm:block shrink-0 w-3.5 h-3.5 text-gray-300" aria-hidden="true" />
+              <span className="font-semibold text-gray-900 truncate">{isEdit ? (form.name || 'Edit product') : 'Add product'}</span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => navigate('/seller-dashboard')}
+              onClick={() => navigate('/seller-dashboard?tab=products')}
               className="pg-btn pg-btn-line pg-btn-sm"
             >
               Discard
