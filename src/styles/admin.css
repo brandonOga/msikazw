@@ -18,7 +18,7 @@
 
 .ad-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .ad-toolbar-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.ad-select { width: auto; min-height: 44px; padding-block: 0; border-radius: 99px; font-size: var(--text-sm); }
+.ad-select { width: auto; min-height: 44px; padding-block: 0; border-radius: 12px; font-size: var(--text-sm); }
 @media (max-width: 640px) { .ad-toolbar-end, .ad-select { width: 100%; } }
 
 .ad-tabs { display: flex; gap: 4px; max-width: 100%; padding: 4px; overflow-x: auto; border-radius: 14px; background: var(--color-gray-100); }
