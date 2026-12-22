@@ -4,6 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { Shield, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { slotKey } from '../../lib/session';
 
 function FieldError({ msg }: { msg?: string }) {
   if (!msg) return null;
@@ -11,7 +12,7 @@ function FieldError({ msg }: { msg?: string }) {
 }
 
 export const AdminLogin = () => {
-  const { loginWithEmail, login, user, authLoading } = useStore();
+  const { loginWithEmail, login, logout, user, authLoading } = useStore();
   const navigate = useNavigate();
 
   const [email,        setEmail]        = useState('');
@@ -56,10 +57,12 @@ export const AdminLogin = () => {
 
     // Check role after login
     setTimeout(() => {
-      const stored = JSON.parse(localStorage.getItem('msika_user') || 'null');
+      const stored = JSON.parse(localStorage.getItem(slotKey('user')) || 'null');
       if (stored?.role === 'admin') {
         navigate('/admin-dashboard', { replace: true });
       } else {
+        // Don't leave a non-admin signed in to the admin area
+        logout();
         toast.error('Access denied', { description: 'This account does not have admin privileges.' });
       }
     }, 300);

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { slotKey } from '../../lib/session';
 import { useNavigate } from 'react-router';
 import { ChevronDown, LogOut, LayoutDashboard, Store, Bell, ShoppingBag } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -35,7 +36,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
 
   const handleLogout = () => {
     logout();
-    localStorage.removeItem('msika_user');
+    localStorage.removeItem(slotKey('user'));
     localStorage.removeItem('sellerDbId');
     navigate(role === 'admin' ? '/admin/login' : '/login', { replace: true });
   };

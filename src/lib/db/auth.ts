@@ -17,7 +17,9 @@ export async function signIn({ email, password }: SignInParams) {
 
 export async function signOut() {
   if (!isSupabaseConfigured) return;
-  await supabase.auth.signOut();
+  // Only this browser's login, so the same person stays signed in elsewhere,
+  // including the other login on this browser (see session.ts)
+  await supabase.auth.signOut({ scope: 'local' });
 }
 
 export async function getSession() {

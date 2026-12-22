@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { slotKey } from '../../lib/session';
 import { Product } from '../data/mockData';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import * as authDb from '../../lib/db/auth';
@@ -142,7 +143,7 @@ export interface Notification {
 
 function load<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(`msika_${key}`);
+    const raw = localStorage.getItem(slotKey(key));
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -151,7 +152,7 @@ function load<T>(key: string, fallback: T): T {
 
 function save<T>(key: string, value: T) {
   try {
-    localStorage.setItem(`msika_${key}`, JSON.stringify(value));
+    localStorage.setItem(slotKey(key), JSON.stringify(value));
   } catch {
     // storage quota exceeded — fail silently
   }
