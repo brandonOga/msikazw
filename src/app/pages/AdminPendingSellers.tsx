@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { callApi } from '../../lib/api'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import * as adminDb from '../../lib/db/admin'
 
 type PendingSeller = {
   id: string
@@ -17,6 +19,15 @@ export function AdminPendingSellers() {
 
   const load = async () => {
     setLoading(true)
+    // Without Supabase the server endpoints aren't there: use the sample data
+    if (!isSupabaseConfigured) {
+      const apps = await adminDb.fetchSellerApplications()
+      setSellers(apps.filter(a => a.status === 'pending').map(a => ({
+        id: a.id, business_name: a.businessName, reference_no: a.id, created_at: a.submittedIso || '', email: a.email,
+      })))
+      setLoading(false)
+      return
+    }
     try {
       const res = await callApi('/api/admin/list-pending-sellers')
       const json = await res.json()
@@ -46,6 +57,11 @@ export function AdminPendingSellers() {
   }
 
   const approve = async (s: PendingSeller) => {
+    if (!isSupabaseConfigured) {
+      await adminDb.updateSellerApplicationStatus(s.id, 'approved')
+      toast.success('Seller approved')
+      return load()
+    }
     try {
       const res = await callApi('/api/admin/approve-seller', { sellerId: s.id })
       const j = await res.json()
@@ -62,6 +78,11 @@ export function AdminPendingSellers() {
 
   const reject = async (s: PendingSeller) => {
     const reason = window.prompt('Optional rejection reason') || ''
+    if (!isSupabaseConfigured) {
+      await adminDb.updateSellerApplicationStatus(s.id, 'rejected', reason || undefined)
+      toast('Seller rejected')
+      return load()
+    }
     try {
       const res = await callApi('/api/admin/reject-seller', { sellerId: s.id, reason })
       const j = await res.json()

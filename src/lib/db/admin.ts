@@ -1,11 +1,15 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
 import { notify } from '../api';
 import type { SellerApplicationData, SellerApplicationStatus, Dispute, DisputeStatus } from '../../app/data/mockData';
+import { changeLocalAdmin, loadLocalAdmin, loadLocalSeed } from '../localSeed';
+
+// Without Supabase, everything here comes from the sample data in local/seed.ts
+// (see localSeed.ts). On any other machine that file is missing and lists are empty.
 
 // ── Seller Applications ───────────────────────────────────────────────────────
 
 export async function fetchSellerApplications(): Promise<SellerApplicationData[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return (await loadLocalAdmin()).applications;
 
   const { data, error } = await supabase
     .from('sellers')
@@ -46,7 +50,10 @@ export async function updateSellerApplicationStatus(
   status: SellerApplicationStatus,
   reviewNotes?: string,
 ) {
-  if (!isSupabaseConfigured) return;
+  if (!isSupabaseConfigured) {
+    changeLocalAdmin(c => { c.applications[id] = { status, ...(reviewNotes && { reviewNotes }) }; });
+    return;
+  }
 
   // The actual status change (and, on approval, the role bump) happens
   // directly against Supabase under RLS — this must not depend on the
@@ -84,7 +91,15 @@ export interface PlatformStats {
 }
 
 export async function fetchPlatformStats(): Promise<PlatformStats> {
-  if (!isSupabaseConfigured) return { totalOrders: 0, totalRevenue: 0, activeListings: 0, approvedSellers: 0 };
+  if (!isSupabaseConfigured) {
+    const [{ orders, applications }, { products }] = await Promise.all([loadLocalAdmin(), loadLocalSeed()]);
+    return {
+      totalOrders: orders.length,
+      totalRevenue: orders.reduce((sum, o) => sum + o.amount, 0),
+      activeListings: products.filter(p => p.inStock).length,
+      approvedSellers: applications.filter(a => a.status === 'approved').length,
+    };
+  }
 
   const [ordersRes, productsRes, sellersRes] = await Promise.all([
     supabase.from('orders').select('total', { count: 'exact' }),
@@ -106,7 +121,7 @@ export async function fetchPlatformStats(): Promise<PlatformStats> {
 // ── Disputes ─────────────────────────────────────────────────────────────────
 
 export async function fetchDisputes(): Promise<Dispute[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return (await loadLocalAdmin()).disputes;
 
   const { data, error } = await supabase
     .from('disputes')
@@ -134,7 +149,16 @@ export async function updateDisputeStatus(
   status: DisputeStatus,
   resolution?: string,
 ) {
-  if (!isSupabaseConfigured) return;
+  if (!isSupabaseConfigured) {
+    const done = ['resolved_buyer', 'resolved_seller', 'closed'].includes(status);
+    changeLocalAdmin(c => {
+      c.disputes[id] = {
+        status, ...(resolution && { resolution }),
+        ...(done && { resolvedAt: new Date().toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }) }),
+      };
+    });
+    return;
+  }
 
   const update: Record<string, unknown> = { status };
   if (resolution) update.resolution = resolution;
@@ -157,7 +181,7 @@ export interface AdminUser {
 }
 
 export async function fetchUsers(): Promise<AdminUser[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return (await loadLocalAdmin()).users;
 
   const { data, error } = await supabase
     .from('profiles')
@@ -180,7 +204,7 @@ export async function fetchUsers(): Promise<AdminUser[]> {
 }
 
 export async function updateUserStatus(id: string, status: 'active' | 'suspended') {
-  if (!isSupabaseConfigured) return;
+  if (!isSupabaseConfigured) { changeLocalAdmin(c => { c.users[id] = status; }); return; }
   const { error } = await supabase.from('profiles').update({ status }).eq('id', id);
   if (error) console.error('[admin] updateUserStatus:', error);
 }
@@ -195,7 +219,7 @@ export interface AdminRecord {
 }
 
 export async function fetchAdmins(): Promise<AdminRecord[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return (await loadLocalAdmin()).admins;
 
   const { data, error } = await supabase
     .from('profiles')
@@ -247,7 +271,7 @@ export interface AdminOrder {
 }
 
 export async function fetchOrders(): Promise<AdminOrder[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return (await loadLocalAdmin()).orders;
 
   const { data, error } = await supabase
     .from('orders')
@@ -274,7 +298,16 @@ export async function fetchOrders(): Promise<AdminOrder[]> {
 export interface DayRevenue { label: string; value: number }
 
 export async function fetchWeeklyGMV(): Promise<DayRevenue[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) {
+    const { orders } = await loadLocalAdmin();
+    return Array.from({ length: 7 }, (_, k) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - k));
+      const dateStr = d.toISOString().slice(0, 10);
+      const value = orders.filter(o => o.createdIso.slice(0, 10) === dateStr).reduce((s, o) => s + o.amount, 0);
+      return { label: d.toLocaleDateString('en', { weekday: 'short' }), value };
+    });
+  }
 
   const now = new Date();
   const since = new Date(now);

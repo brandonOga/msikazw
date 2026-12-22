@@ -139,7 +139,7 @@ export function AdminOverview({
         action={<Link to="/" target="_blank" className="pg-btn pg-btn-sm"><ExternalLink /> View the site</Link>} />
 
       {!isSupabaseConfigured && (
-        <p className="ad-banner"><Info aria-hidden="true" /> This is a local preview without a database. Categories, products and enquiries work and are saved in this browser only. Sellers, users, orders and disputes appear once Supabase is connected.</p>
+        <p className="ad-banner"><Info aria-hidden="true" /> This is a local preview without a database. Everything here is sample data, and changes are saved in this browser only.</p>
       )}
 
       <div className="ad-kpis">

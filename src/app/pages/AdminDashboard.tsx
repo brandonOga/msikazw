@@ -18,7 +18,6 @@ import {
 } from '../data/mockData';
 import * as adminDb from '../../lib/db/admin';
 import type { PlatformStats, AdminUser, AdminRecord, AdminOrder } from '../../lib/db/admin';
-import { isSupabaseConfigured } from '../../lib/supabase';
 import { fetchEnquiries, type Enquiry } from '../../lib/db/enquiries';
 import { AdminProducts } from './admin/AdminProducts';
 import { AdminCategories } from './admin/AdminCategories';
@@ -214,7 +213,6 @@ export const AdminDashboard = () => {
 
   const loadAll = useCallback(async () => {
     setEnquiries(await fetchEnquiries());
-    if (!isSupabaseConfigured) { setLoading(false); return; }
     setLoading(true);
     const results = await Promise.allSettled([
       adminDb.fetchSellerApplications(),

@@ -63,7 +63,15 @@ export async function submitEnquiry(e: NewEnquiry): Promise<string | null> {
 }
 
 export async function fetchEnquiries(): Promise<Enquiry[]> {
-  if (!isSupabaseConfigured) return readLocal();
+  if (!isSupabaseConfigured) {
+    // The first time, start from the sample messages in local/seed.ts
+    if (localStorage.getItem(LOCAL_KEY) === null) {
+      const { loadLocalAdmin } = await import('../localSeed');
+      const { enquiries } = await loadLocalAdmin();
+      if (enquiries.length) writeLocal(enquiries);
+    }
+    return readLocal();
+  }
   const { data, error } = await supabase.from('enquiries').select('*').order('created_at', { ascending: false });
   if (error) { console.error('[enquiries] fetch:', error.message); return []; }
   return (data || []).map(fromRow);
