@@ -11,7 +11,7 @@ import {
   LayoutGrid, List, CheckCircle2,
   MoreVertical, Eye, Camera, MapPin, Phone, MessageCircle,
   Globe, Store, Star, BadgeCheck, ImageIcon, Upload,
-} from 'lucide-react';
+XCircle, } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer,
@@ -766,6 +766,7 @@ export function SellerDashboard() {
   const [fulfillmentOrder, setFulfillmentOrder] = useState<TrackOrderData | null>(null);
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
   const sellerPending = onboardingStatus === 'pending';
+  const sellerRejected = onboardingStatus === 'rejected';
   const sellerApproved = onboardingStatus === 'approved';
 
   // Persistent order status overrides (Pending → Processing → Delivered flow)
@@ -1051,7 +1052,23 @@ export function SellerDashboard() {
             </div>
           )}
 
-          {!!todo?.length && (tab === 'overview' || tab === 'profile') && (
+          {sellerRejected && (
+            <div role="status" className="mb-5 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#991B1B] flex items-start gap-3">
+              <XCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-semibold">Your seller application wasn't approved</p>
+                <p className="mt-1 text-[#7F1D1D]">
+                  {sellerApplication?.reviewNotes
+                    ? <>Our team said: <q>{sellerApplication.reviewNotes}</q></>
+                    : 'Our team couldn’t approve your shop this time.'}
+                  {' '}Your shop isn't live, and you can't list products. You can still shop on Msika as usual.
+                </p>
+                <button type="button" onClick={() => navigate('/contact')} className="mt-3 font-semibold underline underline-offset-2">Talk to us about applying again</button>
+              </div>
+            </div>
+          )}
+
+          {!sellerRejected && !!todo?.length && (tab === 'overview' || tab === 'profile') && (
             <div className="pg-card mb-6 p-6">
               <h2 className="pg-h3">Finish setting up your shop</h2>
               <p className="text-sm text-gray-600 mt-1 mb-4">Shops with these filled in are easier for buyers to trust.</p>
@@ -1120,9 +1137,9 @@ export function SellerDashboard() {
                 <div className="pg-card p-5 flex flex-col gap-3">
                   <h3 className="pg-h3">Quick Actions</h3>
                   {[
-                    { label: sellerApproved ? 'Add Product' : 'Awaiting approval', icon: Plus, action: () => {
+                    { label: sellerApproved ? 'Add Product' : sellerRejected ? 'Not approved' : 'Awaiting approval', icon: Plus, action: () => {
                       if (!sellerApproved) {
-                        toast.error('You can only add products after your seller application is approved.');
+                        toast.error(sellerRejected ? "Your seller application wasn't approved, so you can't add products." : 'You can only add products after your seller application is approved.');
                       } else {
                         navigate('/seller/products/new');
                       }
@@ -1608,7 +1625,7 @@ export function SellerDashboard() {
                     <div>
                       <p className="text-gray-900" style={{ fontWeight: 800, fontSize: 'var(--text-lg)' }}>{settingsName || user?.name}</p>
                       <p className="text-gray-600 flex items-center gap-1" style={{ fontSize: 'var(--text-xs)' }}>
-                        {sellerPending ? 'Waiting for approval' : <><BadgeCheck className="w-3.5 h-3.5 text-brand-green" /> Verified seller</>}
+                        {sellerPending ? 'Waiting for approval' : sellerRejected ? 'Not approved' : <><BadgeCheck className="w-3.5 h-3.5 text-brand-green" /> Verified seller</>}
                       </p>
                     </div>
                     <div className="ml-auto flex items-center gap-4 text-center">

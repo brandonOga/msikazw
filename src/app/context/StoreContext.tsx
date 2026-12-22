@@ -93,6 +93,8 @@ export interface SellerApplication {
   submittedAt: string;
   logoUrl?: string;
   bannerUrl?: string;
+  /** Why the team didn't approve it, when they said */
+  reviewNotes?: string;
 }
 
 export interface User {
@@ -379,6 +381,21 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       setOnboardingStatus(status);
       save('onboardingStatus', status);
     }
+    // A rejected applicant sees the reason on their dashboard
+    if (status === 'rejected') {
+      const row = seller as Record<string, unknown>;
+      setSellerApplication(prev => ({
+        referenceNumber: (row.reference_no as string) ?? prev?.referenceNumber ?? '',
+        businessName: (row.business_name as string) ?? prev?.businessName ?? '',
+        category: (row.category as string) ?? '',
+        whatsapp: (row.whatsapp as string) ?? '',
+        city: (row.city as string) ?? '',
+        description: (row.description as string) ?? undefined,
+        submittedAt: (row.created_at as string) ?? prev?.submittedAt ?? '',
+        ...prev,
+        reviewNotes: (row.review_notes as string) || undefined,
+      }));
+    }
 
     // Load their products
     const prods = await productsDb.fetchProducts({ sellerId: seller.id as string });
@@ -441,6 +458,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
           } else if (newStatus === 'rejected') {
             setOnboardingStatus('rejected');
             save('onboardingStatus', 'rejected');
+            const reviewNotes = ((payload.new as Record<string, unknown>).review_notes as string) || undefined;
+            setSellerApplication(prev => prev ? { ...prev, reviewNotes } : prev);
             toast.error('Application not approved', {
               description: 'Your seller application was not approved. Please check your email for details.',
               duration: 8000,
