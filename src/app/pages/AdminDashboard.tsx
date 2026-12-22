@@ -11,7 +11,9 @@ import {
 import { Link } from 'react-router';
 import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
-import { ADMIN_HEADER_H } from '../AdminLayout';
+import { AccountBar, SideProfile } from '../components/BuyerBar';
+import { MsikaLogo } from '../components/MsikaLogo';
+import '../../styles/buyer.css';
 import {
   SellerApplicationData, SellerApplicationStatus,
   Dispute, DisputeStatus,
@@ -177,6 +179,8 @@ export const AdminDashboard = () => {
   const [disputeResolution, setDisputeResolution] = useState('');
 
   // Settings: a draft of the saved values, so nothing changes until Save
+  // Phone menu: the sidebar slides in
+  const [menuOpen, setMenuOpen] = useState(false);
   const savedSettings = useSiteSettings();
   const [maintenance,     setMaintenance]     = useState(savedSettings.maintenance);
   const [autoApprove,     setAutoApprove]     = useState(savedSettings.autoApproveSellers);
@@ -368,28 +372,24 @@ export const AdminDashboard = () => {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="by">
 
-      {/* ── Phone menu ── */}
-      <div className="md:hidden ad-mnav">
-        <select className="pg-input" value={view} onChange={e => navTo(e.target.value as AdminView)} aria-label="Dashboard section">
-          {NAV_GROUPS.map(g => (
-            <optgroup key={g.title || 'start'} label={g.title || 'Start'}>
-              {g.items.map(n => <option key={n.id} value={n.id}>{n.label}{waiting[n.id] ? ` (${waiting[n.id]})` : ''}</option>)}
-            </optgroup>
-          ))}
-        </select>
-      </div>
-
-      {/* ── Desktop menu ── */}
-      <aside className="hidden md:flex fixed left-0 w-64 bg-white border-r border-gray-200 z-40 flex-col"
-        style={{ top: ADMIN_HEADER_H, height: `calc(100vh - ${ADMIN_HEADER_H}px)` }}>
-        <nav className="p-4 overflow-y-auto flex-1" aria-label="Dashboard">
+      {/* ── Menu: the same frame as the buyer and seller dashboards (buyer.css).
+           On phones it slides in from the menu button in the bar. ── */}
+      {menuOpen && <div className="by-scrim" onClick={() => setMenuOpen(false)} />}
+      <aside className={`by-side${menuOpen ? ' is-open' : ''}`}>
+        <Link to="/" className="by-logo" aria-label="Msika home"><MsikaLogo size="md" /></Link>
+        <button type="button" onClick={() => setMenuOpen(false)} className="by-side-close" aria-label="Close the menu"><X aria-hidden="true" /></button>
+        <SideProfile picture={user.avatar} name={user.name} detail={user.email}
+          status={savedSettings.maintenance ? 'Shop in maintenance mode' : 'Shop is live'}
+          tone={savedSettings.maintenance ? 'wait' : 'live'}
+          link={{ label: 'Settings', onClick: () => { navTo('settings'); setMenuOpen(false); } }} />
+        <nav aria-label="Dashboard">
           {NAV_GROUPS.map(g => (
             <div key={g.title || 'start'} className="ad-nav-group">
               {g.title && <p>{g.title}</p>}
               {g.items.map(n => (
-                <button key={n.id} onClick={() => navTo(n.id)} className="ad-nav-item" aria-current={view === n.id ? 'page' : undefined}>
+                <button key={n.id} onClick={() => { navTo(n.id); setMenuOpen(false); window.scrollTo({ top: 0 }); }} className="ad-nav-item" aria-current={view === n.id ? 'page' : undefined}>
                   <n.Icon aria-hidden="true" />
                   <span>{n.label}</span>
                   {!!waiting[n.id] && <span className="ad-count" aria-label={`${waiting[n.id]} waiting`}>{waiting[n.id]}</span>}
@@ -398,13 +398,15 @@ export const AdminDashboard = () => {
             </div>
           ))}
         </nav>
-        <div className="p-4 border-t border-gray-200">
+        <div className="by-side-foot">
           <Link to="/" target="_blank" className="ad-nav-item"><ExternalLink aria-hidden="true" /><span>View the site</span></Link>
         </div>
       </aside>
 
+      <AccountBar side="admin" onMenu={() => setMenuOpen(true)} />
+
       {/* ── Main ── */}
-      <main className="ad-main md:ml-64 p-4 md:p-8 pt-6">
+      <main className="ad-main by-main no-tabs">
       <EyebrowContext.Provider value={NAV_GROUPS.find(g => g.items.some(n => n.id === view))?.title ?? ''}>
 
         {/* ── OVERVIEW ── */}

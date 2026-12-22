@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Bell, ChevronDown, ChevronRight, FileText, Info, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, Store, UserRound } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, ExternalLink, FileText, Info, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingBag, Store, UserRound } from 'lucide-react';
 import { useStore, type Notification } from '../context/StoreContext';
 import { getNotificationDestination } from '../../lib/notificationDestination';
 import { MsikaLogo } from './MsikaLogo';
+import { AdminSearch } from './AdminSearch';
 
 export const initialsOf = (name?: string) =>
   (name || '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
@@ -53,20 +54,22 @@ export function BuyerBar() {
 }
 
 /**
- * The top bar of the buyer and seller dashboards: notifications and the account menu.
+ * The top bar of the buyer, seller and admin dashboards: notifications and the account menu
+ * (and search, for admins).
  * `onMenu` adds a menu button on phones, for a sidebar that slides in.
  * `standalone` is for pages without the sidebar: the logo always shows and the bar doesn't stick.
  */
-export function AccountBar({ side, onMenu, standalone }: { side: 'buyer' | 'seller'; onMenu?: () => void; standalone?: boolean }) {
+export function AccountBar({ side, onMenu, standalone }: { side: 'buyer' | 'seller' | 'admin'; onMenu?: () => void; standalone?: boolean }) {
   const { user, logout, notifications, unreadCount, markAllRead, markNotificationRead, onboardingStatus } = useStore();
   const navigate = useNavigate();
   const hasShop = user?.role === 'seller' || onboardingStatus === 'pending' || onboardingStatus === 'approved' || onboardingStatus === 'rejected';
-  const home = side === 'seller' ? '/seller-dashboard' : '/dashboard';
+  const home = side === 'admin' ? '/admin-dashboard' : side === 'seller' ? '/seller-dashboard' : '/dashboard';
 
   return (
     <header className={`by-bar${standalone ? ' is-standalone' : ''}`}>
       {onMenu && <button type="button" className="by-bell by-menu-btn" aria-label="Open the menu" onClick={onMenu}><Menu aria-hidden="true" /></button>}
       <Link to="/" aria-label="Msika home"><MsikaLogo size="md" /></Link>
+      {side === 'admin' && <AdminSearch />}
       <div className="by-bar-end">
         <Popover label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="by-bell"
           button={<><Bell aria-hidden="true" />{unreadCount > 0 && <b>{unreadCount > 9 ? '9+' : unreadCount}</b>}</>}>
@@ -96,12 +99,19 @@ export function AccountBar({ side, onMenu, standalone }: { side: 'buyer' | 'sell
         <Popover label="Your account" className="by-acct"
           button={<>
             {user?.avatar ? <img src={user.avatar} alt="" className="by-avatar" /> : <span className="by-avatar" aria-hidden="true">{initialsOf(user?.name)}</span>}
-            <span className="by-acct-name"><b>{user?.name}</b><small>{user?.role === 'seller' ? 'Buyer and seller' : side === 'seller' ? 'Applying to sell' : 'Buyer'}</small></span>
+            <span className="by-acct-name"><b>{user?.name}</b><small>{side === 'admin' ? 'Admin' : user?.role === 'seller' ? 'Buyer and seller' : side === 'seller' ? 'Applying to sell' : 'Buyer'}</small></span>
             <ChevronDown aria-hidden="true" />
           </>}>
           {close => (
             <div className="by-menu">
               <div className="by-menu-head"><b>{user?.name}</b><small>{user?.email}</small></div>
+              {side === 'admin' ? (
+                <ul onClick={close}>
+                  <li><Link to="/admin-dashboard"><LayoutDashboard aria-hidden="true" /> Dashboard</Link></li>
+                  <li><Link to="/admin-dashboard?tab=settings"><Settings aria-hidden="true" /> Settings</Link></li>
+                  <li><Link to="/" target="_blank"><ExternalLink aria-hidden="true" /> View the site</Link></li>
+                </ul>
+              ) : (
               <ul onClick={close}>
                 {/* The same menu on both dashboards; the one you're on comes first */}
                 {side === 'seller' && <li><Link to="/seller-dashboard"><Store aria-hidden="true" /> My shop</Link></li>}
@@ -110,8 +120,9 @@ export function AccountBar({ side, onMenu, standalone }: { side: 'buyer' | 'sell
                 {side === 'buyer' && <li><Link to={hasShop ? '/seller-dashboard' : '/seller-onboarding'}><Store aria-hidden="true" /> {hasShop ? 'My shop' : 'Open a shop'}</Link></li>}
                 <li><Link to="/shop"><ShoppingBag aria-hidden="true" /> Keep shopping</Link></li>
               </ul>
+              )}
               <ul>
-                <li><button type="button" onClick={() => { logout(); navigate('/', { replace: true }); }}><LogOut aria-hidden="true" /> Log out</button></li>
+                <li><button type="button" onClick={() => { logout(); navigate(side === 'admin' ? '/admin/login' : '/', { replace: true }); }}><LogOut aria-hidden="true" /> Log out</button></li>
               </ul>
             </div>
           )}

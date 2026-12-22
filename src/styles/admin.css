@@ -11,7 +11,6 @@
 .ad-count { flex: none; min-width: 22px; padding: 2px 7px; border-radius: 99px; background: var(--color-brand-red); color: #fff; font-size: var(--text-xs); font-weight: 700; text-align: center; }
 
 /* Phone menu: one dropdown instead of a long row of tabs */
-.ad-mnav { position: sticky; top: 0; z-index: 20; padding: 12px 16px; border-bottom: 1px solid var(--color-gray-200); background: #fff; }
 
 /* Section heading */
 .ad-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
