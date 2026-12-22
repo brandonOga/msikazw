@@ -1060,3 +1060,8 @@ update public.sellers set address = null, ecocash_phone = null, bank_name = null
 -- Only the buyer and admins can read "profiles". Safe to run again.
 alter table public.profiles
   add column if not exists address text;
+
+-- A policy made by hand in Supabase let every signed-in user read every
+-- profile, including phone numbers and addresses. Users read their own row
+-- and admins read all through the policies above; nothing else needs it.
+drop policy if exists "Authenticated users can read all profiles" on public.profiles;
