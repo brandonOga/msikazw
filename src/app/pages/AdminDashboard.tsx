@@ -11,7 +11,7 @@ import {
 import { Link } from 'react-router';
 import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
-import { AccountBar, SideProfile } from '../components/BuyerBar';
+import { AccountBar } from '../components/BuyerBar';
 import { MsikaLogo } from '../components/MsikaLogo';
 import '../../styles/buyer.css';
 import {
@@ -380,10 +380,6 @@ export const AdminDashboard = () => {
       <aside className={`by-side${menuOpen ? ' is-open' : ''}`}>
         <Link to="/" className="by-logo" aria-label="Msika home"><MsikaLogo size="md" /></Link>
         <button type="button" onClick={() => setMenuOpen(false)} className="by-side-close" aria-label="Close the menu"><X aria-hidden="true" /></button>
-        <SideProfile picture={user.avatar} name={user.name} detail={user.email}
-          status={savedSettings.maintenance ? 'Shop in maintenance mode' : 'Shop is live'}
-          tone={savedSettings.maintenance ? 'wait' : 'live'}
-          link={{ label: 'Settings', onClick: () => { navTo('settings'); setMenuOpen(false); } }} />
         <nav aria-label="Dashboard">
           {NAV_GROUPS.map(g => (
             <div key={g.title || 'start'} className="ad-nav-group">
