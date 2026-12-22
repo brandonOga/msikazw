@@ -12,7 +12,7 @@ function FieldError({ msg }: { msg?: string }) {
 }
 
 export const AdminLogin = () => {
-  const { loginWithEmail, login, logout, user, authLoading } = useStore();
+  const { loginWithEmail, login, loginAsLocalAccount, logout, user, authLoading } = useStore();
   const navigate = useNavigate();
 
   const [email,        setEmail]        = useState('');
@@ -41,7 +41,8 @@ export const AdminLogin = () => {
     // Local development without Supabase has no accounts to check, so any
     // email and password opens the dashboard. Never happens in a real build.
     if (import.meta.env.DEV && !isSupabaseConfigured) {
-      login('admin', 'Local admin', '', email);
+      // A sample admin from local/seed.ts if the email is one, otherwise "Local admin"
+      if (!(await loginAsLocalAccount(email, 'admin'))) login('admin', 'Local admin', '', email);
       navigate('/admin-dashboard', { replace: true });
       return;
     }

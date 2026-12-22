@@ -3,7 +3,7 @@ import type { AdminOrder, AdminRecord, AdminUser } from './db/admin';
 import type { Enquiry } from './db/enquiries';
 import type { SellerOrderItem } from './db/orders';
 import type { SellerPrivate } from './db/sellers';
-import type { Notification, QuotationRequest, UserRole } from '../app/context/StoreContext';
+import type { CartItem, Notification, OnboardingStatus, PlacedOrder, PreOrder, QuotationRequest, SellerApplication, UserRole } from '../app/context/StoreContext';
 import { withAutoFlags } from './productBadge';
 
 interface LocalSeed {
@@ -21,10 +21,24 @@ interface LocalSeed {
   notifications?: Partial<Record<UserRole, Notification[]>>;
 }
 
-/** A sample person you can sign in as offline, by email (any 6-digit code works). */
+/** A sample person you can sign in as offline, by email (any 6-digit code works), with everything they see. */
 export interface LocalAccount {
   id: string; email: string; name: string; role: UserRole; phone: string; location: string;
+  address?: string;
+  preferredPayment?: string;
+  // Buyers
+  orders?: PlacedOrder[];
+  quotations?: QuotationRequest[];
+  preOrders?: PreOrder[];
+  wishlist?: string[];
+  recentlyViewed?: string[];
+  cart?: CartItem[];
+  reviews?: Record<string, { user: string; rating: number; comment: string; date: string }[]>;
+  // Shop owners and people applying to sell
   shopId?: string;
+  onboardingStatus?: OnboardingStatus;
+  application?: SellerApplication;
+  notifications?: Notification[];
 }
 
 // Optional sample data for local development. `local/seed.ts` is git-ignored, so

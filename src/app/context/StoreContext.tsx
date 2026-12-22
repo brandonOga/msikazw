@@ -189,6 +189,8 @@ interface StoreContextType {
   authLoading: boolean;
   sellerDbId: string | null;  // UUID of the seller record in the sellers table
   login: (role: UserRole, name?: string, phone?: string, email?: string) => void;
+  /** Offline only: signs in as a sample person from local/seed.ts. Null if the email isn't one, or isn't that role. */
+  loginAsLocalAccount: (email: string, role?: UserRole) => Promise<{ id: string; role: UserRole } | null>;
   loginWithEmail: (email: string, password: string, role: 'buyer' | 'seller') => Promise<{ error: string | null }>;
   loginWithCode: (p: { email: string; code: string; name?: string }) => Promise<{ error: string | null; isNew?: boolean; id?: string; role?: UserRole }>;
   logout: () => void;
@@ -562,23 +564,36 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     if (!isSupabaseConfigured) localSeed.loadLocalNotifications(role).then(setNotifications);
   };
 
-  /** Offline only: signs in as a sample person from local/seed.ts, if the email is one of theirs. */
-  const loginAsLocalAccount = async (email: string) => {
+  /** Offline only: signs in as a sample person from local/seed.ts, with everything they'd see. */
+  const loginAsLocalAccount = async (email: string, role?: UserRole) => {
+    if (isSupabaseConfigured) return null;
     const a = await localSeed.findLocalAccount(email);
-    if (!a) return null;
-    const u: User = { id: a.id, name: a.name, phone: a.phone, email: a.email, role: a.role, location: a.location };
+    if (!a || (role && a.role !== role)) return null;
+    const u: User = {
+      id: a.id, name: a.name, phone: a.phone, email: a.email, role: a.role, location: a.location,
+      address: a.address, preferredPayment: a.preferredPayment,
+    };
     setUser(u);
     save('user', u);
     setIsCartOpen(false);
-    setNotifications(await localSeed.loadLocalNotifications(a.role));
+    // Replace, not merge, so switching between sample people never mixes their data
+    setNotifications(a.notifications ?? await localSeed.loadLocalNotifications(a.role));
+    setPlacedOrders(a.orders ?? []);
+    setQuotations(a.quotations ?? []);
+    setPreOrders(a.preOrders ?? []);
+    setWishlist(a.wishlist ?? []);
+    setRecentlyViewed(a.recentlyViewed ?? []);
+    setCart(a.cart ?? []);
+    setProductReviews(a.reviews ?? {});
+    setOnboardingStatus(a.onboardingStatus ?? 'none');
+    setSellerApplication(a.application ?? null);
+    setSellerDbId(a.shopId ?? null);
+    save('sellerDbId', a.shopId ?? null);
     if (a.shopId) {
-      setSellerDbId(a.shopId);
-      save('sellerDbId', a.shopId);
-      setOnboardingStatus('approved');
       const { products } = await localSeed.loadLocalSeed();
       setSellerProducts(products.filter(p => p.sellerId === a.shopId));
-    }
-    return a;
+    } else setSellerProducts([]);
+    return { id: a.id, role: a.role };
   };
 
   // With a password: admins only
@@ -968,7 +983,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <StoreContext.Provider value={{
-      user, authLoading, sellerDbId, login, loginWithEmail, loginWithCode, logout, updateProfile,
+      user, authLoading, sellerDbId, login, loginAsLocalAccount, loginWithEmail, loginWithCode, logout, updateProfile,
       cart, addToCart, updateQuantity, removeFromCart, clearCart, cartTotal, cartItemsCount,
       wishlist, toggleWishlist, isWishlisted,
       recentlyViewed, addToRecentlyViewed,
