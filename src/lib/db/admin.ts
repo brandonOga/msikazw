@@ -125,46 +125,84 @@ export async function fetchDisputes(): Promise<Dispute[]> {
 
   const { data, error } = await supabase
     .from('disputes')
-    .select('*, profiles(name), orders(total)')
+    .select('*, profiles(name), orders(total, order_items(seller_name))')
     .order('created_at', { ascending: false });
 
   if (error) { console.error('[admin] fetchDisputes:', error); return []; }
 
-  return (data || []).map(row => ({
-    id:          row.id as string,
-    orderId:     row.order_id as string,
-    buyerName:   (row.profiles as { name: string } | null)?.name || 'Unknown',
-    sellerName:  'Unknown',
-    reason:      row.reason as Dispute['reason'],
-    description: (row.description as string) || '',
-    status:      (row.status as DisputeStatus) || 'open',
-    createdAt:   new Date(row.created_at as string).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
-    createdIso:  row.created_at as string,
-    amount:      Number((row.orders as { total: number } | null)?.total) || 0,
-  }));
+  const day = (iso: string) => new Date(iso).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' });
+  return (data || []).map(row => {
+    const order = row.orders as { total: number; order_items?: { seller_name: string | null }[] } | null;
+    // Disputes settled before the buyer/seller split were saved as plain "resolved"
+    const status = row.status === 'resolved' ? 'closed' : (row.status as DisputeStatus) || 'open';
+    return {
+      id:          row.id as string,
+      orderId:     row.order_id as string,
+      buyerName:   (row.profiles as { name: string } | null)?.name || 'Unknown',
+      sellerName:  order?.order_items?.find(i => i.seller_name)?.seller_name || 'Unknown',
+      reason:      row.reason as Dispute['reason'],
+      description: (row.description as string) || '',
+      status,
+      resolution:  (row.resolution as string) || undefined,
+      resolvedAt:  row.resolved_at ? day(row.resolved_at as string) : undefined,
+      createdAt:   day(row.created_at as string),
+      createdIso:  row.created_at as string,
+      amount:      Number(order?.total) || 0,
+    };
+  });
 }
 
+/** What settling a dispute does to its order: the seller is paid, or the order is cancelled for a refund. */
+export function orderAfterDispute(status: DisputeStatus): { status?: string; escrowStatus?: string } | null {
+  if (status === 'resolved_seller') return { escrowStatus: 'released' };
+  if (status === 'resolved_buyer') return { status: 'cancelled' };
+  return null;
+}
+
+/** Saves a dispute's status and decision, and moves its order's money. Returns an error message, or null. */
 export async function updateDisputeStatus(
   id: string,
   status: DisputeStatus,
   resolution?: string,
-) {
+  orderId?: string,
+): Promise<string | null> {
+  const done = ['resolved_buyer', 'resolved_seller', 'closed'].includes(status);
+  const order = orderAfterDispute(status);
+
   if (!isSupabaseConfigured) {
-    const done = ['resolved_buyer', 'resolved_seller', 'closed'].includes(status);
     changeLocalAdmin(c => {
       c.disputes[id] = {
         status, ...(resolution && { resolution }),
         ...(done && { resolvedAt: new Date().toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }) }),
       };
+      if (order && orderId) c.orders = { ...c.orders, [orderId]: { ...c.orders?.[orderId], ...order } };
     });
-    return;
+    return null;
   }
 
-  const update: Record<string, unknown> = { status };
+  const update: Record<string, unknown> = { status, resolved_at: done ? new Date().toISOString() : null };
   if (resolution) update.resolution = resolution;
 
-  const { error } = await supabase.from('disputes').update(update).eq('id', id);
-  if (error) console.error('[admin] updateDisputeStatus:', error);
+  // .select() so a change the database quietly refused (no permission) shows up as an error
+  const { data, error } = await supabase.from('disputes').update(update).eq('id', id).select('id');
+  if (error) {
+    console.error('[admin] updateDisputeStatus:', error);
+    return error.code === '23514'
+      ? 'The database doesn\'t accept this status yet. Run the "settling disputes" migration in supabase/schema.sql.'
+      : error.message;
+  }
+  if (!data?.length) return 'You don\'t have permission to change this dispute.';
+
+  if (order && orderId) {
+    const { error: orderError } = await supabase.from('orders')
+      .update({ ...(order.status && { status: order.status }), ...(order.escrowStatus && { escrow_status: order.escrowStatus }) })
+      .eq('id', orderId);
+    if (orderError) {
+      console.error('[admin] updateDisputeStatus order:', orderError);
+      return `The dispute is settled, but the order wasn't updated: ${orderError.message}`;
+    }
+  }
+  return null;
 }
 
 // ── Users ─────────────────────────────────────────────────────────────────────

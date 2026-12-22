@@ -290,7 +290,7 @@ create table if not exists public.disputes (
   reason      text not null,
   description text,
   status      text not null default 'open'
-                check (status in ('open','under_review','resolved','closed')),
+                check (status in ('open','under_review','resolved','resolved_buyer','resolved_seller','closed')),
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -1078,9 +1078,20 @@ create policy "Admin can update orders"
 drop policy if exists "Admin can view all order items" on public.order_items;
 create policy "Admin can view all order items"
   on public.order_items for select using (public.is_admin());
-drop policy if exists "Admin can view all disputes" on public.disputes;
-create policy "Admin can view all disputes"
+-- Same names as the dispute policies already on the live database, so this replaces them
+drop policy if exists "Admins can view all disputes" on public.disputes;
+create policy "Admins can view all disputes"
   on public.disputes for select using (public.is_admin());
-drop policy if exists "Admin can update disputes" on public.disputes;
-create policy "Admin can update disputes"
+drop policy if exists "Admins can update any dispute" on public.disputes;
+create policy "Admins can update any dispute"
   on public.disputes for update using (public.is_admin()) with check (public.is_admin());
+
+-- ── Migration: settling disputes ─────────────────────────────────────────────
+-- The dashboard settles a dispute for the buyer (refund) or for the seller
+-- (payment released). The old check only allowed "resolved", so settling failed.
+-- "resolved" stays allowed for any old rows. Safe to run again.
+alter table public.disputes drop constraint if exists disputes_status_check;
+alter table public.disputes add constraint disputes_status_check
+  check (status in ('open', 'under_review', 'resolved', 'resolved_buyer', 'resolved_seller', 'closed'));
+alter table public.disputes
+  add column if not exists resolved_at timestamptz;

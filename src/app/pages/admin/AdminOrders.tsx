@@ -31,7 +31,7 @@ const moneyStatus = (s: string) => MONEY[s] ?? { label: s.replace(/_/g, ' '), to
 const HELD = ['payment_confirmed', 'funds_held', 'in_transit', 'delivery_confirmed'];
 
 /** How far the money has got: paid, held, delivered, paid to the seller. */
-function MoneySteps({ o }: { o: AdminOrder }) {
+function MoneySteps({ o, refunded }: { o: AdminOrder; refunded?: boolean }) {
   const order = ['awaiting_payment', 'payment_confirmed', 'funds_held', 'in_transit', 'delivery_confirmed', 'released'];
   const at = o.escrowStatus === 'disputed' ? 2 : order.indexOf(o.escrowStatus);
   const delivered = o.status === 'delivered' || at >= 4;
@@ -39,7 +39,9 @@ function MoneySteps({ o }: { o: AdminOrder }) {
     { label: 'Buyer paid', done: at >= 1 },
     { label: 'Msika holds the money', done: at >= 2 },
     { label: 'Order delivered', done: delivered },
-    o.escrowStatus === 'disputed'
+    refunded
+      ? { label: 'Refunded to the buyer', done: true }
+      : o.escrowStatus === 'disputed'
       ? { label: 'Disputed: held until you settle it', bad: true }
       : { label: 'Paid to the seller', done: at >= 5 },
   ];
@@ -83,8 +85,12 @@ export function AdminOrders({ orders, disputes, onOpenSeller, onOpenDispute }: {
     { id: 'placed', label: 'Placed', hideSm: true, sort: o => o.createdIso, cell: o => o.createdAt },
     { id: 'amount', label: 'Amount', align: 'end', sort: o => o.amount, cell: o => <b className="text-brand-black">{money(o.amount)}</b> },
     { id: 'status', label: 'Delivery', sort: o => o.status, cell: o => <Pill tone={orderStatus(o.status).tone}>{orderStatus(o.status).label}</Pill> },
-    { id: 'money', label: 'Money', hideSm: true, sort: o => o.escrowStatus, cell: o => <Pill tone={moneyStatus(o.escrowStatus).tone}>{moneyStatus(o.escrowStatus).label}</Pill> },
+    { id: 'money', label: 'Money', hideSm: true, sort: o => o.escrowStatus, cell: o => <Pill tone={money_(o).tone}>{money_(o).label}</Pill> },
   ];
+
+  // A dispute settled for the buyer leaves the money "disputed": it went back to them
+  const refunded = (o: AdminOrder) => o.escrowStatus === 'disputed' && disputes.some(d => d.orderId === o.id && d.status === 'resolved_buyer');
+  const money_ = (o: AdminOrder) => refunded(o) ? { label: 'Refunded to buyer', tone: 'grey' as PillTone } : moneyStatus(o.escrowStatus);
 
   const open = orders.find(o => o.id === openId) ?? null;
   const steps = usePanelSteps(rows, o => o.id, openId, setOpen);
@@ -114,15 +120,16 @@ export function AdminOrders({ orders, disputes, onOpenSeller, onOpenDispute }: {
         <Panel title={open.product ?? `Order ${open.id.slice(0, 8)}`} onClose={() => setOpen(null)} {...steps}
           picture={open.productImage ? <img src={open.productImage} alt="" /> : <i aria-hidden="true"><ShoppingBag /></i>}
           sub={<>Order {open.id} · {open.createdIso ? fmtDate(open.createdIso) : open.createdAt}</>}
-          status={<><Pill tone={orderStatus(open.status).tone}>{orderStatus(open.status).label}</Pill><Pill tone={moneyStatus(open.escrowStatus).tone}>{moneyStatus(open.escrowStatus).label}</Pill></>}
+          status={<><Pill tone={orderStatus(open.status).tone}>{orderStatus(open.status).label}</Pill><Pill tone={money_(open).tone}>{money_(open).label}</Pill></>}
           contact={open.buyerPhone && <>
             <ContactLink href={`tel:${open.buyerPhone}`} Icon={Phone} label="Call buyer" />
             <ContactLink href={whatsappLink(open.buyerPhone)} Icon={MessageCircle} label="WhatsApp buyer" external />
           </>}>
 
           {dispute && (
-            <div className="ad-callout ad-callout-red"><AlertTriangle aria-hidden="true" />
-              <span><b>The buyer opened a dispute.</b>The money stays held until you settle it.{' '}
+            <div className={`ad-callout ${['open', 'under_review'].includes(dispute.status) ? 'ad-callout-red' : 'ad-callout-grey'}`}><AlertTriangle aria-hidden="true" />
+              <span><b>{['open', 'under_review'].includes(dispute.status) ? 'The buyer opened a dispute.' : dispute.status === 'resolved_buyer' ? 'Dispute settled: the buyer was refunded.' : 'Dispute settled.'}</b>
+                {['open', 'under_review'].includes(dispute.status) ? 'The money stays held until you settle it.' : dispute.resolution}{' '}
                 <button type="button" className="underline font-semibold" onClick={() => onOpenDispute(dispute.id)}>Open the dispute</button></span>
             </div>
           )}
@@ -138,7 +145,7 @@ export function AdminOrders({ orders, disputes, onOpenSeller, onOpenDispute }: {
             </div>
           </PanelSection>
 
-          <PanelSection title="Where the money is"><MoneySteps o={open} /></PanelSection>
+          <PanelSection title="Where the money is"><MoneySteps o={open} refunded={refunded(open)} /></PanelSection>
 
           <PanelSection title="Details">
             <Facts items={[

@@ -184,12 +184,19 @@ export const AdminDashboard = () => {
   };
 
   const updateDisputeStatus = async (id: string, status: DisputeStatus, resolution?: string) => {
+    const orderId = disputes.find(d => d.id === id)?.orderId;
+    const err = await adminDb.updateDisputeStatus(id, status, resolution, orderId);
+    if (err) { toast.error('Dispute not saved', { description: err }); return false; }
     setDisputes(prev => prev.map(d => d.id === id ? {
       ...d, status, resolution: resolution || d.resolution,
       resolvedAt: ['resolved_buyer', 'resolved_seller', 'closed'].includes(status)
         ? new Date().toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }) : d.resolvedAt,
     } : d));
-    await adminDb.updateDisputeStatus(id, status, resolution);
+    // Paying the seller releases the money; refunding the buyer cancels the order
+    const change = adminDb.orderAfterDispute(status);
+    if (change && orderId) setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...change } : o));
+    toast.success({ resolved_buyer: 'Buyer refunded', resolved_seller: 'Seller paid', under_review: 'Marked as looking into it', open: 'Reopened', closed: 'Closed' }[status]);
+    return true;
   };
 
   const handleAddAdmin = async () => {

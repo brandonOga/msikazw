@@ -100,6 +100,8 @@ export interface LocalAdmin {
 interface LocalAdminChanges {
   applications: Record<string, { status: SellerApplicationStatus; reviewNotes?: string }>;
   disputes: Record<string, { status: DisputeStatus; resolution?: string; resolvedAt?: string }>;
+  /** Orders whose money moved when a dispute was settled */
+  orders?: Record<string, { status?: string; escrowStatus?: string }>;
   users: Record<string, AdminUser['status']>;
 }
 
@@ -127,7 +129,7 @@ export async function loadLocalAdmin(): Promise<LocalAdmin> {
     applications: (seed?.adminApplications ?? []).map(a => ({ ...a, ...c.applications[a.id] })),
     users: (seed?.adminUsers ?? []).map(u => ({ ...u, status: c.users[u.id] ?? u.status })),
     admins: seed?.adminAdmins ?? [],
-    orders: seed?.adminOrders ?? [],
+    orders: (seed?.adminOrders ?? []).map(o => ({ ...o, ...c.orders?.[o.id] })),
     disputes: (seed?.adminDisputes ?? []).map(d => ({ ...d, ...c.disputes[d.id] })),
     enquiries: seed?.adminEnquiries ?? [],
   };

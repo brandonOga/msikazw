@@ -24,7 +24,7 @@ const isOpen = (d: Dispute) => d.status === 'open' || d.status === 'under_review
 export function AdminDisputes({ disputes, orders, onStatus, onOpenOrder }: {
   disputes: Dispute[];
   orders: AdminOrder[];
-  onStatus: (id: string, status: DisputeStatus, resolution?: string) => Promise<void>;
+  onStatus: (id: string, status: DisputeStatus, resolution?: string) => Promise<boolean>;
   onOpenOrder: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<'open' | 'settled' | 'all'>(disputes.some(isOpen) ? 'open' : 'all');
@@ -70,11 +70,12 @@ export function AdminDisputes({ disputes, orders, onStatus, onOpenOrder }: {
 
 function DisputePanel({ d, order, steps, onClose, onStatus, onOpenOrder }: {
   d: Dispute; order?: AdminOrder; steps: ReturnType<typeof usePanelSteps>;
-  onClose: () => void; onStatus: (s: DisputeStatus, resolution?: string) => Promise<void>; onOpenOrder: (id: string) => void;
+  onClose: () => void; onStatus: (s: DisputeStatus, resolution?: string) => Promise<boolean>; onOpenOrder: (id: string) => void;
 }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<DisputeStatus | null>(null);
-  const act = async (s: DisputeStatus, fallback?: string) => { setBusy(s); await onStatus(s, note.trim() || fallback); setBusy(null); setNote(''); };
+  // Keeps what you typed if the save fails
+  const act = async (s: DisputeStatus, fallback?: string) => { setBusy(s); const ok = await onStatus(s, note.trim() || fallback); setBusy(null); if (ok) setNote(''); };
   const waited = daysSince(d.createdIso);
 
   return (
