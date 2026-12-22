@@ -13,6 +13,8 @@ export interface SiteSettings {
   autoReleaseDays: number;
   /** Percentage added to each order at checkout. */
   platformFeePct: number;
+  /** ZiG for one US dollar, set by an admin. Null: use the market rate. */
+  zigRate: number | null;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -20,6 +22,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   autoApproveSellers: false,
   autoReleaseDays: 3,
   platformFeePct: 2,
+  zigRate: null,
 };
 
 const LOCAL_KEY = 'msika_settings';
@@ -51,6 +54,7 @@ function ensureLoaded() {
         autoApproveSellers: !!data.auto_approve_sellers,
         autoReleaseDays: Number(data.auto_release_days) || DEFAULT_SETTINGS.autoReleaseDays,
         platformFeePct: data.platform_fee_pct == null ? DEFAULT_SETTINGS.platformFeePct : Number(data.platform_fee_pct),
+        zigRate: data.zig_rate == null ? null : Number(data.zig_rate),
       });
     })();
   }
@@ -71,6 +75,25 @@ export async function saveSiteSettings(next: SiteSettings): Promise<string | nul
     platform_fee_pct: next.platformFeePct,
   });
   if (error) return error.message;
+  publish(next);
+  return null;
+}
+
+/** Sets the ZiG rate shoppers see, or null to go back to the market rate. Returns an error message, or null when saved. */
+export async function saveZigRate(rate: number | null): Promise<string | null> {
+  const next = { ...cache, zigRate: rate };
+  if (!isSupabaseConfigured) {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+    publish(next);
+    return null;
+  }
+  const { data, error } = await supabase.from('site_settings').update({ zig_rate: rate }).eq('id', 1).select('id');
+  if (error) {
+    return error.code === '42703' || /zig_rate/.test(error.message)
+      ? 'The database has no place for the rate yet. Run the "ZiG rate" migration in supabase/schema.sql.'
+      : error.message;
+  }
+  if (!data?.length) return 'You don\'t have permission to change settings.';
   publish(next);
   return null;
 }

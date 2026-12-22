@@ -9,6 +9,7 @@ import * as productsDb from '../../lib/db/products';
 import * as quotationsDb from '../../lib/db/quotations';
 import * as localSeed from '../../lib/localSeed';
 import { fetchZigRate } from '../../lib/exchange';
+import { useSiteSettings } from '../../lib/siteSettings';
 import { notify } from '../../lib/api';
 import { toast } from 'sonner';
 
@@ -295,7 +296,14 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   // ── Live ZiG exchange rate ─────────────────────────────────────────────
-  useEffect(() => { fetchZigRate().then(rate => setZigRate(rate)); }, []);
+  // An admin can fix the rate under Payouts; otherwise it follows the market
+  const { zigRate: setRate } = useSiteSettings();
+  useEffect(() => {
+    if (setRate) { setZigRate(setRate); return; }
+    let live = true;
+    fetchZigRate().then(rate => { if (live) setZigRate(rate); });
+    return () => { live = false; };
+  }, [setRate]);
 
   // ── Sync helpers ────────────────────────────────────────────────────────────
   const syncOrdersFromSupabase = useCallback(async (userId: string) => {

@@ -101,6 +101,18 @@ export interface SellerApplicationData {
   documents: string[];
   reviewNotes?: string;
   logo?: string;
+  // For the review: who applied, and whether the shop can be paid
+  referenceNo?: string;
+  businessType?: string;
+  /** The applicant's account */
+  userId?: string;
+  ownerPhone?: string;
+  ownerJoinedIso?: string;
+  /** EcoCash number for payouts */
+  payoutPhone?: string;
+  bankName?: string;
+  /** Last 4 digits only */
+  bankAccountEnd?: string;
 }
 
 // ─── Dispute Types ────────────────────────────────────────────────────

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
-  AlertTriangle, Calendar, CheckCircle2, Clock, ExternalLink, FileText, LayoutGrid, Loader2,
-  Mail, MapPin, MessageCircle, Phone, ShieldOff, Store, UserRound, XCircle,
+  AlertTriangle, Calendar, CheckCircle2, Clock, ExternalLink, FileText, Hash, Landmark, LayoutGrid, Loader2,
+  Mail, MapPin, MessageCircle, Phone, ShieldOff, ShoppingBag, Smartphone, Store, UserRound, XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Product, SellerApplicationData, SellerApplicationStatus } from '../../data/mockData';
@@ -69,6 +69,8 @@ export function AdminSellers({ applications, orders, onStatus, onOpenOrder }: {
       sales: live.reduce((s, o) => s + o.amount, 0),
       held: mine.filter(o => HELD.includes(o.escrowStatus)).reduce((s, o) => s + o.amount, 0),
       products: (products ?? []).filter(p => ownsProduct(a, p)),
+      // What the applicant has bought themselves
+      bought: orders.filter(o => o.buyer === a.sellerName),
     }];
   })), [applications, orders, products]);
 
@@ -150,8 +152,8 @@ export function AdminSellers({ applications, orders, onStatus, onOpenOrder }: {
         </Empty>} />
 
       {open && (
-        <SellerPanel key={open.id} app={open} facts={facts.get(open.id)!} productsLoading={products === null}
-          onClose={() => setOpen(null)} steps={steps} onOpenOrder={onOpenOrder}
+        <SellerPanel key={open.id} app={open} all={applications} facts={facts.get(open.id)!} productsLoading={products === null}
+          onClose={() => setOpen(null)} steps={steps} onOpenOrder={onOpenOrder} onOpenShop={setOpen}
           onStatus={async (status, notes) => {
             await onStatus(open.id, status, notes);
             toast.success({
@@ -164,21 +166,83 @@ export function AdminSellers({ applications, orders, onStatus, onOpenOrder }: {
   );
 }
 
-function SellerPanel({ app: a, facts: f, productsLoading, onClose, steps, onStatus, onOpenOrder }: {
+type Check = { tone: 'ok' | 'warn' | 'bad'; title: string; detail: React.ReactNode; reason?: string };
+const digits = (n?: string) => (n ?? '').replace(/\D/g, '').slice(-9);
+
+/** What the admin needs to know before approving, worked out from the application. */
+function reviewChecks(a: SellerApplicationData, all: SellerApplicationData[], onOpenShop: (id: string) => void): Check[] {
+  const nums = [a.whatsapp, a.phone, a.payoutPhone].map(digits).filter(n => n.length >= 7);
+  const name = a.businessName.trim().toLowerCase();
+  const twins = all.filter(o => o.id !== a.id && (
+    (a.email && o.email && o.email.toLowerCase() === a.email.toLowerCase())
+    || [o.whatsapp, o.phone, o.payoutPhone].map(digits).some(n => n.length >= 7 && nums.includes(n))
+    || o.businessName.trim().toLowerCase() === name));
+  const blocked = twins.filter(o => o.status === 'rejected' || o.status === 'suspended');
+  const joinedDays = daysSince(a.ownerJoinedIso);
+  const appliedDays = daysSince(a.submittedIso);
+  const newAccount = joinedDays !== undefined && appliedDays !== undefined && joinedDays - appliedDays < 2;
+
+  return [
+    twins.length === 0
+      ? { tone: 'ok', title: 'Not a repeat of another shop', detail: 'No other shop uses this name, email or phone number.' }
+      : {
+        tone: blocked.length ? 'bad' : 'warn',
+        title: blocked.length ? 'Matches a shop that was turned down' : 'Matches another shop',
+        detail: <>Same name, email or number as{' '}
+          {twins.map((o, i) => <span key={o.id}>{i > 0 && ', '}<button type="button" className="underline font-semibold" onClick={() => onOpenShop(o.id)}>{o.businessName}</button> ({SELLER_STATUS[o.status].label.toLowerCase()})</span>)}.
+          {blocked.some(o => o.reviewNotes) && <> Reason given then: “{blocked.find(o => o.reviewNotes)!.reviewNotes}”</>}</>,
+        reason: 'This looks like a repeat of a shop we already reviewed. If it\'s a different business, reply with proof that it\'s separate.',
+      },
+    a.whatsapp
+      ? { tone: 'ok', title: 'WhatsApp number given', detail: <>{a.whatsapp}. Message them to check they're real and reachable.</> }
+      : { tone: 'bad', title: 'No WhatsApp number', detail: 'Buyers and Msika have no way to reach them.', reason: 'We couldn\'t reach you. Please add a WhatsApp number we can contact you on.' },
+    a.payoutPhone || a.bankName
+      ? { tone: 'ok', title: 'Payout details added', detail: [a.payoutPhone && `EcoCash ${a.payoutPhone}`, a.bankName && `${a.bankName}${a.bankAccountEnd ? ` ••••${a.bankAccountEnd}` : ''}`].filter(Boolean).join(' · ') }
+      : { tone: 'warn', title: 'No payout details yet', detail: 'No EcoCash number or bank account. They can add one after approval, but they can\'t be paid until they do.' },
+    a.address
+      ? { tone: 'ok', title: 'Shop address given', detail: `${a.address}${a.city ? `, ${a.city}` : ''}` }
+      : { tone: 'warn', title: 'No shop address', detail: `Only the town: ${a.city || 'not given'}. Ask where they trade from if you need to check.`, reason: 'Please add the address you trade from, so we can confirm your business.' },
+    a.description?.trim()
+      ? { tone: 'ok', title: 'Says what they sell', detail: `“${a.description.trim()}”` }
+      : { tone: 'warn', title: 'No description', detail: 'They didn\'t say what they sell.', reason: 'Please tell us what you\'ll sell, so we can check it\'s allowed on Msika.' },
+    newAccount
+      ? { tone: 'warn', title: 'Brand-new account', detail: 'They made their account when they applied, so there\'s no history to go on yet.' }
+      : { tone: 'ok', title: 'Account has some history', detail: joinedDays !== undefined ? `On Msika since ${fmtDate(a.ownerJoinedIso!)}.` : 'Account details not available.' },
+  ];
+}
+
+const REJECT_REASONS = [
+  'We couldn\'t reach you on WhatsApp. Please check the number and apply again.',
+  'Some of what you sell isn\'t allowed on Msika.',
+  'We couldn\'t confirm your business. Please apply again with proof of address.',
+];
+
+function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, onStatus, onOpenOrder, onOpenShop }: {
   app: SellerApplicationData;
-  facts: { orders: AdminOrder[]; sales: number; held: number; products: Product[] };
+  all: SellerApplicationData[];
+  facts: { orders: AdminOrder[]; sales: number; held: number; products: Product[]; bought: AdminOrder[] };
   productsLoading: boolean;
   onClose: () => void;
   steps: ReturnType<typeof usePanelSteps>;
   onStatus: (s: SellerApplicationStatus, notes?: string) => Promise<void>;
   onOpenOrder: (id: string) => void;
+  onOpenShop: (id: string) => void;
 }) {
   // Rejecting or suspending asks for a reason first
   const [asking, setAsking] = useState<'rejected' | 'suspended' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [spoke, setSpoke] = useState(false);
+  const [allowed, setAllowed] = useState(false);
   const st = SELLER_STATUS[a.status];
+  const reviewing = a.status === 'pending' || a.status === 'rejected';
   const waited = daysSince(a.submittedIso);
+  const checks = reviewing ? reviewChecks(a, all, onOpenShop) : [];
+  const good = checks.filter(c => c.tone === 'ok').length + (spoke ? 1 : 0) + (allowed ? 1 : 0);
+  const total = checks.length + 2;
+  const worst = checks.some(c => c.tone === 'bad') ? 'bad' : good < total ? 'warn' : 'ok';
+  const suggested = [...new Set([...checks.filter(c => c.tone !== 'ok' && c.reason).map(c => c.reason!), ...REJECT_REASONS])].slice(0, 4);
+  const spent = f.bought.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.amount, 0);
 
   const act = async (s: SellerApplicationStatus, notes?: string) => {
     setBusy(true);
@@ -190,11 +254,14 @@ function SellerPanel({ app: a, facts: f, productsLoading, onClose, steps, onStat
     <>
       <label className="w-full">
         <span className="ad-strong block mb-2">{asking === 'rejected' ? `Why isn't ${a.businessName} approved?` : `Why suspend ${a.businessName}?`}</span>
+        {asking === 'rejected' && (
+          <div className="ad-chips mb-2">{suggested.map(r => <button key={r} type="button" onClick={() => setReason(r)}>{r.length > 48 ? `${r.slice(0, 46)}…` : r}</button>)}</div>
+        )}
         <textarea className="pg-input" rows={3} autoFocus value={reason} onChange={e => setReason(e.target.value)}
-          placeholder={asking === 'rejected' ? 'For example: we could not confirm your business address. Please apply again with proof of address.' : 'For example: several buyers reported items that never arrived.'} />
+          placeholder={asking === 'rejected' ? 'Say what they need to fix to be approved.' : 'For example: several buyers reported items that never arrived.'} />
       </label>
       <p className="ad-foot-note">{asking === 'rejected' ? 'They see this on their dashboard, so say what to fix.' : 'The shop and its products are hidden from buyers until you reinstate it.'}</p>
-      <button className="pg-btn pg-btn-line" onClick={() => { setAsking(null); setReason(''); }} disabled={busy}>Cancel</button>
+      <button className="pg-btn pg-btn-line" onClick={() => { setAsking(null); setReason(''); }} disabled={busy}>Back</button>
       <button className="pg-btn ad-btn-danger" disabled={busy || (asking === 'rejected' && !reason.trim())}
         onClick={() => act(asking, reason.trim() || undefined)}>
         {busy && <Loader2 className="animate-spin" aria-hidden="true" />}{asking === 'rejected' ? 'Send and reject' : 'Suspend shop'}
@@ -202,13 +269,13 @@ function SellerPanel({ app: a, facts: f, productsLoading, onClose, steps, onStat
     </>
   ) : a.status === 'pending' ? (
     <>
-      <button className="pg-btn pg-btn-line ad-btn-danger-line" onClick={() => setAsking('rejected')} disabled={busy}><XCircle aria-hidden="true" /> Reject</button>
+      <button className="pg-btn ad-btn-danger" onClick={() => setAsking('rejected')} disabled={busy}><XCircle aria-hidden="true" /> Reject</button>
       <button className="pg-btn" onClick={() => act('approved')} disabled={busy}>{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />} Approve shop</button>
     </>
   ) : a.status === 'approved' ? (
     <>
       <Link to={`/store/${a.id}`} target="_blank" className="pg-btn pg-btn-line"><ExternalLink aria-hidden="true" /> View shop</Link>
-      <button className="pg-btn pg-btn-line ad-btn-danger-line" onClick={() => setAsking('suspended')} disabled={busy}><ShieldOff aria-hidden="true" /> Suspend</button>
+      <button className="pg-btn ad-btn-danger" onClick={() => setAsking('suspended')} disabled={busy}><ShieldOff aria-hidden="true" /> Suspend</button>
     </>
   ) : a.status === 'suspended' ? (
     <button className="pg-btn" onClick={() => act('approved')} disabled={busy}>{busy && <Loader2 className="animate-spin" aria-hidden="true" />}Reinstate shop</button>
@@ -219,7 +286,7 @@ function SellerPanel({ app: a, facts: f, productsLoading, onClose, steps, onStat
   return (
     <Panel title={a.businessName} onClose={onClose} {...steps}
       picture={a.logo ? <img src={a.logo} alt="" /> : <i aria-hidden="true">{a.businessName.charAt(0)}</i>}
-      sub={<>Run by {a.sellerName}{a.city && <> · {a.city}</>}</>}
+      sub={<>Run by {a.sellerName}{a.city && <> · {a.city}</>}{a.referenceNo && <> · {a.referenceNo}</>}</>}
       status={<><Pill tone={st.tone}>{st.label}</Pill>{a.category && <Pill>{a.category}</Pill>}</>}
       contact={<>
         {a.email && <ContactLink href={`mailto:${a.email}?subject=${encodeURIComponent(`Your Msika shop: ${a.businessName}`)}`} Icon={Mail} label="Email" />}
@@ -228,12 +295,6 @@ function SellerPanel({ app: a, facts: f, productsLoading, onClose, steps, onStat
       </>}
       footer={footer}>
 
-      {a.status === 'pending' && (
-        <div className="ad-callout ad-callout-yellow"><Clock aria-hidden="true" />
-          <span><b>Waiting for review{waited !== undefined && ` for ${waited === 0 ? 'less than a day' : `${waited} day${waited === 1 ? '' : 's'}`}`}.</b>
-          Check the details and documents, then approve the shop or tell them what to fix.</span>
-        </div>
-      )}
       {a.status === 'rejected' && (
         <div className="ad-callout ad-callout-red"><AlertTriangle aria-hidden="true" />
           <span><b>Not approved.</b>{a.reviewNotes || 'No reason was given.'}</span>
@@ -245,7 +306,37 @@ function SellerPanel({ app: a, facts: f, productsLoading, onClose, steps, onStat
         </div>
       )}
 
-      {a.status !== 'pending' && a.status !== 'rejected' && (
+      {reviewing ? (
+        <>
+          <div className={`ad-review-score is-${worst}`}>
+            <b>{good}/{total}</b>
+            <span>
+              <strong>{worst === 'ok' ? 'Everything checks out' : worst === 'bad' ? 'Look at this before approving' : `${total - good} thing${total - good === 1 ? '' : 's'} to look at`}</strong>
+              {a.status === 'pending' && waited !== undefined && <>Waiting {waited === 0 ? 'less than a day' : `${waited} day${waited === 1 ? '' : 's'}`} for a decision.</>}
+            </span>
+          </div>
+
+          <PanelSection title="Before you approve">
+            <div className="ad-review">
+              {checks.map(c => (
+                <div key={c.title} className={`ad-review-row is-${c.tone}`}>
+                  {c.tone === 'ok' ? <CheckCircle2 aria-hidden="true" /> : c.tone === 'bad' ? <XCircle aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
+                  <div><b>{c.title}</b><span>{c.detail}</span></div>
+                </div>
+              ))}
+              {[
+                { on: spoke, set: setSpoke, title: 'I spoke to them', detail: 'On WhatsApp or by phone, and they answered.' },
+                { on: allowed, set: setAllowed, title: 'What they sell is allowed', detail: 'No fakes, weapons, medicines or anything else Msika doesn\'t allow.' },
+              ].map(m => (
+                <div key={m.title} className={`ad-review-row ${m.on ? 'is-ok' : ''}`}>
+                  <label><input type="checkbox" checked={m.on} onChange={e => m.set(e.target.checked)} />
+                    <div><b>{m.title}</b><span>{m.detail}</span></div></label>
+                </div>
+              ))}
+            </div>
+          </PanelSection>
+        </>
+      ) : (
         <Stats items={[
           { label: 'Sales', value: money(f.sales) },
           { label: 'Orders', value: f.orders.length },
@@ -254,19 +345,38 @@ function SellerPanel({ app: a, facts: f, productsLoading, onClose, steps, onStat
         ]} />
       )}
 
-      <PanelSection title="Details">
+      <div className="ad-two-col">
+        <PanelSection title="The shop">
+          <Facts items={[
+            { Icon: Store, label: 'Shop name', value: a.businessName },
+            { Icon: LayoutGrid, label: 'Category', value: a.category },
+            { Icon: FileText, label: 'Business type', value: a.businessType },
+            { Icon: MapPin, label: 'Address', value: [a.address, a.city].filter(Boolean).join(', ') },
+            { Icon: Calendar, label: 'Applied', value: a.submittedIso ? `${fmtDate(a.submittedIso)} (${ago(a.submittedIso)})` : a.submittedAt },
+            { Icon: Hash, label: 'Reference', value: a.referenceNo },
+          ]} />
+        </PanelSection>
+
+        <PanelSection title="The person applying">
+          <Facts items={[
+            { Icon: UserRound, label: 'Name', value: a.sellerName },
+            { Icon: Mail, label: 'Email', value: a.email && <a href={`mailto:${a.email}`} className="underline">{a.email}</a> },
+            { Icon: Phone, label: 'Phone', value: a.ownerPhone || a.phone },
+            { Icon: MessageCircle, label: 'WhatsApp', value: a.whatsapp },
+            { Icon: Calendar, label: 'On Msika since', value: a.ownerJoinedIso && fmtDate(a.ownerJoinedIso) },
+            { Icon: ShoppingBag, label: 'Bought on Msika', value: f.bought.length ? `${f.bought.length} order${f.bought.length === 1 ? '' : 's'}, ${money(spent)}` : 'Nothing yet' },
+          ]} />
+        </PanelSection>
+      </div>
+
+      <PanelSection title="Getting paid">
         <Facts items={[
-          { Icon: UserRound, label: 'Owner', value: a.sellerName },
-          { Icon: Mail, label: 'Email', value: a.email && <a href={`mailto:${a.email}`} className="underline">{a.email}</a> },
-          { Icon: Phone, label: 'Phone', value: a.phone },
-          { Icon: MessageCircle, label: 'WhatsApp', value: a.whatsapp },
-          { Icon: MapPin, label: 'Address', value: [a.address, a.city].filter(Boolean).join(', ') },
-          { Icon: LayoutGrid, label: 'Category', value: a.category },
-          { Icon: Calendar, label: 'Applied', value: a.submittedIso ? `${fmtDate(a.submittedIso)} (${ago(a.submittedIso)})` : a.submittedAt },
+          { Icon: Smartphone, label: 'EcoCash', value: a.payoutPhone },
+          { Icon: Landmark, label: 'Bank', value: a.bankName && `${a.bankName}${a.bankAccountEnd ? ` ••••${a.bankAccountEnd}` : ''}` },
         ]} />
       </PanelSection>
 
-      <PanelSection title="About the shop">
+      <PanelSection title="What they sell">
         <p>{a.description || <span className="ad-dim">They didn't write a description.</span>}</p>
       </PanelSection>
 

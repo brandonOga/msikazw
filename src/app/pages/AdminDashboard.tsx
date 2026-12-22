@@ -26,6 +26,7 @@ import { AdminSellers } from './admin/AdminSellers';
 import { AdminUsers } from './admin/AdminUsers';
 import { AdminOrders } from './admin/AdminOrders';
 import { AdminDisputes } from './admin/AdminDisputes';
+import { AdminPayouts } from './admin/AdminPayouts';
 import { saveSiteSettings, useSiteSettings } from '../../lib/siteSettings';
 import * as authDb from '../../lib/db/auth';
 import { toast } from 'sonner';
@@ -241,7 +242,7 @@ export const AdminDashboard = () => {
     if (!Number.isFinite(fee) || fee < 0 || fee > 20) { setSettingsError('The platform fee must be between 0 and 20%.'); return; }
     setSettingsError('');
     setSettingsBusy(true);
-    const err = await saveSiteSettings({ maintenance, autoApproveSellers: autoApprove, autoReleaseDays: days, platformFeePct: fee });
+    const err = await saveSiteSettings({ ...savedSettings, maintenance, autoApproveSellers: autoApprove, autoReleaseDays: days, platformFeePct: fee });
     setSettingsBusy(false);
     if (err) { setSettingsError(`Not saved: ${err}`); return; }
     toast.success('Settings saved', { description: maintenance ? 'Maintenance mode is on: shoppers see a "back soon" page.' : undefined });
@@ -285,10 +286,6 @@ export const AdminDashboard = () => {
     if (shop) openIn('stores', shop.id); else toast.error(`Couldn't find ${name || 'that shop'} in Sellers`);
   };
 
-
-  const TH = ({ label }: { label: string }) => (
-    <p className="ad-th">{label}</p>
-  );
 
   return (
     <div className="by">
@@ -360,36 +357,7 @@ export const AdminDashboard = () => {
         )}
 
         {/* ── PAYOUTS ── */}
-        {view === 'payouts' && (
-          <div>
-            <SectionHead title="Payouts" sub="Money owed to sellers, and the exchange rate used for ZiG prices." />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              {[
-                { label: 'Pending Payouts', value: '$0.00' },
-                { label: 'Paid this Month', value: '$0.00' },
-                { label: 'USD → ZiG Rate', value: '1 : 360', editable: true },
-              ].map(s => (
-                <div key={s.label} className="pg-card p-5">
-                  <p className="text-xs text-gray-600 mb-2" style={{ fontWeight: 600 }}>{s.label}</p>
-                  <div className="flex items-center gap-2">
-                    <p className="pg-num">{s.value}</p>
-                    {s.editable && <button className="text-xs text-brand-green border-none bg-transparent cursor-pointer p-0" style={{ fontWeight: 600 }}>edit</button>}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="pg-card overflow-hidden">
-              <div className="overflow-x-auto">
-                <div className="min-w-[500px]">
-                  <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 grid gap-4" style={{ gridTemplateColumns: '1.6fr 1.3fr 1fr 1.1fr 130px' }}>
-                    {['Seller', 'Requested', 'Currency', 'Status', ''].map((h, i) => <TH key={i} label={h} />)}
-                  </div>
-                  <EmptyState icon={CreditCard} title="No pending payouts" sub="Payout requests from sellers will appear here." />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {view === 'payouts' && <AdminPayouts orders={orders} onOpenSeller={openSeller} />}
 
         {/* ── SETTINGS ── */}
         {view === 'settings' && (

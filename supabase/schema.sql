@@ -1095,3 +1095,9 @@ alter table public.disputes add constraint disputes_status_check
   check (status in ('open', 'under_review', 'resolved', 'resolved_buyer', 'resolved_seller', 'closed'));
 alter table public.disputes
   add column if not exists resolved_at timestamptz;
+
+-- ── Migration: ZiG rate ──────────────────────────────────────────────────────
+-- ZiG for one US dollar, set by an admin under Payouts. Empty means shoppers
+-- see the market rate. Safe to run again.
+alter table public.site_settings
+  add column if not exists zig_rate numeric(12,4) check (zig_rate is null or zig_rate > 0);

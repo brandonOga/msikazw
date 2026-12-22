@@ -13,7 +13,7 @@ export async function fetchSellerApplications(): Promise<SellerApplicationData[]
 
   const { data, error } = await supabase
     .from('sellers')
-    .select('id, user_id, business_name, business_type, category, description, whatsapp, city, location, status, reference_no, logo_url, created_at, profiles(name, email)')
+    .select('id, user_id, business_name, business_type, category, description, whatsapp, city, location, status, reference_no, review_notes, logo_url, created_at, profiles(name, email, phone, created_at)')
     // Exclude the system/seed user used to populate demo products
     .neq('user_id', '00000000-0000-0000-0000-000000000000')
     .order('created_at', { ascending: false });
@@ -21,16 +21,20 @@ export async function fetchSellerApplications(): Promise<SellerApplicationData[]
   if (error) { console.error('[admin] fetchSellerApplications:', error); return []; }
 
   // On its own, so the list still loads if this doesn't
-  const { data: extra, error: extraError } = await supabase.from('seller_private').select('seller_id, address, ecocash_phone');
+  const { data: extra, error: extraError } = await supabase.from('seller_private').select('seller_id, address, ecocash_phone, bank_name, bank_account');
   if (extraError) console.error('[admin] seller_private:', extraError);
   const privateOf = new Map((extra || []).map(p => [p.seller_id as string, p]));
 
-  return (data || []).map(row => ({
+  type Owner = { name: string; email: string; phone: string | null; created_at: string } | null;
+  return (data || []).map(row => {
+    const owner = row.profiles as unknown as Owner;
+    const priv = privateOf.get(row.id);
+    return {
     id:           row.id as string,
-    sellerName:   (row.profiles as unknown as { name: string; email: string } | null)?.name || (row.business_name as string),
+    sellerName:   owner?.name || (row.business_name as string),
     businessName: row.business_name as string,
-    email:        (row.profiles as unknown as { name: string; email: string } | null)?.email || '',
-    phone:        privateOf.get(row.id)?.ecocash_phone || '',
+    email:        owner?.email || '',
+    phone:        owner?.phone || (row.whatsapp as string) || '',
     whatsapp:     (row.whatsapp as string) || '',
     city:         (row.location as string) || (row.city as string) || '',
     address:      privateOf.get(row.id)?.address || '',
@@ -40,9 +44,18 @@ export async function fetchSellerApplications(): Promise<SellerApplicationData[]
     submittedAt:  new Date(row.created_at as string).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
     submittedIso: row.created_at as string,
     documents:    [],
-    reviewNotes:  undefined,
+    reviewNotes:  (row.review_notes as string) || undefined,
     logo:         (row.logo_url as string) || '',
-  }));
+    referenceNo:  (row.reference_no as string) || undefined,
+    businessType: (row.business_type as string) || undefined,
+    userId:       row.user_id as string,
+    ownerPhone:   owner?.phone || undefined,
+    ownerJoinedIso: owner?.created_at,
+    payoutPhone:  (priv?.ecocash_phone as string) || undefined,
+    bankName:     (priv?.bank_name as string) || undefined,
+    bankAccountEnd: priv?.bank_account ? String(priv.bank_account).slice(-4) : undefined,
+    };
+  });
 }
 
 export async function updateSellerApplicationStatus(
