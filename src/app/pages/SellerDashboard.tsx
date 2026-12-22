@@ -723,7 +723,7 @@ export function SellerDashboard() {
 
   // Load seller orders from DB
   useEffect(() => {
-    if (!sellerDbId || !isSupabaseConfigured) return;
+    if (!sellerDbId) { setOrdersLoading(false); return; }
     setOrdersLoading(true);
     fetchSellerOrders(sellerDbId)
       .then(orders => { setSellerOrders(orders); setOrdersLoading(false); })
@@ -732,7 +732,7 @@ export function SellerDashboard() {
 
   // Load quotation requests for this seller's products
   useEffect(() => {
-    if (!sellerDbId || !isSupabaseConfigured) return;
+    if (!sellerDbId) { setQuotationsLoading(false); return; }
     setQuotationsLoading(true);
     quotationsDb.fetchSellerQuotations(sellerDbId)
       .then(qs => { setSellerQuotations(qs); setQuotationsLoading(false); })

@@ -1,6 +1,9 @@
 import type { Dispute, DisputeStatus, Product, Seller, SellerApplicationData, SellerApplicationStatus } from '../app/data/mockData';
 import type { AdminOrder, AdminRecord, AdminUser } from './db/admin';
 import type { Enquiry } from './db/enquiries';
+import type { SellerOrderItem } from './db/orders';
+import type { SellerPrivate } from './db/sellers';
+import type { Notification, QuotationRequest, UserRole } from '../app/context/StoreContext';
 import { withAutoFlags } from './productBadge';
 
 interface LocalSeed {
@@ -12,6 +15,16 @@ interface LocalSeed {
   adminOrders?: AdminOrder[];
   adminDisputes?: Dispute[];
   adminEnquiries?: Enquiry[];
+  accounts?: LocalAccount[];
+  sellerPrivate?: Record<string, SellerPrivate>;
+  sellerQuotations?: (QuotationRequest & { shopId: string })[];
+  notifications?: Partial<Record<UserRole, Notification[]>>;
+}
+
+/** A sample person you can sign in as offline, by email (any 6-digit code works). */
+export interface LocalAccount {
+  id: string; email: string; name: string; role: UserRole; phone: string; location: string;
+  shopId?: string;
 }
 
 // Optional sample data for local development. `local/seed.ts` is git-ignored, so
@@ -104,4 +117,58 @@ export async function loadLocalAdmin(): Promise<LocalAdmin> {
     disputes: (seed?.adminDisputes ?? []).map(d => ({ ...d, ...c.disputes[d.id] })),
     enquiries: seed?.adminEnquiries ?? [],
   };
+}
+
+// ── Signing in as a sample person, and the seller dashboard ────────────────
+// Only call these when Supabase is not configured.
+
+async function rawSeed(): Promise<LocalSeed | null> {
+  const load = files['/local/seed.ts'];
+  return load ? await load() : null;
+}
+
+export async function findLocalAccount(email: string): Promise<LocalAccount | null> {
+  const e = email.trim().toLowerCase();
+  return (await rawSeed())?.accounts?.find(a => a.email.toLowerCase() === e) ?? null;
+}
+
+export async function loadLocalNotifications(role: UserRole): Promise<Notification[]> {
+  return (await rawSeed())?.notifications?.[role] ?? [];
+}
+
+// A shop owner's edits to their own shop, kept in this browser
+const SHOP_CHANGES_KEY = 'msika_seller_seed_changes';
+type ShopChanges = Record<string, { shop?: Partial<Seller>; private?: SellerPrivate }>;
+const readShopChanges = (): ShopChanges => {
+  try { return JSON.parse(localStorage.getItem(SHOP_CHANGES_KEY) || '{}'); } catch { return {}; }
+};
+export function changeLocalShop(id: string, change: { shop?: Partial<Seller>; private?: SellerPrivate }) {
+  const all = readShopChanges();
+  all[id] = { ...all[id], ...change, shop: { ...all[id]?.shop, ...change.shop } };
+  localStorage.setItem(SHOP_CHANGES_KEY, JSON.stringify(all));
+}
+
+export async function loadLocalShop(id: string): Promise<{ shop: Seller | null; private: SellerPrivate | null }> {
+  const seed = await rawSeed();
+  const shop = seed?.sellers.find(s => s.id === id) ?? null;
+  const c = readShopChanges()[id];
+  return {
+    shop: shop && { ...shop, ...c?.shop },
+    private: c?.private ?? seed?.sellerPrivate?.[id] ?? null,
+  };
+}
+
+export async function loadLocalSellerOrders(shopId: string): Promise<SellerOrderItem[]> {
+  type SeedOrder = AdminOrder & Partial<Pick<SellerOrderItem, 'productId' | 'productImage' | 'quantity' | 'price' | 'buyerPhone' | 'deliveryMethod' | 'address'>> & { sellerId?: string };
+  const orders = ((await rawSeed())?.adminOrders ?? []) as SeedOrder[];
+  return orders.filter(o => o.sellerId === shopId).map(o => ({
+    id: o.id, orderId: o.id, productId: o.productId ?? '', productName: (o as { product?: string }).product ?? '',
+    productImage: o.productImage ?? '', buyerName: o.buyer, buyerPhone: o.buyerPhone ?? '',
+    quantity: o.quantity ?? 1, price: o.price ?? o.amount, deliveryMethod: o.deliveryMethod ?? 'Msika Delivery',
+    escrowStatus: o.escrowStatus as SellerOrderItem['escrowStatus'], date: o.createdAt, address: o.address,
+  }));
+}
+
+export async function loadLocalQuotations(shopId: string): Promise<QuotationRequest[]> {
+  return ((await rawSeed())?.sellerQuotations ?? []).filter(q => q.shopId === shopId);
 }

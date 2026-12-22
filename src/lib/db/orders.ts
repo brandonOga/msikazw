@@ -21,7 +21,10 @@ export interface SellerOrderItem {
 }
 
 export async function fetchSellerOrders(sellerId: string): Promise<SellerOrderItem[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) {
+    const { loadLocalSellerOrders } = await import('../localSeed');
+    return loadLocalSellerOrders(sellerId);
+  }
 
   const { data, error } = await supabase
     .from('order_items')

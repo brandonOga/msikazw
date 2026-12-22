@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
 import type { Seller } from '../../app/data/mockData';
 import type { SellerApplication } from '../../app/context/StoreContext';
+import { changeLocalShop, loadLocalShop } from '../localSeed';
 
 export async function fetchSellers(): Promise<Seller[]> {
   if (!isSupabaseConfigured) return [];
@@ -16,7 +17,7 @@ export async function fetchSellers(): Promise<Seller[]> {
 }
 
 export async function fetchSellerById(id: string): Promise<Seller | null> {
-  if (!isSupabaseConfigured) return null;
+  if (!isSupabaseConfigured) return (await loadLocalShop(id)).shop;
 
   const { data, error } = await supabase
     .from('sellers')
@@ -75,13 +76,14 @@ export interface SellerPrivate { payoutPhone: string; bankName: string; bankAcco
 
 /** Null means they couldn't be loaded, which is not the same as empty. */
 export async function fetchSellerPrivate(sellerId: string): Promise<SellerPrivate | null> {
-  if (!isSupabaseConfigured) return null;
+  if (!isSupabaseConfigured) return (await loadLocalShop(sellerId)).private;
   const { data, error } = await supabase.from('seller_private').select('ecocash_phone, bank_name, bank_account, address').eq('seller_id', sellerId).maybeSingle();
   if (error) { console.error('[sellers] fetchSellerPrivate:', error); return null; }
   return { payoutPhone: data?.ecocash_phone || '', bankName: data?.bank_name || '', bankAccount: data?.bank_account || '', address: data?.address || '' };
 }
 
 export async function saveSellerPrivate(sellerId: string, p: SellerPrivate): Promise<boolean> {
+  if (!isSupabaseConfigured) { changeLocalShop(sellerId, { private: p }); return true; }
   const { error } = await supabase.from('seller_private').upsert({
     seller_id: sellerId, ecocash_phone: p.payoutPhone, bank_name: p.bankName, bank_account: p.bankAccount, address: p.address, updated_at: new Date().toISOString(),
   });
@@ -90,7 +92,11 @@ export async function saveSellerPrivate(sellerId: string, p: SellerPrivate): Pro
 }
 
 export async function updateSeller(sellerId: string, updates: Partial<Seller>) {
-  if (!isSupabaseConfigured) return null;
+  if (!isSupabaseConfigured) {
+    if (!(await loadLocalShop(sellerId)).shop) return null;
+    changeLocalShop(sellerId, { shop: updates });
+    return (await loadLocalShop(sellerId)).shop;
+  }
 
   const { data, error } = await supabase
     .from('sellers')

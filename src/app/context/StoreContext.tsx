@@ -7,6 +7,7 @@ import * as ordersDb from '../../lib/db/orders';
 import * as sellersDb from '../../lib/db/sellers';
 import * as productsDb from '../../lib/db/products';
 import * as quotationsDb from '../../lib/db/quotations';
+import * as localSeed from '../../lib/localSeed';
 import { fetchZigRate } from '../../lib/exchange';
 import { notify } from '../../lib/api';
 import { toast } from 'sonner';
@@ -557,6 +558,27 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     setUser(u);
     save('user', u);
     setIsCartOpen(false);
+    // Offline: the sample bell for this kind of account, from local/seed.ts
+    if (!isSupabaseConfigured) localSeed.loadLocalNotifications(role).then(setNotifications);
+  };
+
+  /** Offline only: signs in as a sample person from local/seed.ts, if the email is one of theirs. */
+  const loginAsLocalAccount = async (email: string) => {
+    const a = await localSeed.findLocalAccount(email);
+    if (!a) return null;
+    const u: User = { id: a.id, name: a.name, phone: a.phone, email: a.email, role: a.role, location: a.location };
+    setUser(u);
+    save('user', u);
+    setIsCartOpen(false);
+    setNotifications(await localSeed.loadLocalNotifications(a.role));
+    if (a.shopId) {
+      setSellerDbId(a.shopId);
+      save('sellerDbId', a.shopId);
+      setOnboardingStatus('approved');
+      const { products } = await localSeed.loadLocalSeed();
+      setSellerProducts(products.filter(p => p.sellerId === a.shopId));
+    }
+    return a;
   };
 
   // With a password: admins only
@@ -595,6 +617,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   /** Logs in with the emailed code. A new email gets an account. */
   const loginWithCode = async (p: { email: string; code: string; name?: string }) => {
     if (!isSupabaseConfigured) {
+      const sample = await loginAsLocalAccount(p.email);
+      if (sample) return { error: null, isNew: false, id: sample.id, role: sample.role };
       login('buyer', p.name || 'Demo User', '', p.email);
       return { error: null, isNew: !!p.name, id: 'u1', role: 'buyer' as UserRole };
     }
