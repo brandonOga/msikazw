@@ -449,12 +449,12 @@ function DetailsTab() {
           <div className="by-form-head"><span><Smartphone aria-hidden="true" /></span><div><h2 className="pg-h4">Contact and payment</h2><p>For delivery calls and mobile money.</p></div></div>
           <div className="by-field" role="group" aria-labelledby="by-phone">
             <p id="by-phone" className="by-label">Phone number</p>
-            <PhoneInput code={f.phoneCode} onCodeChange={v => set({ phoneCode: v })} number={f.phoneNo} onNumberChange={v => set({ phoneNo: v })} inputClassName="py-3" />
+            <PhoneInput code={f.phoneCode} onCodeChange={v => set({ phoneCode: v })} number={f.phoneNo} onNumberChange={v => set({ phoneNo: v })} className="by-phone" />
             <p className="by-hint">The seller or driver calls this number.</p>
           </div>
           <div className="by-field" role="group" aria-labelledby="by-pay">
             <p id="by-pay" className="by-label">Mobile money number <span className="by-dim">(optional)</span></p>
-            <PhoneInput code={f.payCode} onCodeChange={v => set({ payCode: v })} number={f.payNo} onNumberChange={v => set({ payNo: v })} inputClassName="py-3" />
+            <PhoneInput code={f.payCode} onCodeChange={v => set({ payCode: v })} number={f.payNo} onNumberChange={v => set({ payNo: v })} className="by-phone" />
             <p className="by-hint">Only if you pay from a different number.</p>
           </div>
         </section>

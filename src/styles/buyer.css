@@ -213,8 +213,16 @@
 .by-field label, .by-label { display: block; margin-bottom: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--color-gray-700); }
 .by-hint { margin-top: 6px; font-size: var(--text-sm); color: var(--color-gray-600); }
 .by-error { margin-top: 6px; font-size: var(--text-sm); color: var(--color-brand-red); }
-.by-savebar { position: relative; bottom: 84px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 14px 20px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-card); font-size: var(--text-sm); color: var(--color-gray-600); }
-.by-savebar.is-on { position: sticky; background: var(--color-brand-black); color: #fff; }
+/* Phone fields look like every other field on the page (.pg-input) */
+.by-phone :is(select, input) { min-height: 48px; border: 1px solid var(--color-control-border); border-radius: 12px; font-size: var(--text-base) !important; }
+.by-phone input { padding: 12px 16px; }
+.by-phone :is(select, input):hover { border-color: var(--color-brand-black); }
+.by-phone :is(select, input):focus { outline: 0; border-color: var(--color-brand-green-dark); box-shadow: 0 0 0 1px var(--color-brand-green-dark); }
+/* A field you can't change looks like it */
+.by .pg-input:disabled { border-color: var(--color-gray-200); background: var(--color-gray-50); color: var(--color-gray-600); cursor: not-allowed; }
+.by-savebar { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 14px 20px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-card); font-size: var(--text-sm); color: var(--color-gray-600); }
+/* Sticks above the phone tab bar only while there is something to save */
+.by-savebar.is-on { position: sticky; bottom: 84px; background: var(--color-brand-black); color: #fff; }
 .by-savebar.is-on .pg-btn-line { border-color: #fff; color: #fff; background: transparent; }
 .by-savebar.is-on .pg-btn:not(.pg-btn-line) { background: var(--color-brand-yellow); color: var(--color-brand-black); }
 .by-savebar > div { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -252,7 +260,7 @@
   .by-bar:not(.is-standalone) > a, .by-tabs, .by-menu-btn, .by-scrim, .by-side-close { display: none; }
   .by-bar.is-standalone { margin-left: 0; }
   .by-main { padding: 32px 40px 60px; }
-  .by-savebar { bottom: 20px; }
+  .by-savebar.is-on { bottom: 20px; }
 }
 /* Below this, table rows turn into cards */
 @media (max-width: 1099px) {
