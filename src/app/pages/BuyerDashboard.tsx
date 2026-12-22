@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router';
 import {
   Bell, ChevronRight, FileText, Heart, LayoutGrid, Loader2, MapPin, Package, Phone, Search,
   ShieldCheck, ShoppingBag, Smartphone, Truck, UserRound, Wallet,
+  CheckCircle2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStore, type PlacedOrder, type QuotationRequest, type User } from '../context/StoreContext';
@@ -12,7 +13,7 @@ import { getNotificationDestination } from '../../lib/notificationDestination';
 import { MsikaLogo } from '../components/MsikaLogo';
 import { PhoneInput, joinPhone, splitPhone } from '../components/PhoneInput';
 import { ProductGrid } from '../components/BrowseLayout';
-import { BuyerBar, NoteRow, initialsOf } from '../components/BuyerBar';
+import { BuyerBar, NoteRow, SideProfile, initialsOf } from '../components/BuyerBar';
 import { Pill, Tabs, type PillTone } from './admin/ui';
 import { useOrderActions } from './Orders';
 import '../../styles/admin.css';
@@ -212,10 +213,10 @@ function Home({ go }: { go: (t: Tab) => void }) {
         <div className="by-meter" role="img" aria-label={`${filled} of ${details.length} delivery details added`}>
           {details.map(d => <i key={d.id} className={d.value ? 'is-on' : ''} />)}
         </div>
-        <p className="by-meter-label">{filled === details.length ? 'Ready for quick checkout' : `${filled} of ${details.length} delivery details added`}</p>
+        <p className="by-meter-label">{filled === details.length ? <><CheckCircle2 aria-hidden="true" /> Ready for quick checkout</> : `${filled} of ${details.length} delivery details added`}</p>
         <ul className="by-me-list">
           {details.map(({ id, label, value, Icon }) => (
-            <li key={id}><Icon aria-hidden="true" /><span><small>{label}</small>{value ? <b>{value}</b> : <em>Not added yet</em>}</span></li>
+            <li key={id}><i><Icon aria-hidden="true" /></i><span><small>{label}</small>{value ? <b>{value}</b> : <em>Not added yet</em>}</span></li>
           ))}
         </ul>
         <button className="pg-btn pg-btn-line pg-btn-sm by-me-btn" onClick={() => go('profile')}>{filled === details.length ? 'Edit details' : 'Add missing details'}</button>
@@ -526,6 +527,9 @@ export function BuyerDashboard() {
     <div className="by pg-compact">
       <aside className="by-side">
         <Link to="/" className="by-logo" aria-label="Msika home"><MsikaLogo size="md" /></Link>
+        <SideProfile picture={user.avatar} name={user.name} detail={user.email || user.phone}
+          status="Buyer protection on" tone="live"
+          link={{ label: 'Edit my details', onClick: () => go('profile') }} />
         <nav aria-label="Your account">
           {NAV.map(({ id, label, Icon }) => (
             <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>

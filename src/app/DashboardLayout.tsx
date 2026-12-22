@@ -1,21 +1,27 @@
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { Toaster } from 'sonner';
 import { StoreProvider } from './context/StoreContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { DashboardHeader, HEADER_H } from './components/DashboardHeader';
+import { AccountBar } from './components/BuyerBar';
+import '../styles/admin.css';
+import '../styles/buyer.css';
 
-export { HEADER_H as SELLER_HEADER_H };
-
-export const DashboardLayout = () => {
+/** Seller pages. The dashboard draws its own sidebar and bar; the other pages get the bar alone. */
+function SellerFrame() {
+  const { pathname } = useLocation();
   return (
-    <StoreProvider>
-      <div className="pg pg-compact min-h-screen" style={{ paddingTop: HEADER_H }}>
-        <DashboardHeader role="seller" />
-        <ErrorBoundary>
-          <Outlet />
-        </ErrorBoundary>
-      </div>
-      <Toaster position="top-center" richColors />
-    </StoreProvider>
+    <div className="pg pg-compact min-h-screen">
+      {pathname !== '/seller-dashboard' && <AccountBar side="seller" standalone />}
+      <ErrorBoundary>
+        <Outlet />
+      </ErrorBoundary>
+    </div>
   );
-};
+}
+
+export const DashboardLayout = () => (
+  <StoreProvider>
+    <SellerFrame />
+    <Toaster position="top-center" richColors />
+  </StoreProvider>
+);

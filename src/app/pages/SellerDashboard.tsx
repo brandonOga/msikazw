@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
 import {
   LayoutDashboard, Package, ShoppingBag, Wallet, TrendingUp,
   UserCircle, Plus, Edit2, Bell, ChevronRight,
   ArrowUpRight, Zap, Check, ShieldCheck, X, RefreshCw, Loader2,
-  Trash2, Truck, DollarSign, Menu,
+  Trash2, Truck, DollarSign,
   AlertCircle, ArrowRight, ExternalLink,
   LayoutGrid, List, CheckCircle2,
   MoreVertical, Eye, Camera, MapPin, Phone, MessageCircle,
@@ -28,7 +28,10 @@ import { fetchSellerOrders, type SellerOrderItem } from '../../lib/db/orders';
 import * as ordersDb from '../../lib/db/orders';
 import * as quotationsDb from '../../lib/db/quotations';
 import { fetchSellerById, fetchSellerPrivate, saveSellerPrivate, updateSeller } from '../../lib/db/sellers';
-import { SELLER_HEADER_H } from '../DashboardLayout';
+import { AccountBar, SideProfile } from '../components/BuyerBar';
+import { MsikaLogo } from '../components/MsikaLogo';
+import '../../styles/admin.css';
+import '../../styles/buyer.css';
 import { AFRICAN_CODES, joinPhone, splitPhone } from '../components/PhoneInput';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -915,7 +918,7 @@ export function SellerDashboard() {
     }`;
 
   return (
-    <div className="flex min-h-screen bg-white overflow-x-hidden">
+    <div className="by">
 
       {showWithdrawal && <WithdrawalModal balance={netEarnings} onClose={() => setShowWithdrawal(false)} formatPrice={formatPrice} />}
       {fulfillmentOrder && (
@@ -937,111 +940,53 @@ export function SellerDashboard() {
         />
       )}
 
-      {/* ─────────────── Sidebar ─────────────────────────────────────────────── */}
-      {/* Mobile overlay */}
-      {showMobileSidebar && (
-        <div className="fixed inset-0 z-20 bg-black/50 md:hidden" onClick={() => setShowMobileSidebar(false)} />
-      )}
-      <style>{`
-        @media (min-width: 768px) { .seller-sidebar { transform: translateX(0) !important; } }
-      `}</style>
-      <aside
-        className="seller-sidebar fixed left-0 flex flex-col z-30 border-r border-gray-200 transition-transform duration-300 bg-white"
-        style={{
-          top: SELLER_HEADER_H,
-          height: `calc(100vh - ${SELLER_HEADER_H}px)`,
-          width: 256,
-          transform: showMobileSidebar ? 'translateX(0)' : 'translateX(-100%)',
-        }}
-      >
-        {/* Close button for mobile */}
-        <button
-          onClick={() => setShowMobileSidebar(false)}
-          className="md:hidden absolute top-4 right-3 p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 border-none bg-transparent cursor-pointer"
-          aria-label="Close sidebar"
-        >
-          <X style={{ width: 16, height: 16 }} />
-        </button>
+      {/* ─────────────── Sidebar ───────────────────────────────────────────────
+           The same frame as the buyer dashboard (buyer.css): a full-height menu with
+           the logo and your shop on top, and the account bar beside it. On phones the
+           menu slides in. */}
+      {showMobileSidebar && <div className="by-scrim" onClick={() => setShowMobileSidebar(false)} />}
+      <aside className={`by-side${showMobileSidebar ? ' is-open' : ''}`}>
+        <Link to="/" className="by-logo" aria-label="Msika home"><MsikaLogo size="md" /></Link>
+        <button type="button" onClick={() => setShowMobileSidebar(false)} className="by-side-close" aria-label="Close the menu"><X aria-hidden="true" /></button>
 
-        {/* Seller profile */}
-        <div className="px-5 py-5 border-b border-gray-200">
-          <p className="text-gray-900 truncate" style={{ fontSize: 'var(--text-sm)', fontWeight: 800 }}>{user?.name ?? 'My Store'}</p>
-          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green)', fontWeight: 600 }} className="mt-0.5">Seller</p>
-        </div>
+        <SideProfile
+          picture={settingsLogo || undefined}
+          name={settingsName || sellerApplication?.businessName || user?.name || 'Your shop'}
+          detail={user?.name}
+          status={sellerApproved ? 'Live on Msika' : sellerPending ? 'Under review' : sellerRejected ? 'Not approved' : 'Not open yet'}
+          tone={sellerApproved ? 'live' : sellerPending ? 'wait' : 'off'}
+          link={sellerApproved && sellerDbId
+            ? { label: 'View your shop', onClick: () => navigate(`/store/${sellerDbId}`) }
+            : { label: 'Edit shop profile', onClick: () => { setTab('profile'); setShowMobileSidebar(false); } }}
+        />
 
-        {/* Nav items */}
-        <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
-          {NAV.map(({ id, icon: Icon, label, badge, badgeColor }) => {
-            const active = tab === id;
-            return (
-              <button key={id} onClick={() => { setTab(id); setShowMobileSidebar(false); }}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
-                style={{
-                  background: active ? 'var(--color-brand-black)' : 'transparent',
-                  color: active ? '#fff' : 'var(--color-gray-600)',
-                  fontWeight: active ? 700 : 500,
-                }}>
-                <Icon style={{ width: 16, height: 16 }} className="shrink-0" />
-                {label}
-                {badge != null && (
-                  <span className="ml-auto px-2 py-0.5 rounded-full text-white min-w-[20px] text-center"
-                    style={{ background: badgeColor, fontSize: 'var(--text-xs)', fontWeight: 700 }}>
-                    {badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          <div className="mt-2 pt-2 border-t border-gray-200">
-            <button onClick={() => setTab('profile')}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
-              style={{
-                background: tab === 'profile' ? 'var(--color-brand-black)' : 'transparent',
-                color: tab === 'profile' ? '#fff' : 'var(--color-gray-600)',
-                fontWeight: tab === 'profile' ? 700 : 500,
-              }}>
-              <UserCircle style={{ width: 16, height: 16 }} className="shrink-0" />
-              Profile
+        <nav aria-label="Your shop">
+          {NAV.map(({ id, icon: Icon, label, badge }) => (
+            <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined}
+              onClick={() => { setTab(id); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
+              <Icon aria-hidden="true" /><span>{label}</span>{badge != null && <span className="ad-count">{badge}</span>}
             </button>
-            <button onClick={() => navigate(sellerDbId ? `/store/${sellerDbId}` : '/shop')}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
-              style={{ color: 'var(--color-gray-400)', fontWeight: 500 }}>
-              <ExternalLink style={{ width: 16, height: 16 }} className="shrink-0" />
-              Visit storefront
-            </button>
-          </div>
+          ))}
+          <div className="by-side-sep" />
+          <button className="ad-nav-item" aria-current={tab === 'profile' ? 'page' : undefined}
+            onClick={() => { setTab('profile'); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
+            <UserCircle aria-hidden="true" /><span>Shop profile</span>
+          </button>
         </nav>
 
-        {/* Currency toggle */}
-        <div className="px-4 py-4 border-t border-gray-200">
-          <button onClick={toggleCurrency}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer border-none transition-all"
-            style={{ background: 'var(--color-gray-50)', border: '1px solid var(--color-gray-200)' }}>
-            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-gray-400)', fontWeight: 500 }}>Currency</span>
-            <span className="flex items-center gap-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-brand-green)' }}>
-              {currency} <RefreshCw className="w-3 h-3" />
-            </span>
+        <div className="by-side-foot">
+          <button className="ad-nav-item" onClick={toggleCurrency} aria-label={`Prices in ${currency}. Switch currency`}>
+            <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="ad-count">{currency}</span>
           </button>
+          <Link to="/shop" className="ad-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
         </div>
       </aside>
 
-      {/* ─────────────── Main Content ─────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 bg-white md:ml-64 ml-0">
-
-        {/* Mobile sidebar toggle — the only thing that lived in the removed header with no other access point */}
-        <div className="md:hidden px-4 py-3 border-b border-gray-200">
-          <button
-            onClick={() => setShowMobileSidebar(true)}
-            className="p-2 rounded-lg text-gray-600 hover:bg-gray-50 border border-gray-200 bg-white cursor-pointer"
-            aria-label="Open navigation"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        </div>
+      <div className="min-w-0">
+        <AccountBar side="seller" onMenu={() => setShowMobileSidebar(true)} />
 
         {/* ─ Tab content ─ */}
-        <main className="flex-1 px-4 md:px-8 py-6 md:py-8 min-w-0">
+        <main className="by-main no-tabs">
           {sellerPending && (
             <div className="mb-5 rounded-2xl border border-[#FDE68A] bg-[#FEF9C3] p-4 text-sm text-[#92400E] flex items-start gap-3">
               <span className="text-h4 leading-none">⏳</span>

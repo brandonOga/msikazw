@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Bell, ChevronDown, FileText, Info, LogOut, Package, ShoppingBag, Store, UserRound } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, FileText, Info, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, Store, UserRound } from 'lucide-react';
 import { useStore, type Notification } from '../context/StoreContext';
 import { getNotificationDestination } from '../../lib/notificationDestination';
 import { MsikaLogo } from './MsikaLogo';
@@ -47,14 +47,25 @@ export function NoteRow({ n, onOpen }: { n: Notification; onOpen: () => void }) 
   );
 }
 
-/** The top bar of the buyer dashboard: notifications and the account menu. */
+/** The top bar of the buyer dashboard. */
 export function BuyerBar() {
+  return <AccountBar side="buyer" />;
+}
+
+/**
+ * The top bar of the buyer and seller dashboards: notifications and the account menu.
+ * `onMenu` adds a menu button on phones, for a sidebar that slides in.
+ * `standalone` is for pages without the sidebar: the logo always shows and the bar doesn't stick.
+ */
+export function AccountBar({ side, onMenu, standalone }: { side: 'buyer' | 'seller'; onMenu?: () => void; standalone?: boolean }) {
   const { user, logout, notifications, unreadCount, markAllRead, markNotificationRead, onboardingStatus } = useStore();
   const navigate = useNavigate();
-  const hasShop = user?.role === 'seller' || onboardingStatus === 'pending' || onboardingStatus === 'approved';
+  const hasShop = user?.role === 'seller' || onboardingStatus === 'pending' || onboardingStatus === 'approved' || onboardingStatus === 'rejected';
+  const home = side === 'seller' ? '/seller-dashboard' : '/dashboard';
 
   return (
-    <header className="by-bar">
+    <header className={`by-bar${standalone ? ' is-standalone' : ''}`}>
+      {onMenu && <button type="button" className="by-bell by-menu-btn" aria-label="Open the menu" onClick={onMenu}><Menu aria-hidden="true" /></button>}
       <Link to="/" aria-label="Msika home"><MsikaLogo size="md" /></Link>
       <div className="by-bar-end">
         <Popover label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="by-bell"
@@ -72,12 +83,12 @@ export function BuyerBar() {
                       <NoteRow key={n.id} n={n} onOpen={() => {
                         markNotificationRead(n.id);
                         close();
-                        const { path, params } = getNotificationDestination(n, 'buyer');
+                        const { path, params } = getNotificationDestination(n, side);
                         navigate(params ? `${path}?${new URLSearchParams(params)}` : path);
                       }} />
                     ))}
                   </div>}
-              {notifications.length > 5 && <button type="button" className="by-notifs-foot" onClick={() => { close(); navigate('/dashboard?tab=notifications'); }}>See all</button>}
+              {notifications.length > 5 && <button type="button" className="by-notifs-foot" onClick={() => { close(); navigate(`${home}?tab=notifications`); }}>See all</button>}
             </div>
           )}
         </Popover>
@@ -85,16 +96,19 @@ export function BuyerBar() {
         <Popover label="Your account" className="by-acct"
           button={<>
             {user?.avatar ? <img src={user.avatar} alt="" className="by-avatar" /> : <span className="by-avatar" aria-hidden="true">{initialsOf(user?.name)}</span>}
-            <span className="by-acct-name"><b>{user?.name}</b><small>{user?.role === 'seller' ? 'Buyer and seller' : 'Buyer'}</small></span>
+            <span className="by-acct-name"><b>{user?.name}</b><small>{user?.role === 'seller' ? 'Buyer and seller' : side === 'seller' ? 'Applying to sell' : 'Buyer'}</small></span>
             <ChevronDown aria-hidden="true" />
           </>}>
           {close => (
             <div className="by-menu">
               <div className="by-menu-head"><b>{user?.name}</b><small>{user?.email}</small></div>
               <ul onClick={close}>
+                {/* The same menu on both dashboards; the one you're on comes first */}
+                {side === 'seller' && <li><Link to="/seller-dashboard"><Store aria-hidden="true" /> My shop</Link></li>}
+                <li><Link to="/dashboard"><LayoutDashboard aria-hidden="true" /> My purchases</Link></li>
                 <li><Link to="/dashboard?tab=profile"><UserRound aria-hidden="true" /> My details</Link></li>
+                {side === 'buyer' && <li><Link to={hasShop ? '/seller-dashboard' : '/seller-onboarding'}><Store aria-hidden="true" /> {hasShop ? 'My shop' : 'Open a shop'}</Link></li>}
                 <li><Link to="/shop"><ShoppingBag aria-hidden="true" /> Keep shopping</Link></li>
-                <li><Link to={hasShop ? '/seller-dashboard' : '/seller-onboarding'}><Store aria-hidden="true" /> {hasShop ? 'My shop' : 'Open a shop'}</Link></li>
               </ul>
               <ul>
                 <li><button type="button" onClick={() => { logout(); navigate('/', { replace: true }); }}><LogOut aria-hidden="true" /> Log out</button></li>
@@ -104,5 +118,26 @@ export function BuyerBar() {
         </Popover>
       </div>
     </header>
+  );
+}
+
+/**
+ * The card at the top of a dashboard sidebar: who you are, how things stand, and a link.
+ * The same on the buyer and seller dashboards.
+ */
+export function SideProfile({ picture, name, detail, status, tone, link }: {
+  picture?: string; name: string; detail?: string;
+  status: string; tone: 'live' | 'wait' | 'off';
+  link: { label: string; onClick: () => void };
+}) {
+  return (
+    <section className="by-who" aria-label="Your account">
+      <div className="by-who-top">
+        {picture ? <img src={picture} alt="" className="by-who-pic" /> : <span className="by-who-pic" aria-hidden="true">{initialsOf(name)}</span>}
+        <span className="min-w-0"><b>{name}</b>{detail && <small>{detail}</small>}</span>
+      </div>
+      <p className={`by-who-chip is-${tone}`}><i aria-hidden="true" />{status}</p>
+      <button type="button" className="by-who-link" onClick={link.onClick}>{link.label}<ChevronRight aria-hidden="true" /></button>
+    </section>
   );
 }
