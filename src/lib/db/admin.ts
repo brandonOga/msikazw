@@ -268,6 +268,19 @@ export interface AdminOrder {
   createdAt: string;
   /** When the order was placed */
   createdIso: string;
+  // What was bought, and where it goes (shown in the order's details)
+  sellerId?: string;
+  product?: string;
+  productId?: string;
+  productImage?: string;
+  quantity?: number;
+  price?: number;
+  /** More than one product in the order */
+  itemCount?: number;
+  buyerPhone?: string;
+  deliveryMethod?: string;
+  paymentMethod?: string;
+  address?: string;
 }
 
 export async function fetchOrders(): Promise<AdminOrder[]> {
@@ -275,22 +288,37 @@ export async function fetchOrders(): Promise<AdminOrder[]> {
 
   const { data, error } = await supabase
     .from('orders')
-    .select('id, total, status, escrow_status, date, updated_at, profiles(name)')
+    .select('id, total, status, escrow_status, date, updated_at, delivery_method, payment_method, phone, address, profiles(name), order_items(product_id, product_name, product_image, seller_name, price, quantity)')
     .order('updated_at', { ascending: false })
     .limit(100);
 
   if (error) { console.error('[admin] fetchOrders:', error); return []; }
 
-  return (data || []).map(row => ({
+  type Item = { product_id: string | null; product_name: string; product_image: string | null; seller_name: string | null; price: number; quantity: number };
+  return (data || []).map(row => {
+    const items = (row.order_items as unknown as Item[] | null) ?? [];
+    const first = items[0];
+    return {
     id:           String(row.id),
     buyer:        (row.profiles as unknown as { name: string } | null)?.name || 'Unknown',
-    seller:       'N/A',
+    seller:       first?.seller_name || 'Unknown',
+    product:      first?.product_name,
+    productId:    first?.product_id ?? undefined,
+    productImage: first?.product_image ?? undefined,
+    quantity:     first?.quantity,
+    price:        first ? Number(first.price) : undefined,
+    itemCount:    items.length,
+    buyerPhone:   (row.phone as string) || undefined,
+    deliveryMethod: (row.delivery_method as string) || undefined,
+    paymentMethod:  (row.payment_method as string) || undefined,
+    address:      (row.address as string) || undefined,
     amount:       Number(row.total) || 0,
     status:       (row.status as string) || 'pending',
     escrowStatus: (row.escrow_status as string) || 'funds_held',
     createdAt:    new Date(row.updated_at as string).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }),
     createdIso:   (row.date as string) || (row.updated_at as string),
-  }));
+    };
+  });
 }
 
 // ── GMV chart (last 7 days) ───────────────────────────────────────────────────

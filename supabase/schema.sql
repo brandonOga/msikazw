@@ -1065,3 +1065,22 @@ alter table public.profiles
 -- profile, including phone numbers and addresses. Users read their own row
 -- and admins read all through the policies above; nothing else needs it.
 drop policy if exists "Authenticated users can read all profiles" on public.profiles;
+
+-- ── Migration: admins see every order ───────────────────────────────────────
+-- The admin dashboard lists every order, what was bought and any dispute, and
+-- settles disputes. Without these, admins only reach their own orders. Safe to run again.
+drop policy if exists "Admin can view all orders" on public.orders;
+create policy "Admin can view all orders"
+  on public.orders for select using (public.is_admin());
+drop policy if exists "Admin can update orders" on public.orders;
+create policy "Admin can update orders"
+  on public.orders for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "Admin can view all order items" on public.order_items;
+create policy "Admin can view all order items"
+  on public.order_items for select using (public.is_admin());
+drop policy if exists "Admin can view all disputes" on public.disputes;
+create policy "Admin can view all disputes"
+  on public.disputes for select using (public.is_admin());
+drop policy if exists "Admin can update disputes" on public.disputes;
+create policy "Admin can update disputes"
+  on public.disputes for update using (public.is_admin()) with check (public.is_admin());

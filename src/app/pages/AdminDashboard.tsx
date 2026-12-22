@@ -1,15 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import {
-  LayoutDashboard, Store, Users, ShoppingBag, AlertTriangle,
-  CreditCard, Settings, Shield, Loader2,
-  CheckCircle, XCircle, Eye, ArrowLeft, X,
-  Mail, Phone, MapPin, MessageCircle, FileText,
-  Package, TrendingUp, UserPlus, Bell, Trash2, ChevronRight,
-  LayoutGrid, Inbox, Info, ExternalLink, Plus, CheckCircle2,
+  LayoutDashboard, Store, Users, ShoppingBag, AlertTriangle, CreditCard, Settings,
+  Shield, Loader2, X, Phone, Package, UserPlus, Bell,
+  ChevronRight, LayoutGrid, Inbox, ExternalLink,
 } from 'lucide-react';
 import { Link } from 'react-router';
-import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
 import { AccountBar } from '../components/BuyerBar';
 import { MsikaLogo } from '../components/MsikaLogo';
@@ -26,23 +22,17 @@ import { AdminCategories } from './admin/AdminCategories';
 import { AdminEnquiries } from './admin/AdminEnquiries';
 import { EyebrowContext, SectionHead } from './admin/ui';
 import { AdminOverview } from './admin/AdminOverview';
+import { AdminSellers } from './admin/AdminSellers';
+import { AdminUsers } from './admin/AdminUsers';
+import { AdminOrders } from './admin/AdminOrders';
+import { AdminDisputes } from './admin/AdminDisputes';
 import { saveSiteSettings, useSiteSettings } from '../../lib/siteSettings';
 import * as authDb from '../../lib/db/auth';
 import { toast } from 'sonner';
 import '../../styles/admin.css';
 
 type AdminView = 'overview' | 'stores' | 'products' | 'categories' | 'users' | 'enquiries' | 'orders' | 'disputes' | 'payouts' | 'settings' | 'notifications';
-type StoreFilter = 'all' | 'pending' | 'approved' | 'suspended';
-type UserFilter = 'all' | 'buyer' | 'seller' | 'admin';
-type OrderFilter = 'all' | 'held' | 'released' | 'disputed';
 
-const REASON_LABELS: Record<string, string> = {
-  not_received: 'Item Not Received',
-  wrong_item: 'Wrong Item Sent',
-  damaged: 'Item Damaged',
-  not_as_described: 'Not as Described',
-  other: 'Other',
-};
 
 type NavItem = { id: AdminView; Icon: React.ElementType; label: string };
 
@@ -72,37 +62,9 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 ];
 const NAV: NavItem[] = NAV_GROUPS.flatMap(g => g.items);
 
-function appStatusCls(s: SellerApplicationStatus) {
-  switch (s) {
-    case 'pending':   return 'text-brand-yellow bg-brand-yellow/15';
-    case 'approved':  return 'text-brand-green bg-brand-green/10';
-    case 'rejected':  return 'text-brand-red bg-brand-red/10';
-    case 'suspended': return 'text-gray-600 bg-gray-100';
-  }
-}
 
-function disputeCls(s: DisputeStatus) {
-  switch (s) {
-    case 'open':            return 'text-brand-red bg-brand-red/10';
-    case 'under_review':    return 'text-brand-yellow bg-brand-yellow/15';
-    case 'resolved_buyer':
-    case 'resolved_seller': return 'text-brand-green bg-brand-green/10';
-    case 'closed':          return 'text-gray-600 bg-gray-100';
-  }
-}
 
-function orderStatusCls(s: string) {
-  if (s === 'delivered') return 'text-brand-green bg-brand-green/10';
-  if (s === 'cancelled') return 'text-brand-red bg-brand-red/10';
-  if (s === 'confirmed') return 'text-brand-yellow bg-brand-yellow/15';
-  return 'text-gray-600 bg-gray-100';
-}
 
-function userRoleCls(r: string) {
-  if (r === 'seller') return 'text-brand-yellow bg-brand-yellow/15';
-  if (r === 'admin')  return 'text-brand-green bg-brand-green/10';
-  return 'text-gray-600 bg-gray-100';
-}
 
 const EmptyState = ({ icon: Icon, title, sub }: { icon: React.ElementType; title: string; sub: string }) => (
   <div className="py-16 flex flex-col items-center text-center">
@@ -143,44 +105,18 @@ export const AdminDashboard = () => {
   const initialView: AdminView = NAV.some(n => n.id === searchParams.get('tab'))
     ? (searchParams.get('tab') as AdminView)
     : 'overview';
-  const initialStoreFilter: StoreFilter = (['all', 'pending', 'approved', 'suspended'] as string[]).includes(searchParams.get('filter') || '')
-    ? (searchParams.get('filter') as StoreFilter)
-    : 'all';
-
   const [view,        setView]        = useState<AdminView>(initialView);
   const [notifFilter, setNotifFilter] = useState<'all' | 'order' | 'system' | 'promo' | 'unread'>('all');
-  const [storeFilter, setStoreFilter] = useState<StoreFilter>(initialStoreFilter);
-  const [storeSearch, setStoreSearch] = useState('');
-  const [selectedApp, setSelectedApp] = useState<SellerApplicationData | null>(null);
 
-  // React to ?tab=/&filter= changes even when this page is already mounted
-  // (e.g. clicking a notification in the header bell while already on the
-  // dashboard doesn't remount the route, so a state initializer alone misses it).
+  // React to ?tab= changes even when this page is already mounted (a notification
+  // in the bell, or a link from one panel to another, doesn't remount the route)
   useEffect(() => {
     const tabParam = searchParams.get('tab');
     if (tabParam && NAV.some(n => n.id === tabParam)) setView(tabParam as AdminView);
-    const filterParam = searchParams.get('filter');
-    if (filterParam && (['all', 'pending', 'approved', 'suspended'] as string[]).includes(filterParam)) {
-      setStoreFilter(filterParam as StoreFilter);
-    }
-    // ?q= comes from the search in the top bar
-    const q = searchParams.get('q');
-    if (q !== null) {
-      setSelectedApp(null);
-      if (tabParam === 'stores') { setStoreSearch(q); if (!filterParam) setStoreFilter('all'); }
-      if (tabParam === 'users') { setUserSearch(q); setUserFilter('all'); }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams.toString()]);
-  const [userFilter,  setUserFilter]  = useState<UserFilter>('all');
-  const [userSearch,  setUserSearch]  = useState('');
-  const [orderFilter, setOrderFilter] = useState<OrderFilter>('all');
-  const [selectedDispute,   setSelectedDispute]   = useState<Dispute | null>(null);
-  const [disputeResolution, setDisputeResolution] = useState('');
-
-  // Settings: a draft of the saved values, so nothing changes until Save
+  }, [searchParams.get('tab')]); // eslint-disable-line react-hooks/exhaustive-deps
   // Phone menu: the sidebar slides in
   const [menuOpen, setMenuOpen] = useState(false);
+
   const savedSettings = useSiteSettings();
   const [maintenance,     setMaintenance]     = useState(savedSettings.maintenance);
   const [autoApprove,     setAutoApprove]     = useState(savedSettings.autoApproveSellers);
@@ -244,7 +180,6 @@ export const AdminDashboard = () => {
 
   const updateApplicationStatus = async (id: string, status: SellerApplicationStatus, notes?: string) => {
     setApplications(prev => prev.map(a => a.id === id ? { ...a, status, reviewNotes: notes || a.reviewNotes } : a));
-    setSelectedApp(null);
     await adminDb.updateSellerApplicationStatus(id, status, notes);
   };
 
@@ -254,8 +189,6 @@ export const AdminDashboard = () => {
       resolvedAt: ['resolved_buyer', 'resolved_seller', 'closed'].includes(status)
         ? new Date().toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }) : d.resolvedAt,
     } : d));
-    setSelectedDispute(null);
-    setDisputeResolution('');
     await adminDb.updateDisputeStatus(id, status, resolution);
   };
 
@@ -316,29 +249,6 @@ export const AdminDashboard = () => {
     stores: pendingCount, disputes: openDisputeCount, enquiries: newEnquiryCount, notifications: unreadCount,
   };
 
-  const filteredStores = applications.filter(a => {
-    const matchFilter = storeFilter === 'all' || a.status === storeFilter;
-    const matchSearch = !storeSearch ||
-      a.sellerName.toLowerCase().includes(storeSearch.toLowerCase()) ||
-      a.businessName.toLowerCase().includes(storeSearch.toLowerCase());
-    return matchFilter && matchSearch;
-  });
-
-  const filteredUsers = users.filter(u => {
-    const matchFilter = userFilter === 'all' || u.role === userFilter;
-    const matchSearch = !userSearch ||
-      u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
-      u.email.toLowerCase().includes(userSearch.toLowerCase());
-    return matchFilter && matchSearch;
-  });
-
-  const filteredOrders = orders.filter(o => {
-    if (orderFilter === 'held')     return o.escrowStatus === 'funds_held' || o.escrowStatus === 'payment_confirmed';
-    if (orderFilter === 'released') return o.escrowStatus === 'released';
-    if (orderFilter === 'disputed') return o.escrowStatus === 'disputed';
-    return true;
-  });
-
 
   // ── Auth guards ──
   if (authLoading || loading) return (
@@ -358,14 +268,16 @@ export const AdminDashboard = () => {
 
   // Keeps the address in step with the section, and drops any search from the top bar
   const navTo = (id: AdminView) => {
-    setView(id); setSelectedApp(null); setSelectedDispute(null);
+    setView(id);
     if (searchParams.toString() !== `tab=${id}`) setSearchParams({ tab: id }, { replace: true });
   };
+  // Opens a row of another section, e.g. an order from a seller's panel
+  const openIn = (tab: AdminView, id: string) => { setView(tab); setSearchParams({ tab, open: id }); };
+  const openSeller = (id: string | undefined, name: string) => {
+    const shop = applications.find(a => a.id === id) ?? applications.find(a => a.businessName === name);
+    if (shop) openIn('stores', shop.id); else toast.error(`Couldn't find ${name || 'that shop'} in Sellers`);
+  };
 
-  const filterTabCls = (active: boolean) =>
-    `px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-      active ? 'bg-brand-black text-white' : 'text-gray-600 hover:text-brand-black'
-    }`;
 
   const TH = ({ label }: { label: string }) => (
     <p className="ad-th">{label}</p>
@@ -410,296 +322,34 @@ export const AdminDashboard = () => {
           <AdminOverview userName={user.name} applications={applications} orders={orders} users={users}
             disputes={disputes} enquiries={enquiries} stats={platformStats} unreadCount={unreadCount}
             maintenance={savedSettings.maintenance}
-            go={(to, filter) => { navTo(to); if (to === 'stores' && filter) setStoreFilter(filter as StoreFilter); }} />
+            go={(to, filter) => { setView(to); setSearchParams(filter ? { tab: to, filter } : { tab: to }, { replace: true }); }} />
         )}
 
-        {/* ── STORES ── */}
-        {view === 'stores' && !selectedApp && (
-          <div>
-            <SectionHead title="Sellers" sub="Shops that applied to sell on Msika. Review new applications, and suspend a shop if it breaks the rules." />
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-3">
-              <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
-                {(['all', 'pending', 'approved', 'suspended'] as StoreFilter[]).map(f => (
-                  <button key={f} onClick={() => setStoreFilter(f)} className={`${filterTabCls(storeFilter === f)} capitalize whitespace-nowrap`} style={{ fontWeight: storeFilter === f ? 700 : 500 }}>
-                    {f} ({f === 'all' ? applications.length : f === 'pending' ? pendingCount : f === 'approved' ? approvedCount : suspendedCount})
-                  </button>
-                ))}
-              </div>
-              <div className="w-full sm:w-64"><SearchField small value={storeSearch} onChange={setStoreSearch} placeholder="Search stores" /></div>
-            </div>
-            <div className="pg-card overflow-hidden">
-              <div className="overflow-x-auto">
-                <div className="min-w-[600px]">
-                  <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 grid grid-cols-6 gap-4">
-                    {['Store', 'Owner', 'Location', 'Category', 'Status', 'Actions'].map(h => <TH key={h} label={h} />)}
-                  </div>
-                  {filteredStores.length === 0 ? (
-                    <EmptyState icon={Store} title="No stores found" sub="Try adjusting your search or filter." />
-                  ) : filteredStores.map(app => (
-                    <div key={app.id} className="px-5 py-4 grid grid-cols-6 gap-4 items-center border-b border-gray-200 last:border-0 hover:bg-gray-50/50 transition-colors">
-                      <div className="flex items-center gap-2">
-                        {app.logo ? <img src={app.logo} alt={app.businessName} className="w-8 h-8 rounded-full object-cover shrink-0" /> : <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>{app.businessName.charAt(0)}</div>}
-                        <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{app.businessName}</p>
-                      </div>
-                      <p className="text-sm text-gray-700 truncate">{app.sellerName}</p>
-                      <p className="text-sm text-gray-600">{app.city || '—'}</p>
-                      <p className="text-xs text-gray-600 truncate">{app.category || '—'}</p>
-                      <span className={`px-2.5 py-1 rounded-full text-xs capitalize w-fit ${appStatusCls(app.status)}`} style={{ fontWeight: 700 }}>{app.status}</span>
-                      <button onClick={() => setSelectedApp(app)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-brand-green hover:bg-brand-green/5 transition-colors border-none bg-transparent cursor-pointer" style={{ fontWeight: 600 }}>
-                        <Eye className="w-3.5 h-3.5" /> Review
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+        {/* ── SELLERS ── */}
+        {view === 'stores' && (
+          <AdminSellers applications={applications} orders={orders} onOpenOrder={id => openIn('orders', id)}
+            onStatus={updateApplicationStatus} />
         )}
 
-        {/* Store detail */}
-        {view === 'stores' && selectedApp && (
-          <div>
-            <button onClick={() => setSelectedApp(null)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-6 bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 500 }}>
-              <ArrowLeft className="w-4 h-4" /> Back to sellers
-            </button>
-            <div className="max-w-2xl">
-              <div className="ad-hero">
-                {selectedApp.logo ? <img src={selectedApp.logo} alt="" className="w-16 h-16 rounded-full object-cover border-2 border-white" /> : <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center text-brand-green-dark" style={{ fontWeight: 800, fontSize: 'var(--text-h4)' }} aria-hidden="true">{selectedApp.businessName.charAt(0)}</div>}
-                <div className="min-w-0">
-                  <h2 className="pg-h3">{selectedApp.businessName}</h2>
-                  <p className="ad-hero-sub">by {selectedApp.sellerName} · Applied {selectedApp.submittedAt}</p>
-                  <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs capitalize ${appStatusCls(selectedApp.status)}`} style={{ fontWeight: 700 }}>{selectedApp.status}</span>
-                </div>
-                <div className="ad-hero-actions">
-                  {selectedApp.email && <a href={`mailto:${selectedApp.email}?subject=${encodeURIComponent(`Your Msika shop: ${selectedApp.businessName}`)}`}><span><Mail aria-hidden="true" /></span>Email</a>}
-                  {(selectedApp.whatsapp || selectedApp.phone) && <a href={`https://wa.me/${(selectedApp.whatsapp || selectedApp.phone).replace(/\D/g, '').replace(/^0/, '263')}`} target="_blank" rel="noreferrer"><span><MessageCircle aria-hidden="true" /></span>WhatsApp</a>}
-                  {selectedApp.phone && <a href={`tel:${selectedApp.phone}`}><span><Phone aria-hidden="true" /></span>Call</a>}
-                </div>
-              </div>
-              <div className="pg-card ad-hero-body p-6 mb-6">
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  {[
-                    { Icon: Phone, label: 'Phone', value: selectedApp.phone || '—' },
-                    { Icon: MessageCircle, label: 'WhatsApp', value: selectedApp.whatsapp || '—' },
-                    { Icon: Mail, label: 'Email', value: selectedApp.email || '—' },
-                    { Icon: MapPin, label: 'Location', value: [selectedApp.address, selectedApp.city].filter(Boolean).join(', ') || '—' },
-                  ].map(f => (
-                    <div key={f.label} className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center shrink-0"><f.Icon className="w-3.5 h-3.5 text-gray-500" /></div>
-                      <div>
-                        <p className="text-xs text-gray-600">{f.label}</p>
-                        <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{f.value}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="pt-4 border-t border-gray-100">
-                  <p className="text-xs text-gray-600 mb-1">Category</p>
-                  <p className="text-sm text-gray-900 mb-3" style={{ fontWeight: 600 }}>{selectedApp.category || '—'}</p>
-                  <p className="text-xs text-gray-600 mb-1">Description</p>
-                  <p className="text-sm text-gray-600 leading-relaxed">{selectedApp.description || 'No description provided.'}</p>
-                </div>
-                {selectedApp.documents.length > 0 && (
-                  <div className="pt-4 mt-4 border-t border-gray-100">
-                    <p className="text-xs text-gray-600 mb-2">Documents ({selectedApp.documents.length})</p>
-                    <div className="flex gap-2 flex-wrap">
-                      {selectedApp.documents.map(d => (
-                        <span key={d} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-700" style={{ fontWeight: 600 }}>
-                          <FileText className="w-3 h-3 text-gray-500" /> {d}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-              {selectedApp.status === 'pending' && (
-                <div className="flex gap-3">
-                  <button onClick={() => updateApplicationStatus(selectedApp.id, 'approved')} className="pg-btn flex-1">
-                    <CheckCircle className="w-4 h-4" /> Approve Store
-                  </button>
-                  <button onClick={() => updateApplicationStatus(selectedApp.id, 'rejected', 'Application did not meet verification requirements.')} className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand-red text-white rounded-xl text-sm cursor-pointer border-none hover:bg-red-700 transition-colors" style={{ fontWeight: 700 }}>
-                    <XCircle className="w-4 h-4" /> Reject
-                  </button>
-                </div>
-              )}
-              {selectedApp.status === 'approved' && (
-                <button onClick={() => updateApplicationStatus(selectedApp.id, 'suspended')} className="w-full py-3 border border-gray-200 text-brand-red rounded-xl text-sm cursor-pointer bg-white hover:bg-red-50 transition-colors" style={{ fontWeight: 700 }}>Suspend Store</button>
-              )}
-              {selectedApp.status === 'suspended' && (
-                <button onClick={() => updateApplicationStatus(selectedApp.id, 'approved')} className="pg-btn w-full">Reinstate Store</button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {view === 'products' && <AdminProducts query={searchParams.get('tab') === 'products' ? searchParams.get('q') ?? undefined : undefined} />}
+        {view === 'products' && <AdminProducts query={searchParams.get('tab') === 'products' ? searchParams.get('q') ?? undefined : undefined} onOpenSeller={p => openSeller(p.sellerId, p.sellerName)} />}
         {view === 'categories' && <AdminCategories />}
         {view === 'enquiries' && <AdminEnquiries query={searchParams.get('tab') === 'enquiries' ? searchParams.get('q') ?? undefined : undefined} enquiries={enquiries} setEnquiries={fn => setEnquiries(fn)} />}
 
         {/* ── USERS ── */}
         {view === 'users' && (
-          <div>
-            <SectionHead title="Users" sub="Everyone with an account: buyers, sellers and admins. To add an admin, go to Settings." />
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-3">
-              <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
-                {([
-                  { id: 'all' as UserFilter, label: `All (${users.length})` },
-                  { id: 'buyer' as UserFilter, label: `Buyers (${users.filter(u => u.role === 'buyer').length})` },
-                  { id: 'seller' as UserFilter, label: `Sellers (${users.filter(u => u.role === 'seller').length})` },
-                  { id: 'admin' as UserFilter, label: `Admins (${users.filter(u => u.role === 'admin').length})` },
-                ]).map(f => (
-                  <button key={f.id} onClick={() => setUserFilter(f.id)} className={`${filterTabCls(userFilter === f.id)} whitespace-nowrap`} style={{ fontWeight: userFilter === f.id ? 700 : 500 }}>{f.label}</button>
-                ))}
-              </div>
-              <div className="w-full sm:w-64"><SearchField small value={userSearch} onChange={setUserSearch} placeholder="Search users" /></div>
-            </div>
-            <div className="pg-card overflow-hidden">
-              <div className="overflow-x-auto">
-                <div className="min-w-[560px]">
-                  <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 grid grid-cols-5 gap-4">
-                    {['Name', 'Email', 'Location', 'Role', 'Joined'].map(h => <TH key={h} label={h} />)}
-                  </div>
-                  {filteredUsers.length === 0 ? (
-                    <EmptyState icon={Users} title="No users found" sub={userSearch ? 'No users match your search.' : 'Registered users will appear here.'} />
-                  ) : filteredUsers.map(u => (
-                    <div key={u.id} className="px-5 py-4 grid grid-cols-5 gap-4 items-center border-b border-gray-200 last:border-0 hover:bg-gray-50/50 transition-colors">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center text-white shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-xs)' }}>{u.name.charAt(0)}</div>
-                        <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{u.name}</p>
-                      </div>
-                      <p className="text-sm text-gray-600 truncate">{u.email || '—'}</p>
-                      <p className="text-sm text-gray-600">{u.city || '—'}</p>
-                      <span className={`px-2.5 py-1 rounded-full text-xs capitalize w-fit ${userRoleCls(u.role)}`} style={{ fontWeight: 700 }}>{u.role}</span>
-                      <p className="text-xs text-gray-600">{u.createdAt}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <AdminUsers users={users} orders={orders} applications={applications}
+            onOpenOrder={id => openIn('orders', id)} onOpenSeller={id => openIn('stores', id)} />
         )}
 
         {/* ── ORDERS ── */}
         {view === 'orders' && (
-          <div>
-            <SectionHead title="Orders" sub="Every order and where its money is. Payment is held until the buyer gets their order, then released to the seller." />
-            <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 mb-5 overflow-x-auto">
-              {([
-                { id: 'all' as OrderFilter, label: `All (${orders.length})` },
-                { id: 'held' as OrderFilter, label: 'Escrow Held' },
-                { id: 'released' as OrderFilter, label: 'Released' },
-                { id: 'disputed' as OrderFilter, label: 'Disputed' },
-              ]).map(f => (
-                <button key={f.id} onClick={() => setOrderFilter(f.id)} className={`${filterTabCls(orderFilter === f.id)} whitespace-nowrap`} style={{ fontWeight: orderFilter === f.id ? 700 : 500 }}>{f.label}</button>
-              ))}
-            </div>
-            <div className="pg-card overflow-hidden">
-              <div className="overflow-x-auto">
-                <div className="min-w-[600px]">
-                  <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 grid gap-4" style={{ gridTemplateColumns: '1fr 1.2fr 1.2fr 1fr 1fr 1fr' }}>
-                    {['Order ID', 'Buyer', 'Seller', 'Amount', 'Status', 'Escrow'].map(h => <TH key={h} label={h} />)}
-                  </div>
-                  {filteredOrders.length === 0 ? (
-                    <EmptyState icon={ShoppingBag} title="No orders found" sub={orderFilter !== 'all' ? 'No orders match this filter.' : 'Orders from your marketplace will appear here.'} />
-                  ) : filteredOrders.map(o => (
-                    <div key={o.id} className="px-5 py-4 grid gap-4 items-center border-b border-gray-200 last:border-0 hover:bg-gray-50/50 transition-colors" style={{ gridTemplateColumns: '1fr 1.2fr 1.2fr 1fr 1fr 1fr' }}>
-                      <p className="text-sm text-gray-900 font-mono truncate" style={{ fontWeight: 700 }}>{o.id.slice(0, 8)}…</p>
-                      <p className="text-sm text-gray-700 truncate">{o.buyer}</p>
-                      <p className="text-sm text-gray-700 truncate">{o.seller}</p>
-                      <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>${o.amount.toFixed(2)}</p>
-                      <span className={`px-2.5 py-1 rounded-full text-xs capitalize w-fit ${orderStatusCls(o.status)}`} style={{ fontWeight: 700 }}>{o.status}</span>
-                      <span className="px-2.5 py-1 rounded-full text-xs capitalize w-fit text-gray-600 bg-gray-100" style={{ fontWeight: 700 }}>{o.escrowStatus.replace(/_/g, ' ')}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <AdminOrders orders={orders} disputes={disputes} onOpenDispute={id => openIn('disputes', id)}
+            onOpenSeller={o => openSeller(o.sellerId, o.seller)} />
         )}
 
         {/* ── DISPUTES ── */}
-        {view === 'disputes' && !selectedDispute && (
-          <div>
-            <SectionHead title="Disputes" sub="Problems buyers reported with an order. Open one to read it, then refund the buyer or release the money to the seller." />
-            <div className="pg-card overflow-hidden">
-              <div className="overflow-x-auto">
-                <div className="min-w-[600px]">
-              <div className="px-5 py-3 bg-gray-50 border-b border-gray-200 grid grid-cols-6 gap-4">
-                {['Order', 'Buyer', 'Seller', 'Reason', 'Status', 'Actions'].map(h => <TH key={h} label={h} />)}
-              </div>
-              {disputes.length === 0 ? (
-                <EmptyState icon={AlertTriangle} title="No disputes" sub="Disputes raised by buyers will appear here." />
-              ) : disputes.map(d => (
-                <div key={d.id} className="px-5 py-4 grid grid-cols-6 gap-4 items-center border-b border-gray-200 last:border-0 hover:bg-gray-50/50 transition-colors">
-                  <p className="text-sm text-gray-900 font-mono" style={{ fontWeight: 700 }}>{d.orderId}</p>
-                  <p className="text-sm text-gray-700">{d.buyerName}</p>
-                  <p className="text-sm text-gray-700">{d.sellerName}</p>
-                  <p className="text-xs text-gray-600">{REASON_LABELS[d.reason] || d.reason}</p>
-                  <span className={`px-2.5 py-1 rounded-full text-xs w-fit ${disputeCls(d.status)}`} style={{ fontWeight: 700 }}>{d.status.replace(/_/g, ' ')}</span>
-                  <button onClick={() => setSelectedDispute(d)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-brand-green hover:bg-brand-green/5 transition-colors border-none bg-transparent cursor-pointer" style={{ fontWeight: 600 }}>
-                    <Eye className="w-3.5 h-3.5" /> View
-                  </button>
-                </div>
-              ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Dispute detail */}
-        {view === 'disputes' && selectedDispute && (
-          <div className="max-w-2xl">
-            <button onClick={() => { setSelectedDispute(null); setDisputeResolution(''); }} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-6 bg-transparent border-none cursor-pointer p-0" style={{ fontWeight: 500 }}>
-              <ArrowLeft className="w-4 h-4" /> Back to disputes
-            </button>
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="pg-h2">Dispute: {selectedDispute.orderId}</h2>
-                <p className="text-sm text-gray-600">Filed {selectedDispute.createdAt} · ${selectedDispute.amount} at stake</p>
-              </div>
-              <span className={`px-3 py-1 rounded-full text-xs ${disputeCls(selectedDispute.status)}`} style={{ fontWeight: 700 }}>{selectedDispute.status.replace(/_/g, ' ')}</span>
-            </div>
-            <div className="pg-card p-6 mb-6">
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div><p className="text-xs text-gray-600 mb-0.5">Buyer</p><p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{selectedDispute.buyerName}</p></div>
-                <div><p className="text-xs text-gray-600 mb-0.5">Seller</p><p className="text-sm text-gray-900" style={{ fontWeight: 700 }}>{selectedDispute.sellerName}</p></div>
-              </div>
-              <div className="mb-4">
-                <p className="text-xs text-gray-600 mb-0.5">Reason</p>
-                <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{REASON_LABELS[selectedDispute.reason] || selectedDispute.reason}</p>
-              </div>
-              <div className="p-3 bg-gray-50 rounded-xl">
-                <p className="text-xs text-gray-600 mb-1">Buyer's Description</p>
-                <p className="text-sm text-gray-700 leading-relaxed">{selectedDispute.description}</p>
-              </div>
-              {selectedDispute.resolution && (
-                <div className="mt-4 p-3 rounded-xl" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
-                  <p className="text-xs text-brand-green mb-1" style={{ fontWeight: 700 }}>Resolution</p>
-                  <p className="text-sm text-gray-700">{selectedDispute.resolution}</p>
-                </div>
-              )}
-            </div>
-            {(selectedDispute.status === 'open' || selectedDispute.status === 'under_review') && (
-              <div className="pg-card p-6">
-                <h3 className="pg-h3 mb-3">Resolve Dispute</h3>
-                <textarea value={disputeResolution} onChange={e => setDisputeResolution(e.target.value)} placeholder="Enter resolution notes…" rows={3} className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm text-gray-900 resize-none focus:outline-none focus:border-brand-black bg-white mb-4" />
-                <div className="flex gap-3">
-                  <button onClick={() => updateDisputeStatus(selectedDispute.id, 'resolved_buyer', disputeResolution || 'Resolved in favour of buyer. Full refund issued.')} className="pg-btn flex-1">
-                    Refund Buyer (${selectedDispute.amount})
-                  </button>
-                  <button onClick={() => updateDisputeStatus(selectedDispute.id, 'resolved_seller', disputeResolution || 'Resolved in favour of seller. Funds released.')} className="pg-btn pg-btn-line flex-1">
-                    Release to Seller
-                  </button>
-                  {selectedDispute.status === 'open' && (
-                    <button onClick={() => updateDisputeStatus(selectedDispute.id, 'under_review')} className="px-4 py-2.5 border-2 border-brand-yellow text-brand-yellow rounded-xl text-sm cursor-pointer bg-brand-yellow/10 hover:bg-brand-yellow/20 transition-colors" style={{ fontWeight: 700 }}>
-                      Under Review
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
+        {view === 'disputes' && (
+          <AdminDisputes disputes={disputes} orders={orders} onStatus={updateDisputeStatus} onOpenOrder={id => openIn('orders', id)} />
         )}
 
         {/* ── PAYOUTS ── */}
@@ -922,7 +572,7 @@ export const AdminDashboard = () => {
                         key={n.id}
                         onClick={() => {
                           markNotificationRead(n.id);
-                          if (goesToStores) { setView('stores'); setStoreFilter('pending'); setSelectedApp(null); }
+                          if (goesToStores) { setView('stores'); setSearchParams({ tab: 'stores', filter: 'pending' }); }
                           if (goesToEnquiries) setView('enquiries');
                         }}
                         className="w-full flex items-start gap-4 px-5 py-4 text-left cursor-pointer bg-transparent border-0 hover:bg-gray-50 transition-colors"

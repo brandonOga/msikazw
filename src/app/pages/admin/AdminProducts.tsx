@@ -1,23 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { ExternalLink, Loader2, Package, PackageCheck, PackageX, Trash2 } from 'lucide-react';
+import { Calendar, ExternalLink, LayoutGrid, Loader2, Package, PackageCheck, PackageX, Store, Tag, Trash2, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Product } from '../../data/mockData';
 import { fetchAllProducts, removeProduct, setProductInStock } from '../../../lib/db/adminCatalog';
 import { useCategories } from '../../../lib/categories';
 import { SearchField } from '../../components/page';
-import { Dialog, Empty, Pill, SectionHead, Tabs } from './ui';
+import { Dialog, Empty, Pill, SectionHead, Tabs, fmtDate } from './ui';
+import { type Column, DataTable, Facts, Panel, PanelSection, Stats, Who, money, useOpenRow, usePanelSteps } from './table';
 
 const PAGE = 40;
 
-export function AdminProducts({ onCount, query }: { onCount?: (n: number) => void; query?: string }) {
+export function AdminProducts({ onCount, query, onOpenSeller }: { onCount?: (n: number) => void; query?: string; onOpenSeller?: (p: Product) => void }) {
+  const [openId, setOpen] = useOpenRow();
   const categories = useCategories({ includeHidden: true });
   const [products, setProducts] = useState<Product[] | null>(null);
   const [stock, setStock] = useState<'all' | 'in' | 'out'>('all');
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState(query ?? '');
   useEffect(() => { if (query !== undefined) setSearch(query); }, [query]);
-  const [shown, setShown] = useState(PAGE);
   const [removing, setRemoving] = useState<Product | null>(null);
 
   useEffect(() => { fetchAllProducts().then(ps => { setProducts(ps); onCount?.(ps.length); }); }, [onCount]);
@@ -27,7 +28,6 @@ export function AdminProducts({ onCount, query }: { onCount?: (n: number) => voi
     && (category === 'all' || p.category === category)
     && (!search || `${p.name} ${p.sellerName}`.toLowerCase().includes(search.toLowerCase()))), [products, stock, category, search]);
 
-  useEffect(() => setShown(PAGE), [stock, category, search]);
 
   const update = (id: string, change: Partial<Product>) =>
     setProducts(ps => ps && ps.map(p => p.id === id ? { ...p, ...change } : p));
@@ -45,16 +45,27 @@ export function AdminProducts({ onCount, query }: { onCount?: (n: number) => voi
     setProducts(ps => ps && ps.filter(x => x.id !== p.id));
     onCount?.((products?.length ?? 1) - 1);
     setRemoving(null);
+    if (openId === p.id) setOpen(null);
     toast.success(`${p.name} taken down`);
   };
 
   // Products can sit in a category that was renamed outside the dashboard; keep them filterable
   const categoryNames = [...new Set([...categories.map(c => c.name), ...(products ?? []).map(p => p.category)])];
 
+  const columns: Column<Product>[] = [
+    { id: 'name', label: 'Product', primary: true, sort: p => p.name.toLowerCase(), cell: p => <Who picture={p.image} name={p.name} sub={p.category} square /> },
+    { id: 'seller', label: 'Seller', sort: p => (p.sellerName || '').toLowerCase(), cell: p => p.sellerName || <span className="ad-dim">Unknown</span> },
+    { id: 'price', label: 'Price', align: 'end', sort: p => p.price, cell: p => <b className="text-brand-black">{money(p.price)}</b> },
+    { id: 'rating', label: 'Rating', align: 'end', hideSm: true, sort: p => p.rating, cell: p => p.reviewCount ? <>{p.rating.toFixed(1)} <span className="ad-dim">({p.reviewCount})</span></> : <span className="ad-dim">—</span> },
+    { id: 'stock', label: 'Stock', sort: p => (p.inStock ? 0 : 1), cell: p => <Pill tone={p.inStock ? 'green' : 'grey'}>{p.inStock ? 'In stock' : 'Sold out'}</Pill> },
+  ];
+  const open = (products ?? []).find(p => p.id === openId) ?? null;
+  const steps = usePanelSteps(list, p => p.id, openId, setOpen);
+
   return (
     <div>
       <SectionHead title="Products"
-        sub="Every listing on Msika, from every seller. Mark items sold out, or take down a listing that breaks the rules." />
+        sub="Every listing on Msika, from every seller. Open a product to mark it sold out, or take down a listing that breaks the rules." />
 
       <div className="ad-toolbar">
         <Tabs value={stock} onChange={setStock} items={[
@@ -71,36 +82,43 @@ export function AdminProducts({ onCount, query }: { onCount?: (n: number) => voi
         </div>
       </div>
 
-      <div className="pg-card ad-table">
-        {products === null ? (
-          <div className="ad-empty"><Loader2 className="animate-spin" aria-label="Loading" /></div>
-        ) : list.length === 0 ? (
-          <Empty icon={Package} title={products.length ? 'No products found' : 'No products yet'}>
+      {products === null ? (
+        <div className="pg-card ad-table"><div className="ad-empty"><Loader2 className="animate-spin" aria-label="Loading" /></div></div>
+      ) : (
+        <DataTable label="Products" rows={list} columns={columns} rowKey={p => p.id} onOpen={p => setOpen(p.id)} openKey={openId} pageSize={PAGE}
+          empty={<Empty icon={Package} title={products.length ? 'No products found' : 'No products yet'}>
             {products.length ? 'Try another search or filter.' : 'Products appear here as soon as sellers list them.'}
-          </Empty>
-        ) : list.slice(0, shown).map(p => (
-          <div key={p.id} className="ad-row ad-product-row">
-            {p.image ? <img src={p.image} alt="" className="ad-thumb" loading="lazy" /> : <div className="ad-thumb" />}
-            <div className="min-w-0">
-              <p className="ad-strong truncate">{p.name}</p>
-              <p className="ad-muted truncate">{p.sellerName || 'Unknown seller'} · {p.category}</p>
-            </div>
-            <p className="ad-strong ad-hide-sm">${p.price.toFixed(2)}</p>
-            <Pill tone={p.inStock ? 'green' : 'grey'}>{p.inStock ? 'In stock' : 'Sold out'}</Pill>
-            <div className="ad-actions">
-              <Link to={`/product/${p.id}`} target="_blank" aria-label={`View ${p.name} on the site`} title="View on the site"><ExternalLink /></Link>
-              <button onClick={() => toggleStock(p)} aria-label={p.inStock ? `Mark ${p.name} sold out` : `Mark ${p.name} in stock`} title={p.inStock ? 'Mark sold out' : 'Mark in stock'}>
-                {p.inStock ? <PackageX /> : <PackageCheck />}
-              </button>
-              <button onClick={() => setRemoving(p)} className="ad-danger" aria-label={`Take down ${p.name}`} title="Take down"><Trash2 /></button>
-            </div>
-          </div>
-        ))}
-      </div>
-      {list.length > shown && (
-        <div className="flex justify-center mt-6">
-          <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => setShown(s => s + PAGE)}>Show more ({list.length - shown} left)</button>
-        </div>
+          </Empty>} />
+      )}
+
+      {open && (
+        <Panel title={open.name} onClose={() => setOpen(null)} {...steps}
+          picture={open.image ? <img src={open.image} alt="" /> : <i aria-hidden="true"><Package /></i>}
+          sub={<>{money(open.price)}{open.originalPrice && open.originalPrice > open.price && <> · was {money(open.originalPrice)}</>}</>}
+          status={<><Pill tone={open.inStock ? 'green' : 'grey'}>{open.inStock ? 'In stock' : 'Sold out'}</Pill>{open.isDeal && <Pill tone="red">Deal</Pill>}{open.isNew && <Pill tone="blue">New</Pill>}</>}
+          footer={<>
+            <Link to={`/product/${open.id}`} target="_blank" className="pg-btn pg-btn-line"><ExternalLink aria-hidden="true" /> View</Link>
+            <button className="pg-btn pg-btn-line" onClick={() => toggleStock(open)}>{open.inStock ? <><PackageX aria-hidden="true" /> Mark sold out</> : <><PackageCheck aria-hidden="true" /> Back in stock</>}</button>
+            <button className="pg-btn pg-btn-line ad-btn-danger-line" onClick={() => setRemoving(open)}><Trash2 aria-hidden="true" /> Take down</button>
+          </>}>
+          {open.images?.length > 1 && (
+            <div className="ad-thumbs mt-5">{open.images.slice(0, 4).map(src => <a key={src} href={src} target="_blank" rel="noreferrer"><img src={src} alt="" loading="lazy" /></a>)}</div>
+          )}
+          <Stats items={[
+            { label: 'Price', value: money(open.price) },
+            { label: 'Rating', value: open.reviewCount ? open.rating.toFixed(1) : '—', sub: `${open.reviewCount} review${open.reviewCount === 1 ? '' : 's'}` },
+          ]} />
+          <PanelSection title="Details">
+            <Facts items={[
+              { Icon: Store, label: 'Seller', value: open.sellerName && (onOpenSeller ? <button type="button" className="underline" onClick={() => onOpenSeller(open)}>{open.sellerName}</button> : open.sellerName) },
+              { Icon: LayoutGrid, label: 'Category', value: open.category },
+              { Icon: Truck, label: 'Delivery', value: open.deliveryBadge },
+              { Icon: Calendar, label: 'Listed', value: open.createdAt && fmtDate(open.createdAt) },
+              { Icon: Tag, label: 'Tags', value: open.tags?.length ? open.tags.join(', ') : undefined },
+            ]} />
+          </PanelSection>
+          <PanelSection title="Description"><p>{open.description || <span className="ad-dim">No description.</span>}</p></PanelSection>
+        </Panel>
       )}
 
       {removing && (
