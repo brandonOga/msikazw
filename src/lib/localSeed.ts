@@ -8,6 +8,7 @@ interface LocalSeed {
 
 // Optional sample data for local development. `local/seed.ts` is git-ignored, so
 // on any other machine the glob matches nothing and the shop is simply empty.
+// Shows only while Supabase is not connected, e.g. under `npm run dev:seed`.
 // The DEV check removes this from production builds entirely.
 const files = import.meta.env.DEV && import.meta.env.MODE !== 'test'
   ? import.meta.glob<LocalSeed>('/local/seed.ts')
