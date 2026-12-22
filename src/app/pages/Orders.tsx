@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Package, ShieldCheck, Star, X, Loader2,
-  CheckCircle2, Truck,
+  CheckCircle2, Truck, RotateCcw,
 } from 'lucide-react';
 import { useStore, PlacedOrder, EscrowStatus } from '../context/StoreContext';
 import { useNavigate } from 'react-router';
@@ -107,16 +107,18 @@ function ReviewModal({ productName, onClose }: { productName: string; onClose: (
 }
 
 // ─── Placed Order Card (from StoreContext) ────────────────────────────────────
-export function PlacedOrderCard({ order }: { order: PlacedOrder }) {
+export type OrderAction = { id: string; label: string; Icon: React.ElementType; onClick: () => void; busy?: boolean };
+
+/** Everything a buyer can do with an order, shared by the order card and the dashboard table. */
+export function useOrderActions(order: PlacedOrder) {
   const { confirmDelivery, cancelOrder, reorder } = useStore();
-  const navigate = useNavigate();
   const [showTracker, setShowTracker] = useState(false);
   const [showReview, setShowReview] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
 
   const firstItem = order.items[0];
-  const sc = STEP_COLOR[order.escrowStatus] ?? STEP_COLOR.awaiting_payment;
   const stepLabel = order.status === 'cancelled' ? 'Cancelled' : STEP_LABEL[order.escrowStatus] ?? 'Processing';
+  const stepColor = STEP_COLOR[order.escrowStatus] ?? STEP_COLOR.awaiting_payment;
 
   const handleConfirmDelivery = async () => {
     setConfirmLoading(true);
@@ -143,7 +145,18 @@ export function PlacedOrderCard({ order }: { order: PlacedOrder }) {
     paymentMethod: order.paymentMethod,
   };
 
-  return (
+  // Besides tracking, which is always there
+  const actions: OrderAction[] = [];
+  if (order.status === 'in_transit') actions.push({ id: 'confirm', label: 'Confirm delivery', Icon: CheckCircle2, onClick: handleConfirmDelivery, busy: confirmLoading });
+  if (order.status === 'delivered') {
+    actions.push({ id: 'rate', label: 'Rate order', Icon: Star, onClick: () => setShowReview(true) });
+    actions.push({ id: 'reorder', label: 'Reorder', Icon: RotateCcw, onClick: () => { reorder(order.id); toast.info('Reorder requested'); } });
+  }
+  if (order.status === 'pending' || order.status === 'confirmed') {
+    actions.push({ id: 'cancel', label: 'Cancel', Icon: X, onClick: () => { cancelOrder(order.id); toast.info('Cancellation requested'); } });
+  }
+
+  const modals = (
     <>
       {showTracker && (
         <BuyerTrackingModal
@@ -156,9 +169,21 @@ export function PlacedOrderCard({ order }: { order: PlacedOrder }) {
       {showReview && firstItem && (
         <ReviewModal productName={firstItem.product.name} onClose={() => setShowReview(false)} />
       )}
+    </>
+  );
 
+  return { modals, actions, track: () => setShowTracker(true), stepLabel, stepColor };
+}
+
+export function PlacedOrderCard({ order }: { order: PlacedOrder }) {
+  const navigate = useNavigate();
+  const { modals, actions, track, stepLabel, stepColor: sc } = useOrderActions(order);
+  const firstItem = order.items[0];
+
+  return (
+    <>
+      {modals}
       <div className="pg-card overflow-hidden">
-        {/* Main row */}
         <div className="p-5 flex flex-wrap sm:flex-nowrap items-center gap-4">
           <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-100 shrink-0 cursor-pointer"
             onClick={() => firstItem && navigate(`/product/${firstItem.product.id}`)}>
@@ -188,54 +213,18 @@ export function PlacedOrderCard({ order }: { order: PlacedOrder }) {
           </span>
         </div>
 
-        {/* Action bar */}
         <div className="border-t border-gray-100 p-5 flex flex-wrap gap-2 items-center">
-          {/* Primary action: Track Order */}
-          <button onClick={() => setShowTracker(true)}
-            className="pg-btn pg-btn-sm">
+          <button onClick={track} className="pg-btn pg-btn-sm">
             <Package className="w-3.5 h-3.5" /> Track Order
           </button>
-
-          {/* Escrow */}
-          <button onClick={() => navigate('/trust-center')}
-            className="pg-btn pg-btn-line pg-btn-sm">
+          <button onClick={() => navigate('/trust-center')} className="pg-btn pg-btn-line pg-btn-sm">
             <ShieldCheck className="w-3.5 h-3.5" /> Buyer protection
           </button>
-
-          {/* Confirm delivery (if in transit) */}
-          {order.status === 'in_transit' && (
-            <button onClick={handleConfirmDelivery} disabled={confirmLoading}
-              className="pg-btn pg-btn-line pg-btn-sm">
-              {confirmLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-              Confirm Delivery
+          {actions.map(a => (
+            <button key={a.id} onClick={a.onClick} disabled={a.busy} className="pg-btn pg-btn-line pg-btn-sm">
+              {a.busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <a.Icon className="w-3.5 h-3.5" />} {a.label}
             </button>
-          )}
-
-          {/* Rate (if delivered) */}
-          {order.status === 'delivered' && (
-            <button onClick={() => setShowReview(true)}
-              className="pg-btn pg-btn-line pg-btn-sm">
-              <Star className="w-3.5 h-3.5" /> Rate Order
-            </button>
-          )}
-
-          {/* Reorder */}
-          {order.status === 'delivered' && (
-            <button
-              onClick={() => { reorder(order.id); toast.info('Reorder requested'); }}
-              className="pg-btn pg-btn-line pg-btn-sm">
-              Reorder
-            </button>
-          )}
-
-          {/* Cancel */}
-          {(order.status === 'pending' || order.status === 'confirmed') && (
-            <button
-              onClick={() => { cancelOrder(order.id); toast.info('Cancellation requested'); }}
-              className="pg-btn pg-btn-line pg-btn-sm">
-              Cancel
-            </button>
-          )}
+          ))}
         </div>
       </div>
     </>
