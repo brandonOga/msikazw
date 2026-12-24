@@ -3,7 +3,7 @@ import { Toaster } from 'sonner';
 import { StoreProvider } from './context/StoreContext';
 import { slotFor } from '../lib/session';
 
-// Auth pages — completely bare, no header or footer
+// Auth pages - completely bare, no header or footer
 export const AuthLayout = () => {
   // /admin/login uses the admin's own login, so start afresh when moving between them
   const slot = slotFor(useLocation().pathname);

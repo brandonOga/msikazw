@@ -168,7 +168,7 @@ export const ProductPage = () => {
                     {/* Badge: same rule and style as the product card */}
                     {badge && <span className={`pc-tag pc-tag-${badge.kind}`}>{badge.label}</span>}
 
-                    {/* Prev / Next arrows — only when multiple images */}
+                    {/* Prev / Next arrows - only when multiple images */}
                     {allImages.length > 1 && (
                       <>
                         <button
@@ -278,7 +278,7 @@ export const ProductPage = () => {
                   {variants.sizes && (
                     <div>
                       <p className="text-sm text-gray-700 mb-2" style={{ fontWeight: 600 }}>
-                        Size {selectedSize && <span className="text-brand-green">— {selectedSize}</span>}
+                        Size {selectedSize && <span className="text-brand-green">: {selectedSize}</span>}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {variants.sizes.map(size => (
@@ -302,7 +302,7 @@ export const ProductPage = () => {
                   {variants.colors && (
                     <div>
                       <p className="text-sm text-gray-700 mb-2" style={{ fontWeight: 600 }}>
-                        Color {selectedColor && <span className="text-brand-green">— {selectedColor}</span>}
+                        Color {selectedColor && <span className="text-brand-green">: {selectedColor}</span>}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {variants.colors.map(color => (
@@ -382,7 +382,7 @@ export const ProductPage = () => {
                 }}
               >
                 <Bell className="w-4 h-4" />
-                {isBackInStockNotified(product.id) ? 'Notification Set — We\'ll Alert You' : 'Notify Me When Back in Stock'}
+                {isBackInStockNotified(product.id) ? 'We\'ll Let You Know When It\'s Back' : 'Notify Me When Back in Stock'}
               </button>
             )}
 
@@ -456,7 +456,7 @@ export const ProductPage = () => {
                   <Shield className="w-4 h-4 text-brand-green shrink-0" />
                   <div>
                     <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Buyer Protection</p>
-                    <p className="text-sm text-gray-600">EcoCash escrow — funds released on delivery</p>
+                    <p className="text-sm text-gray-600">EcoCash escrow: funds released on delivery</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -464,7 +464,7 @@ export const ProductPage = () => {
                   <div>
                     <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>Estimated Delivery</p>
                     <p className="text-sm text-gray-600">
-                      {deliveryEst === 'Today' ? 'Today if ordered before 12pm' : deliveryEst === 'Tomorrow' ? 'Tomorrow — free shipping' : '1-3 business days'}
+                      {deliveryEst === 'Today' ? 'Today if ordered before 12pm' : deliveryEst === 'Tomorrow' ? 'Tomorrow, free shipping' : '1-3 business days'}
                     </p>
                   </div>
                 </div>

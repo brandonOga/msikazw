@@ -45,7 +45,7 @@ export function AdminUsers({ users, orders, applications, onOpenOrder, onOpenSel
   const columns: Column<AdminUser>[] = [
     { id: 'name', label: 'Person', primary: true, sort: u => u.name.toLowerCase(), cell: u => <Who name={u.name} sub={u.email || 'No email'} /> },
     { id: 'role', label: 'Role', sort: u => u.role, cell: u => <Pill tone={ROLE[u.role].tone}>{ROLE[u.role].label}</Pill> },
-    { id: 'where', label: 'Location', hideSm: true, sort: u => u.city.toLowerCase(), cell: u => u.city || <span className="ad-dim">—</span> },
+    { id: 'where', label: 'Location', hideSm: true, sort: u => u.city.toLowerCase(), cell: u => u.city || <span className="ad-dim">Not given</span> },
     { id: 'orders', label: 'Orders', align: 'end', sort: u => bought.get(u.id)!.orders.length,
       cell: u => { const b = bought.get(u.id)!; return b.orders.length ? <Two top={b.orders.length} sub={money(b.spent)} /> : <span className="ad-dim">None</span>; } },
     { id: 'joined', label: 'Joined', sort: u => u.createdIso ?? '', cell: u => u.createdAt },
@@ -85,7 +85,7 @@ export function AdminUsers({ users, orders, applications, onOpenOrder, onOpenSel
           <Stats items={[
             { label: 'Orders', value: b.orders.length },
             { label: 'Spent', value: money(b.spent) },
-            { label: 'Member for', value: days === undefined ? '—' : days < 1 ? 'Today' : days < 60 ? `${days} day${days === 1 ? '' : 's'}` : `${Math.round(days / 30)} months` },
+            { label: 'Member for', value: days === undefined ? 'Unknown' : days < 1 ? 'Today' : days < 60 ? `${days} day${days === 1 ? '' : 's'}` : `${Math.round(days / 30)} months` },
           ]} />
 
           {shop && (

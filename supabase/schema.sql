@@ -1,5 +1,5 @@
 -- ============================================================
--- Msika Marketplace — Supabase Database Schema
+-- Msika Marketplace - Supabase Database Schema
 -- Run this in: Supabase Dashboard → SQL Editor → New Query
 -- ============================================================
 
@@ -442,10 +442,10 @@ create policy "Seller can view orders containing their products"
 -- To grant admin role to a user, run:
 --   update public.profiles set role = 'admin' where id = '<user-uuid>';
 -- Replace <user-uuid> with the UUID from Supabase Auth → Users dashboard.
--- Only do this for trusted users — admin role grants full dashboard access.
+-- Only do this for trusted users - admin role grants full dashboard access.
 
 -- ── Migration: notify seller on quotation request ────────────────────────────
--- Buyers requesting a quote never notified the seller — nothing wrote to
+-- Buyers requesting a quote never notified the seller - nothing wrote to
 -- public.notifications for the seller's user_id. Add a trigger that does it
 -- server-side (security definer), since RLS forbids a buyer's client from
 -- inserting a notification row owned by another user (the seller).
@@ -551,7 +551,7 @@ create or replace trigger on_quotation_status_changed
   for each row execute procedure public.handle_quotation_status_change();
 
 -- ── Migration: notify admins on new seller application ───────────────────────
--- Sellers submitting an onboarding application never notified anyone — nothing
+-- Sellers submitting an onboarding application never notified anyone - nothing
 -- wrote to public.notifications for admin user_ids. Add a trigger that does it
 -- server-side (security definer), since RLS forbids a seller's client from
 -- inserting a notification row owned by another user (the admin), and there
@@ -590,7 +590,7 @@ alter table public.sellers
   add column if not exists bank_account text;
 
 -- ── Migration: notify seller when their application is approved/rejected ─────
--- Admins reviewing an application never notified the seller in-app — nothing
+-- Admins reviewing an application never notified the seller in-app - nothing
 -- wrote to public.notifications for the seller's user_id. Add a trigger that
 -- does it server-side (security definer), since RLS forbids the admin's
 -- client from inserting a notification row owned by another user (the
@@ -631,7 +631,7 @@ create or replace trigger on_seller_status_changed
 
 -- ── Migration: admins can update any profile ──────────────────────────────────
 -- Approving a seller needs to set profiles.role = 'seller' for the SELLER's
--- profile, but the only update policy was "own profile only" — an admin's
+-- profile, but the only update policy was "own profile only" - an admin's
 -- client had no RLS path to do this, so the role bump silently no-opped.
 drop policy if exists "Admin can update any profile" on public.profiles;
 create policy "Admin can update any profile"

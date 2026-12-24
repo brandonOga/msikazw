@@ -8,7 +8,7 @@ export interface SignInParams {
 
 export async function signIn({ email, password }: SignInParams) {
   if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase not configured — running in offline mode') };
+    return { data: null, error: new Error('Supabase not configured, running in offline mode') };
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });

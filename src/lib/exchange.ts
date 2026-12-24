@@ -35,7 +35,7 @@ export async function fetchZigRate(): Promise<number> {
   if (cached !== null) return cached;
 
   try {
-    // Open Exchange Rates free endpoint — no key needed for latest USD rates
+    // Open Exchange Rates free endpoint - no key needed for latest USD rates
     const res  = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();

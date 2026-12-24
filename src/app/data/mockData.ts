@@ -223,7 +223,7 @@ export const testimonials: Testimonial[] = [
   {
     id: 't1', name: 'Tino M.', location: 'Bulawayo', role: 'buyer', rating: 5,
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-    text: 'Ordered earbuds from TechHaven and got them same day via InDrive. The escrow gave me peace of mind — my money was safe the whole time.',
+    text: 'Ordered earbuds from TechHaven and got them same day via InDrive. The escrow gave me peace of mind. My money was safe the whole time.',
   },
   {
     id: 't2', name: 'Rumbidzai C.', location: 'Harare', role: 'buyer', rating: 5,

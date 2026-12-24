@@ -204,7 +204,7 @@ export function SellerProductEdit() {
       sellerId = seller?.id || null;
     }
     if (!sellerId) {
-      toast.error('Seller account not found — please reload');
+      toast.error('Seller account not found. Please reload');
       return;
     }
 
@@ -249,7 +249,7 @@ export function SellerProductEdit() {
         updateSellerProduct(id!, { ...updated });
         toast.success('Product saved');
       } else {
-        toast.error('Failed to save — please try again');
+        toast.error('Failed to save. Please try again');
       }
     } else {
       const created = await createProduct(sellerId, payload);
@@ -258,7 +258,7 @@ export function SellerProductEdit() {
         toast.success('Product added to your store');
         navigate(`/seller/products/${created.id}/edit`);
       } else {
-        toast.error('Failed to create product — please try again');
+        toast.error('Failed to create product. Please try again');
       }
     }
     setSaving(false);
@@ -332,7 +332,7 @@ export function SellerProductEdit() {
                 <textarea
                   value={form.description}
                   onChange={e => { setForm(f => ({ ...f, description: e.target.value })); setErrors(er => ({ ...er, description: '' })); }}
-                  placeholder="Describe your product — materials, sizing, use cases…"
+                  placeholder="Describe your product: materials, sizing, use cases…"
                   rows={5}
                   className={`w-full px-3 py-2.5 border-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-300'}`}
                 />

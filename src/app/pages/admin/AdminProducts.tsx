@@ -56,7 +56,7 @@ export function AdminProducts({ onCount, query, onOpenSeller }: { onCount?: (n: 
     { id: 'name', label: 'Product', primary: true, sort: p => p.name.toLowerCase(), cell: p => <Who picture={p.image} name={p.name} sub={p.category} square /> },
     { id: 'seller', label: 'Seller', sort: p => (p.sellerName || '').toLowerCase(), cell: p => p.sellerName || <span className="ad-dim">Unknown</span> },
     { id: 'price', label: 'Price', align: 'end', sort: p => p.price, cell: p => <b className="text-brand-black">{money(p.price)}</b> },
-    { id: 'rating', label: 'Rating', align: 'end', hideSm: true, sort: p => p.rating, cell: p => p.reviewCount ? <>{p.rating.toFixed(1)} <span className="ad-dim">({p.reviewCount})</span></> : <span className="ad-dim">—</span> },
+    { id: 'rating', label: 'Rating', align: 'end', hideSm: true, sort: p => p.rating, cell: p => p.reviewCount ? <>{p.rating.toFixed(1)} <span className="ad-dim">({p.reviewCount})</span></> : <span className="ad-dim">No reviews</span> },
     { id: 'stock', label: 'Stock', sort: p => (p.inStock ? 0 : 1), cell: p => <Pill tone={p.inStock ? 'green' : 'grey'}>{p.inStock ? 'In stock' : 'Sold out'}</Pill> },
   ];
   const open = (products ?? []).find(p => p.id === openId) ?? null;
@@ -106,7 +106,7 @@ export function AdminProducts({ onCount, query, onOpenSeller }: { onCount?: (n: 
           )}
           <Stats items={[
             { label: 'Price', value: money(open.price) },
-            { label: 'Rating', value: open.reviewCount ? open.rating.toFixed(1) : '—', sub: `${open.reviewCount} review${open.reviewCount === 1 ? '' : 's'}` },
+            { label: 'Rating', value: open.reviewCount ? open.rating.toFixed(1) : 'None', sub: `${open.reviewCount} review${open.reviewCount === 1 ? '' : 's'}` },
           ]} />
           <PanelSection title="Details">
             <Facts items={[

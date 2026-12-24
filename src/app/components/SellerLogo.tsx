@@ -1,7 +1,7 @@
 import React from 'react';
 import { getInitials } from '../../lib/initials';
 
-// Store logo — falls back to an initials avatar when the seller hasn't
+// Store logo - falls back to an initials avatar when the seller hasn't
 // uploaded one (logo_url is empty), instead of a broken/empty <img>.
 export function SellerLogo({
   name, src, className, style,

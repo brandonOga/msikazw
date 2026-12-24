@@ -246,7 +246,7 @@ export function SellerStore() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-            {/* Left — rating summary + write review */}
+            {/* Left - rating summary + write review */}
             <div className="lg:col-span-1 space-y-6">
 
               {/* Score card */}
@@ -328,7 +328,7 @@ export function SellerStore() {
               </div>
             </div>
 
-            {/* Right — review list */}
+            {/* Right - review list */}
             <div className="lg:col-span-2 space-y-4">
               {reviews.length === 0 ? (
                 <div className="pg-card p-12 text-center">

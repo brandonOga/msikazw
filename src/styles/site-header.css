@@ -19,14 +19,20 @@
 .sh-icon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; transition: background-color .2s; }
 .sh-icon:hover { background: var(--color-gray-100); }
 .sh-icon svg { width: 22px; height: 22px; }
-.sh-count { position: absolute; top: 2px; right: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--color-brand-red); color: #fff; font-size: var(--text-xs); font-weight: 700; line-height: 19px; text-align: center; }
+/* The count sits on the icon's corner, with a white ring so it stands clear of it */
+.sh-count { position: absolute; top: 1px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 99px; background: var(--color-brand-red); color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
 
-.sh-search, .sh-currency, .sh-login, .sh-signup { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 2px solid transparent; border-radius: 12px; font-size: var(--text-sm); font-weight: 700; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s; }
+.sh-search, .sh-login, .sh-signup { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 2px solid transparent; border-radius: 12px; font-size: var(--text-sm); font-weight: 700; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s; }
 .sh-search { min-width: 190px; justify-content: flex-start; border: 1px solid var(--color-control-border); border-radius: 99px; background: var(--color-gray-100); color: var(--color-gray-600); font-weight: 400; }
 .sh-search svg { width: 20px; height: 20px; }
 .sh-search:hover { border-color: var(--color-brand-black); color: var(--color-brand-black); }
-.sh-currency { padding: 0 12px; }
-.sh-currency:hover, .sh-login:hover { background: var(--color-gray-100); }
+/* Currency: a two-way switch, so it's clear what it does and which is on */
+.sh-currency { display: inline-flex; flex: none; padding: 3px; border-radius: 99px; background: var(--color-gray-100); }
+.sh-currency button { min-width: 48px; height: 36px; padding: 0 12px; border-radius: 99px; font-size: var(--text-sm); font-weight: 700; color: var(--color-gray-600); transition: background-color .2s, color .2s, box-shadow .2s; }
+.sh-currency button:hover { color: var(--color-brand-black); }
+.sh-currency button[aria-pressed='true'] { background: #fff; color: var(--color-brand-black); box-shadow: 0 1px 3px rgb(0 0 0 / .14); cursor: default; }
+.sh-currency button:focus-visible { outline: 2px solid var(--color-brand-green-dark); outline-offset: 1px; }
+.sh-login:hover { background: var(--color-gray-100); }
 .sh-auth { display: flex; gap: 8px; }
 .sh-signup { background: var(--color-brand-green-dark); color: #fff; }
 .sh-signup:hover { background: var(--color-brand-black); }

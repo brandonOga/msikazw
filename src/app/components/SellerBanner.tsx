@@ -1,7 +1,7 @@
 import React from 'react';
 import { getInitials } from '../../lib/initials';
 
-// Store cover/banner — falls back to a branded gradient with a large
+// Store cover/banner - falls back to a branded gradient with a large
 // initials watermark when the seller hasn't uploaded one (banner_url empty).
 export function SellerBanner({
   name, src, className, style,

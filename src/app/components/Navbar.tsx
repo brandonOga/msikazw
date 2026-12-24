@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import {
-  Search, ShoppingBag, User, Menu, X,
+  Search, ShoppingCart, User, Menu, X,
   ChevronDown, Bell, ArrowRight,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -126,24 +126,23 @@ export const Navbar = () => {
           ))}
         </div>
 
-          {/* Actions — right */}
+          {/* Actions - right */}
           <div className="sh-actions">
             <button onClick={() => setShowSearch(true)} className="sh-search" aria-label="Search">
               <Search aria-hidden="true" />
               <span>Search</span>
             </button>
 
-            <button onClick={openCart} className="sh-icon" aria-label={`Shopping cart, ${cartItemsCount} items`}>
-              <ShoppingBag aria-hidden="true" />
-              {cartItemsCount > 0 && <span className="sh-count">{cartItemsCount > 9 ? '9+' : cartItemsCount}</span>}
-            </button>
+            {/* Prices in: both shown, the one in use filled in */}
+            <div className="sh-currency" role="group" aria-label="Show prices in">
+              {(['USD', 'ZiG'] as const).map(c => (
+                <button key={c} type="button" aria-pressed={currency === c} onClick={() => { if (currency !== c) toggleCurrency(); }}>{c}</button>
+              ))}
+            </div>
 
-            <button
-              onClick={toggleCurrency}
-              className="sh-currency"
-              aria-label={`Switch to ${currency === 'USD' ? 'ZiG' : 'USD'}`}
-            >
-              {currency}
+            <button onClick={openCart} className="sh-icon sh-cart" aria-label={cartItemsCount ? `Your cart, ${cartItemsCount} item${cartItemsCount === 1 ? '' : 's'}` : 'Your cart, empty'}>
+              <ShoppingCart aria-hidden="true" />
+              {cartItemsCount > 0 && <span className="sh-count">{cartItemsCount > 9 ? '9+' : cartItemsCount}</span>}
             </button>
 
             {user ? (
@@ -245,7 +244,7 @@ export const Navbar = () => {
           </div>
       </div>
 
-      {/* Search panel — slides down over the header */}
+      {/* Search panel - slides down over the header */}
       {showSearch && (
         <>
           <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setShowSearch(false)} />

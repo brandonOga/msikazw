@@ -425,7 +425,7 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
 
   const STEPS = [
     { value: 'awaiting_payment', label: 'Awaiting Payment', sub: 'Buyer has not paid yet' },
-    { value: 'payment_confirmed', label: 'Payment Confirmed', sub: 'Funds received in escrow — prepare order' },
+    { value: 'payment_confirmed', label: 'Payment Confirmed', sub: 'Funds received in escrow. Prepare the order' },
     { value: 'funds_held', label: 'Pack & Ship', sub: 'Order is packed, ready for dispatch' },
     { value: 'in_transit', label: 'In Transit / Dispatched', sub: 'Shipped via DHL or InDrive' },
     { value: 'delivery_confirmed', label: 'Delivered', sub: 'Buyer confirmed receipt' },
@@ -814,7 +814,7 @@ export function SellerDashboard() {
     : null;
   const platformFee = totalSales * 0.02;
   const netEarnings = totalSales - platformFee;
-  // Available balance is only funds actually released (escrow cleared) —
+  // Available balance is only funds actually released (escrow cleared) -
   // netEarnings above includes orders still held in escrow.
   const releasedOrders = allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released');
   const releasedNet = releasedOrders.reduce((s, o) => s + o.price * o.quantity * 0.98, 0);
@@ -1168,7 +1168,7 @@ export function SellerDashboard() {
                 ))}
               </div>
 
-              {/* Filter pills + search — matches the admin dashboard's Stores/Users header row */}
+              {/* Filter pills + search - matches the admin dashboard's Stores/Users header row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
                   {([
@@ -1279,7 +1279,7 @@ export function SellerDashboard() {
                   <span style={{ fontSize: 'var(--text-sm)' }}>Loading orders…</span>
                 </div>
               )}
-              {/* Filter tabs — matches the admin dashboard's Orders tab styling */}
+              {/* Filter tabs - matches the admin dashboard's Orders tab styling */}
               <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
                 {[
                   { value: 'all', label: `All (${allOrders.length})` },
@@ -1560,7 +1560,7 @@ export function SellerDashboard() {
                       <dl className="by-shop-stats">
                         <div><dt>Products</dt><dd>{sellerProducts.length}</dd></div>
                         <div><dt>Orders</dt><dd>{allOrders.length}</dd></div>
-                        <div><dt>Rating</dt><dd>{storeRating ? <><Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" aria-hidden="true" /> {storeRating}</> : '—'}</dd></div>
+                        <div><dt>Rating</dt><dd>{storeRating ? <><Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" aria-hidden="true" /> {storeRating}</> : 'None yet'}</dd></div>
                       </dl>
                     </div>
                   </section>
@@ -1786,7 +1786,7 @@ export function SellerDashboard() {
                   </button>
                 </div>
 
-                {/* Filters — matches the seller dashboard's Notifications tab styling */}
+                {/* Filters - matches the seller dashboard's Notifications tab styling */}
                 <div className="flex gap-2 mb-6 flex-wrap">
                   {([
                     { id: 'all' as const, label: `All (${sellerQuotations.length})` },

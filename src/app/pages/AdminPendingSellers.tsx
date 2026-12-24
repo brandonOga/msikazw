@@ -120,7 +120,7 @@ export function AdminPendingSellers() {
               <tr key={s.id} className="border-t border-gray-100">
                 <td className="px-5 py-4">{s.business_name}</td>
                 <td className="px-5 py-4">{s.reference_no}</td>
-                <td className="px-5 py-4">{s.email || '—'}</td>
+                <td className="px-5 py-4">{s.email || 'Not given'}</td>
                 <td className="px-5 py-4">{new Date(s.created_at).toLocaleString()}</td>
                 <td className="px-5 py-4">{s.notify_attempts || 0}</td>
                 <td className="px-5 py-4 flex gap-2">

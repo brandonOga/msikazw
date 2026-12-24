@@ -15,7 +15,7 @@ import { feeLabel, useSiteSettings } from '../../lib/siteSettings';
 
 // ── Payment methods ───────────────────────────────────────────────────────────
 const paymentMethods = [
-  { id: 'ecocash', label: 'EcoCash', sub: 'Instant mobile payment — most popular' },
+  { id: 'ecocash', label: 'EcoCash', sub: 'Instant mobile payment, most popular' },
   { id: 'onemoney', label: 'OneMoney', sub: 'NetOne mobile money' },
   { id: 'innbucks', label: 'Innbucks', sub: 'InnBucks wallet payment' },
   { id: 'cod', label: 'Cash on Delivery', sub: 'Pay when you receive' },
@@ -584,7 +584,7 @@ export const CheckoutPage = () => {
                 </div>
               </div>
 
-              {/* ── Delivery Method — 3-tier system ─────────────────────────── */}
+              {/* ── Delivery Method - 3-tier system ─────────────────────────── */}
               <div className="pg-card p-5">
                 <button
                   type="button"
@@ -646,7 +646,7 @@ export const CheckoutPage = () => {
                         <div className="flex items-center gap-2 mt-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                           <Eye className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
                           <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
-                            Transparent pricing — no hidden fees. Real-time tracking included.
+                            Transparent pricing with no hidden fees. Real-time tracking included.
                           </p>
                         </div>
                       </div>
@@ -717,7 +717,7 @@ export const CheckoutPage = () => {
                           <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                             <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0" />
                             <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green)', fontWeight: 700 }}>
-                              {driverName} verified ✓ — They'll receive order details after checkout
+                              {driverName} verified ✓. They'll receive order details after checkout
                             </p>
                           </div>
                         )}
@@ -749,7 +749,7 @@ export const CheckoutPage = () => {
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-green) 15%, transparent)' }}>
                           <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
                           <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
-                            No delivery cost — collect directly from the seller.
+                            No delivery cost. Collect directly from the seller.
                           </p>
                         </div>
                       </div>

@@ -69,7 +69,7 @@ export async function updateSellerApplicationStatus(
   }
 
   // The actual status change (and, on approval, the role bump) happens
-  // directly against Supabase under RLS — this must not depend on the
+  // directly against Supabase under RLS - this must not depend on the
   // /api/admin/* serverless endpoints being reachable (they aren't under
   // plain `vite` dev without `vercel dev`, and shouldn't gate the core
   // action even when they are reachable).
@@ -84,7 +84,7 @@ export async function updateSellerApplicationStatus(
     if (roleError) console.error('[admin] failed to grant seller role:', roleError);
   }
 
-  // Notify the seller by email — needs the service role to resolve their
+  // Notify the seller by email - needs the service role to resolve their
   // auth email, so this goes through the serverless endpoint. Best-effort:
   // the status change above has already succeeded regardless of this.
   if (status === 'approved' || status === 'rejected') {

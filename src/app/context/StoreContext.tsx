@@ -158,7 +158,7 @@ function save<T>(key: string, value: T) {
   try {
     localStorage.setItem(slotKey(key), JSON.stringify(value));
   } catch {
-    // storage quota exceeded — fail silently
+    // storage quota exceeded - fail silently
   }
 }
 
@@ -270,7 +270,7 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 
 export const StoreProvider = ({ children }: { children: ReactNode }) => {
-  // Auth state (not persisted directly — Supabase session handles it)
+  // Auth state (not persisted directly - Supabase session handles it)
   const [user, setUser]           = useState<User | null>(() => load<User | null>('user', null));
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
   const [sellerDbId, setSellerDbId]   = useState<string | null>(() => load<string | null>('sellerDbId', null));
@@ -338,7 +338,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     }));
 
     // Merge with any local-only entries (e.g. buyer order toasts) rather than
-    // clobbering them — only notifications ever written to Supabase so far
+    // clobbering them - only notifications ever written to Supabase so far
     // are server-side ones like this quotation trigger.
     setNotifications(prev => {
       const localOnly = prev.filter(n => !remote.some(r => r.id === n.id));
@@ -362,7 +362,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     save('sellerDbId', seller.id as string);
 
     // Only a genuinely approved (or previously-approved-then-suspended) seller should be
-    // treated as role 'seller' — a merely pending/rejected application must never upgrade role.
+    // treated as role 'seller' - a merely pending/rejected application must never upgrade role.
     const status = (seller as Record<string, unknown>).status as string;
     const isApprovedOrSuspended = status === 'approved' || status === 'suspended';
 
@@ -688,7 +688,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       save('user', updated);
       return updated;
     });
-    // Read the auth session directly rather than the `user` state closure —
+    // Read the auth session directly rather than the `user` state closure -
     // callers right after signup/OTP verification can run before React has
     // re-rendered with the freshly-set `user`, silently skipping this write.
     const authUserId = isSupabaseConfigured ? (await supabase.auth.getUser()).data.user?.id : undefined;
@@ -892,7 +892,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     let approved = false; // true straight away when the dashboard auto-approves sellers
     let referenceNumber = `MSK-S${Date.now().toString().slice(-6)}`;
 
-    // Read the auth session directly instead of the `user` state closure —
+    // Read the auth session directly instead of the `user` state closure -
     // this can run immediately after signup/OTP verification, before React
     // has re-rendered with the freshly-set `user`, so the closed-over value
     // here would still be null and silently skip the database write.

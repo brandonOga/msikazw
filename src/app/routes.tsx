@@ -35,7 +35,7 @@ import { PrivacyPage }          from "./pages/PrivacyPage";
 
 export const router = createBrowserRouter([
 
-  // ── Storefront — navbar + footer ──────────────────────────────────────────
+  // ── Storefront - navbar + footer ──────────────────────────────────────────
   {
     path: '/',
     Component: RootLayout,
@@ -61,7 +61,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Seller pages — no storefront navbar (seller dashboard has its own) ────
+  // ── Seller pages - no storefront navbar (seller dashboard has its own) ────
   {
     path: '/',
     Component: DashboardLayout,
@@ -72,7 +72,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Buyer dashboard — no storefront navbar (has its own header) ───────────
+  // ── Buyer dashboard - no storefront navbar (has its own header) ───────────
   {
     path: '/',
     Component: BuyerLayout,
@@ -81,7 +81,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Auth — no header, no footer ───────────────────────────────────────────
+  // ── Auth - no header, no footer ───────────────────────────────────────────
   {
     path: '/',
     Component: AuthLayout,
@@ -96,7 +96,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Admin — shared dashboard header ───────────────────────────────────────
+  // ── Admin - shared dashboard header ───────────────────────────────────────
   {
     path: '/',
     Component: AdminLayout,

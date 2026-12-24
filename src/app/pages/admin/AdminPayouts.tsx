@@ -38,8 +38,8 @@ export function AdminPayouts({ orders, onOpenSeller }: { orders: AdminOrder[]; o
 
   const columns: Column<Row>[] = [
     { id: 'seller', label: 'Seller', primary: true, sort: r => r.seller.toLowerCase(), cell: r => <b className="text-brand-black">{r.seller}</b> },
-    { id: 'held', label: 'Held for them', align: 'end', sort: r => r.held, cell: r => r.held ? <Two top={money(r.held)} sub={`${r.heldCount} order${r.heldCount === 1 ? '' : 's'} on the way`} /> : <span className="ad-dim">—</span> },
-    { id: 'month', label: 'Paid this month', align: 'end', hideSm: true, sort: r => r.paidMonth, cell: r => r.paidMonth ? money(r.paidMonth) : <span className="ad-dim">—</span> },
+    { id: 'held', label: 'Held for them', align: 'end', sort: r => r.held, cell: r => r.held ? <Two top={money(r.held)} sub={`${r.heldCount} order${r.heldCount === 1 ? '' : 's'} on the way`} /> : <span className="ad-dim">None</span> },
+    { id: 'month', label: 'Paid this month', align: 'end', hideSm: true, sort: r => r.paidMonth, cell: r => r.paidMonth ? money(r.paidMonth) : <span className="ad-dim">None</span> },
     { id: 'paid', label: 'Paid in total', align: 'end', sort: r => r.paid, cell: r => money(r.paid) },
   ];
 

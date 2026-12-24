@@ -124,7 +124,7 @@ interface UseTrendingCategoriesResult {
   loading: boolean;
 }
 
-// Ranks categories by live in-stock product count — no hardcoded list.
+// Ranks categories by live in-stock product count - no hardcoded list.
 export function useTrendingCategories(limit: number = 6): UseTrendingCategoriesResult {
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);

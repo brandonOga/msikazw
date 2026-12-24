@@ -238,19 +238,19 @@ export function BuyerTrackingModal({
     if (idx === 2) return state === 'active' ? `${order.sellerName} is preparing your order` : `${order.sellerName} prepared your order`;
     if (idx === 3) return order.trackingNumber
       ? `${order.deliveryPartner ?? order.deliveryMethod} · ${order.trackingNumber}`
-      : `${order.deliveryMethod} — en route`;
+      : `On the way with ${order.deliveryMethod}`;
     if (idx === 4) return state === 'active' ? 'Please confirm you received the package below' : 'Order delivered & funds released';
     return '';
   };
 
   const ESCROW_BANNER: Record<EscrowStatus, { label: string; color: string; bg: string }> = {
     awaiting_payment:   { label: 'Awaiting your payment',               color: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 8%, transparent)' },
-    payment_confirmed:  { label: 'Payment confirmed — funds in escrow', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
-    funds_held:         { label: 'Funds held in escrow — seller packing', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
-    in_transit:         { label: 'Out for delivery — funds still in escrow', color: '#1e40af', bg: 'rgba(30,64,175,0.05)' },
-    delivery_confirmed: { label: 'Delivered — confirm receipt to release funds', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
-    released:           { label: 'Complete — funds released to seller', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
-    disputed:           { label: 'Under dispute — our team is reviewing', color: 'var(--color-brand-red)', bg: 'color-mix(in srgb, var(--color-brand-red) 5%, transparent)' },
+    payment_confirmed:  { label: 'Payment confirmed, funds in escrow', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
+    funds_held:         { label: 'Funds held in escrow, seller packing', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
+    in_transit:         { label: 'Out for delivery, funds still in escrow', color: '#1e40af', bg: 'rgba(30,64,175,0.05)' },
+    delivery_confirmed: { label: 'Delivered. Confirm receipt to release funds', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
+    released:           { label: 'Complete, funds released to seller', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
+    disputed:           { label: 'Under dispute, our team is reviewing', color: 'var(--color-brand-red)', bg: 'color-mix(in srgb, var(--color-brand-red) 5%, transparent)' },
   };
   const banner = ESCROW_BANNER[order.escrowStatus];
 
@@ -442,12 +442,12 @@ export function SellerFulfillmentModal({
 
   const ESCROW_SELLER_BANNER: Record<EscrowStatus, { label: string; color: string; bg: string }> = {
     awaiting_payment:   { label: 'Awaiting buyer payment',             color: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 8%, transparent)' },
-    payment_confirmed:  { label: 'Payment received — accept to start', color: '#1e40af', bg: 'rgba(30,64,175,0.06)' },
-    funds_held:         { label: 'Accepted — pack & dispatch order',   color: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 8%, transparent)' },
-    in_transit:         { label: 'Dispatched — awaiting delivery',     color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
-    delivery_confirmed: { label: 'Delivered — ready to release funds', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
-    released:           { label: 'Complete — funds sent to EcoCash',   color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
-    disputed:           { label: 'Under dispute — contact support',    color: 'var(--color-brand-red)', bg: 'color-mix(in srgb, var(--color-brand-red) 5%, transparent)' },
+    payment_confirmed:  { label: 'Payment received. Accept to start', color: '#1e40af', bg: 'rgba(30,64,175,0.06)' },
+    funds_held:         { label: 'Accepted. Pack and dispatch the order', color: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 8%, transparent)' },
+    in_transit:         { label: 'Dispatched, awaiting delivery', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
+    delivery_confirmed: { label: 'Delivered, ready to release funds', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
+    released:           { label: 'Complete, funds sent to EcoCash', color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)' },
+    disputed:           { label: 'Under dispute. Contact support', color: 'var(--color-brand-red)', bg: 'color-mix(in srgb, var(--color-brand-red) 5%, transparent)' },
   };
   const banner = ESCROW_SELLER_BANNER[order.escrowStatus];
 
@@ -613,7 +613,7 @@ export function SellerFulfillmentModal({
               <div>
                 <p style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-brand-black)' }}>Escrow Balance: ${order.total.toFixed(2)}</p>
                 <p className="text-gray-500 mt-0.5 leading-relaxed" style={{ fontSize: 'var(--text-xs)' }}>
-                  Funds are released to your EcoCash wallet after the buyer confirms delivery. Msika deducts a {feeLabel(platformFeePct)} platform fee (${(order.total * platformFeePct / 100).toFixed(2)}) — you receive ${(order.total * (1 - platformFeePct / 100)).toFixed(2)}.
+                  Funds are released to your EcoCash wallet after the buyer confirms delivery. Msika deducts a {feeLabel(platformFeePct)} platform fee (${(order.total * platformFeePct / 100).toFixed(2)}), so you receive ${(order.total * (1 - platformFeePct / 100)).toFixed(2)}.
                 </p>
               </div>
             </div>

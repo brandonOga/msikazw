@@ -100,7 +100,7 @@ export function CartDrawer() {
         <div className="flex items-center gap-2 px-5 py-2.5" style={{ background: 'color-mix(in srgb, var(--color-brand-green) 6%, transparent)', borderBottom: '1px solid color-mix(in srgb, var(--color-brand-green) 10%, transparent)' }}>
           <Lock className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--color-brand-green)' }} />
           <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-brand-green-dark)', fontWeight: 600 }}>
-            EcoCash Escrow Protected — funds held until delivery confirmed
+            EcoCash escrow protected. Your money is held until you confirm delivery.
           </p>
         </div>
 
@@ -239,7 +239,7 @@ export function CartDrawer() {
           )}
         </div>
 
-        {/* Footer — only visible when cart has items */}
+        {/* Footer - only visible when cart has items */}
         {cart.length > 0 && (
           <div className="border-t border-gray-100 px-5 py-5">
             {/* Order summary */}
@@ -258,7 +258,7 @@ export function CartDrawer() {
               </div>
             </div>
 
-            {/* THE AUTH GATE — only here, at the very last second */}
+            {/* THE AUTH GATE - only here, at the very last second */}
             {!user ? (
               <div>
                 <div className="rounded-xl p-3.5 mb-3" style={{ background: 'color-mix(in srgb, var(--color-brand-yellow) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-brand-yellow) 30%, transparent)' }}>
@@ -282,7 +282,7 @@ export function CartDrawer() {
                 className="pg-btn w-full"
               >
                 <Lock className="w-4 h-4" />
-                Confirm Payment — EcoCash
+                Confirm Payment with EcoCash
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
