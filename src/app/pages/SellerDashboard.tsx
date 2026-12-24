@@ -11,7 +11,7 @@ import {
   LayoutGrid, List, CheckCircle2,
   MoreVertical, Eye, Camera, MapPin, Phone, MessageCircle,
   Globe, Store, Star, BadgeCheck, ImageIcon, Upload, Lock,
-XCircle, MoreHorizontal, } from 'lucide-react';
+XCircle, MoreHorizontal, Tag, } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer,
@@ -32,6 +32,7 @@ import { AccountBar, SideProfile } from '../components/BuyerBar';
 import { MsikaLogo } from '../components/MsikaLogo';
 import '../../styles/admin.css';
 import '../../styles/buyer.css';
+import { StatCards } from '../components/StatCards';
 import { AFRICAN_CODES, joinPhone, splitPhone } from '../components/PhoneInput';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1040,21 +1041,12 @@ export function SellerDashboard() {
               <h2 className="pg-h2">{TAB_LABELS.overview}</h2>
 
               {/* KPI cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { label: 'Total Revenue', value: formatPrice(totalSales) },
-                  { label: 'Net Earnings', value: formatPrice(netEarnings) },
-                  { label: 'Active Orders', value: String(needsActionCount) },
-                  { label: 'Products Listed', value: String(sellerProducts.length) },
-                ].map(stat => {
-                  return (
-                    <div key={stat.label} className="pg-card p-5 min-w-0">
-                      <p className="pg-num">{stat.value}</p>
-                      <p className="text-gray-600 mt-0.5" style={{ fontSize: 'var(--text-xs)' }}>{stat.label}</p>
-                    </div>
-                  );
-                })}
-              </div>
+              <StatCards stats={[
+                { label: 'Sales', value: formatPrice(totalSales), sub: `From ${allOrders.length} order${allOrders.length === 1 ? '' : 's'}`, Icon: TrendingUp, onClick: () => setTab('analytics') },
+                { label: 'You earn', value: formatPrice(netEarnings), sub: 'After the 2% Msika fee', Icon: Wallet, onClick: () => setTab('payments') },
+                { label: 'Orders to handle', value: needsActionCount, sub: needsActionCount ? 'Waiting on you' : 'Nothing waiting', Icon: ShoppingBag, onClick: () => setTab('orders') },
+                { label: 'Products', value: sellerProducts.length, sub: outOfStockCount ? `${outOfStockCount} sold out` : 'All in stock', Icon: Package, onClick: () => setTab('products') },
+              ]} />
 
               {/* Revenue sparkline + quick actions */}
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 max-w-full">
@@ -1167,21 +1159,12 @@ export function SellerDashboard() {
               <h2 className="pg-h2">{TAB_LABELS.products}</h2>
 
               {/* Stats strip */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 min-w-0 max-w-full">
-                {[
-                  { label: 'Total', value: sellerProducts.length, color: 'var(--color-brand-black)' },
-                  { label: 'In Stock', value: inStockCount, color: 'var(--color-brand-green)' },
-                  { label: 'Out of Stock', value: outOfStockCount, color: 'var(--color-brand-red)' },
-                  { label: 'Active Deals', value: sellerProducts.filter(p => p.isDeal).length, color: 'var(--color-brand-black)' },
-                ].map(s => (
-                  <div key={s.label} className="pg-card px-5 py-4 flex items-center gap-3 min-w-0">
-                    <div className="flex-1">
-                      <p className="pg-num" style={{ color: s.color }}>{s.value}</p>
-                      <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>{s.label}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <StatCards stats={[
+                { label: 'Products', value: sellerProducts.length, sub: 'Listed in your shop', Icon: Package, onClick: () => setProductFilter('all') },
+                { label: 'In stock', value: inStockCount, sub: 'Buyers can order these', Icon: CheckCircle2, onClick: () => setProductFilter('inStock') },
+                { label: 'Sold out', value: outOfStockCount, sub: outOfStockCount ? 'Restock to sell again' : 'Nothing sold out', Icon: AlertCircle, onClick: () => setProductFilter('outOfStock') },
+                { label: 'On deal', value: sellerProducts.filter(p => p.isDeal).length, sub: 'Shown with a discount', Icon: Tag },
+              ]} />
 
               {/* Filter pills + search - matches the admin dashboard's Stores/Users header row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1424,19 +1407,11 @@ export function SellerDashboard() {
               </div>
 
               {/* Earnings breakdown */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
-                {[
-                  { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after platform fee', color: 'var(--color-brand-black)' },
-                  { label: 'Pending payout', value: formatPrice(pendingPayoutNet), sub: 'Still held in escrow', color: 'var(--color-brand-black)' },
-                  { label: 'Available balance', value: formatPrice(releasedNet), sub: 'Ready to withdraw', color: 'var(--color-brand-green)' },
-                ].map(s => (
-                  <div key={s.label} className="pg-card p-5">
-                    <p className="pg-num" style={{ color: s.color }}>{s.value}</p>
-                    <p className="text-gray-900 mt-0.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>{s.label}</p>
-                    <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>{s.sub}</p>
-                  </div>
-                ))}
-              </div>
+              <StatCards stats={[
+                { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after the Msika fee', Icon: TrendingUp },
+                { label: 'Waiting to be paid', value: formatPrice(pendingPayoutNet), sub: 'Held until buyers get their orders', Icon: ShieldCheck },
+                { label: 'Ready to withdraw', value: formatPrice(releasedNet), sub: 'Yours to send to EcoCash', Icon: Wallet },
+              ]} />
 
               <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>
                 Payout method: EcoCash {joinPhone(ecocashCode, settingsEcocash)}

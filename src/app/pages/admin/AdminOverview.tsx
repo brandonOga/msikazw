@@ -2,8 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   AlertTriangle, Bell, CheckCircle2, ChevronRight, ExternalLink, Inbox, Info,
-  Store, Wrench, ShoppingBag, UserPlus, MessageSquare,
+  Store, Wrench, ShoppingBag, UserPlus, MessageSquare, DollarSign, Package, Users,
 } from 'lucide-react';
+import { StatCards, type Stat } from '../../components/StatCards';
 import type { SellerApplicationData, Dispute } from '../../data/mockData';
 import type { AdminOrder, AdminUser, PlatformStats } from '../../../lib/db/admin';
 import type { Enquiry } from '../../../lib/db/enquiries';
@@ -69,16 +70,16 @@ export function AdminOverview({
   }, [orders, users, applications, enquiries]);
 
   // ── Key numbers ──
-  const kpis: { label: string; value: string; sub: string; foot: React.ReactNode }[] = [
-    { label: 'Sales', value: money(stats?.totalRevenue ?? 0), sub: 'All orders, all time',
+  const kpis: Stat[] = [
+    { label: 'Sales', Icon: DollarSign, onClick: () => go('orders'), value: money(stats?.totalRevenue ?? 0), sub: 'All orders, all time',
       foot: <><b>{money(week.sales.curTotal)}</b> this week · <Delta c={change(week.sales)} /></> },
-    { label: 'Orders', value: (stats?.totalOrders ?? orders.length).toLocaleString(), sub: 'Placed on Msika',
+    { label: 'Orders', Icon: ShoppingBag, onClick: () => go('orders'), value: (stats?.totalOrders ?? orders.length).toLocaleString(), sub: 'Placed on Msika',
       foot: <><b>{week.orders.curTotal}</b> this week · <Delta c={change(week.orders)} /></> },
-    { label: 'Sellers', value: String(stats?.approvedSellers ?? approved), sub: 'Shops open now',
+    { label: 'Sellers', Icon: Store, onClick: () => go('stores'), value: String(stats?.approvedSellers ?? approved), sub: 'Shops open now',
       foot: pending.length ? <span className="ad-delta is-warn">{plural(pending.length, 'waiting', 'waiting')} for review</span> : 'None waiting for review' },
-    { label: 'Products', value: (stats?.activeListings ?? 0).toLocaleString(), sub: 'In stock now',
+    { label: 'Products', Icon: Package, onClick: () => go('products'), value: (stats?.activeListings ?? 0).toLocaleString(), sub: 'In stock now',
       foot: `${plural(liveCategories, 'category', 'categories')} live` },
-    { label: 'Users', value: users.length.toLocaleString(), sub: 'Buyers, sellers and admins',
+    { label: 'Users', Icon: Users, onClick: () => go('users'), value: users.length.toLocaleString(), sub: 'Buyers, sellers and admins',
       foot: <><b>{week.users.curTotal}</b> joined this week</> },
   ];
 
@@ -142,16 +143,7 @@ export function AdminOverview({
         <p className="ad-banner"><Info aria-hidden="true" /> This is a local preview without a database. Everything here is sample data, and changes are saved in this browser only.</p>
       )}
 
-      <div className="ad-kpis">
-        {kpis.map(k => (
-          <div key={k.label} className="ad-kpi">
-            <p className="ad-kpi-label">{k.label}</p>
-            <p className="ad-kpi-value">{k.value}</p>
-            <p className="ad-kpi-sub">{k.sub}</p>
-            <p className="ad-kpi-foot">{k.foot}</p>
-          </div>
-        ))}
-      </div>
+      <StatCards stats={kpis} className="mb-5" />
 
       <div className="ad-split">
         <section className="ad-card" aria-labelledby="ad-attn-h">

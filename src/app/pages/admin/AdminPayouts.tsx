@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CreditCard, Loader2, Pencil, RefreshCw } from 'lucide-react';
+import { CreditCard, Loader2, Pencil, RefreshCw, ShieldCheck } from 'lucide-react';
+import { StatCards } from '../../components/StatCards';
 import { toast } from 'sonner';
 import type { AdminOrder } from '../../../lib/db/admin';
 import { fetchZigRate } from '../../../lib/exchange';
@@ -47,27 +48,13 @@ export function AdminPayouts({ orders, onOpenSeller }: { orders: AdminOrder[]; o
     <div>
       <SectionHead title="Payouts" sub="Money Msika is holding for sellers until their orders arrive, what they've been paid, and the ZiG rate shoppers see." />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="pg-card p-5">
-          <p className="text-xs text-gray-600 mb-2 font-semibold">Held for sellers</p>
-          <p className="pg-num">{money(held)}</p>
-          <p className="text-xs text-gray-500 mt-1">Paid out when buyers get their orders</p>
-        </div>
-        <div className="pg-card p-5">
-          <p className="text-xs text-gray-600 mb-2 font-semibold">Paid to sellers this month</p>
-          <p className="pg-num">{money(paidMonth)}</p>
-          <p className="text-xs text-gray-500 mt-1">Since {monthStart.toLocaleDateString('en-ZW', { day: 'numeric', month: 'long' })}</p>
-        </div>
-        <div className="pg-card p-5">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <p className="text-xs text-gray-600 font-semibold">USD → ZiG rate</p>
-            <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => setEditing(true)}><Pencil aria-hidden="true" /> Edit</button>
-          </div>
-          <p className="pg-num">{rate ? `1 : ${rateLabel(rate)}` : '…'}</p>
-          <p className="text-xs text-gray-500 mt-1">{settings.zigRate ? 'Set by you' : 'Market rate, checked every hour'}</p>
-        </div>
-      </div>
-
+      <StatCards className="mb-6" stats={[
+        { label: 'Held for sellers', value: money(held), sub: 'Paid out when buyers get their orders', Icon: ShieldCheck },
+        { label: 'Paid this month', value: money(paidMonth), sub: `Since ${monthStart.toLocaleDateString('en-ZW', { day: 'numeric', month: 'long' })}`, Icon: CreditCard },
+        { label: 'USD → ZiG rate', value: rate ? `1 : ${rateLabel(rate)}` : '…', sub: settings.zigRate ? 'Set by you' : 'Market rate, checked every hour', Icon: RefreshCw,
+          foot: <span className="inline-flex items-center gap-1.5 font-semibold text-brand-green-dark"><Pencil className="w-3.5 h-3.5" aria-hidden="true" /> Change the rate</span>,
+          onClick: () => setEditing(true) },
+      ]} />
       <DataTable label="Payouts by seller" rows={rows} columns={columns} rowKey={r => r.seller} onOpen={r => onOpenSeller(r.sellerId, r.seller)}
         empty={<Empty icon={CreditCard} title="Nothing to pay out yet">When buyers pay for orders, the money held for each seller shows here.</Empty>} />
 

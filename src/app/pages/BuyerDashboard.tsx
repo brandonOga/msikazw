@@ -18,6 +18,7 @@ import { Pill, Tabs, type PillTone } from './admin/ui';
 import { useOrderActions } from './Orders';
 import '../../styles/admin.css';
 import '../../styles/buyer.css';
+import { StatCards } from '../components/StatCards';
 
 type Tab = 'home' | 'orders' | 'saved' | 'quotes' | 'profile' | 'notifications';
 
@@ -222,21 +223,12 @@ function Home({ go }: { go: (t: Tab) => void }) {
         <button className="pg-btn pg-btn-line pg-btn-sm by-me-btn" onClick={() => go('profile')}>{filled === details.length ? 'Edit details' : 'Add missing details'}</button>
       </section>
 
-      <div className="by-kpis by-span-12">
-        {([
-          ['Open orders', open.length, `${placedOrders.length} placed in total`, Package, 'orders'],
-          ['Out for delivery', moving, moving ? 'Confirm when it arrives' : 'Nothing on the road', Truck, 'orders'],
-          ['Total spent', formatPrice(spent), 'Not counting cancelled orders', Wallet, 'orders'],
-          ['Saved', wishlist.length, answered ? `${plural(answered, 'quote')} answered too` : plural(wishlist.length, 'product'), Heart, 'saved'],
-        ] as [string, React.ReactNode, string, React.ElementType, Tab][]).map(([label, value, sub, Icon, to]) => (
-          <button key={label} className="by-kpi" onClick={() => go(to)}>
-            <span className="by-kpi-icon"><Icon aria-hidden="true" /></span>
-            <span className="by-kpi-label">{label}</span>
-            <span className="by-kpi-value">{value}</span>
-            <span className="by-kpi-sub">{sub}</span>
-          </button>
-        ))}
-      </div>
+      <StatCards className="by-span-12" stats={[
+        { label: 'Open orders', value: open.length, sub: `${placedOrders.length} placed in total`, Icon: Package, onClick: () => go('orders') },
+        { label: 'Out for delivery', value: moving, sub: moving ? 'Confirm when it arrives' : 'Nothing on the road', Icon: Truck, onClick: () => go('orders') },
+        { label: 'Total spent', value: formatPrice(spent), sub: 'Not counting cancelled orders', Icon: Wallet, onClick: () => go('orders') },
+        { label: 'Saved', value: wishlist.length, sub: answered ? `${plural(answered, 'quote')} answered too` : plural(wishlist.length, 'product'), Icon: Heart, onClick: () => go('saved') },
+      ]} />
 
       <section className="by-card by-span-8 by-flush">
         <div className="by-card-head">
