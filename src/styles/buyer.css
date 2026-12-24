@@ -345,3 +345,7 @@
 .by-shop-chips li { display: contents; }
 .by-shop-chips button.is-on svg { width: 14px; height: 14px; opacity: .7; }
 .by-shop-chips button.is-on:hover svg { opacity: 1; }
+/* Log out is always red */
+.by-menu li > .by-menu-out, .by-menu li > .by-menu-out:hover { color: var(--color-brand-red); }
+.by-menu li > .by-menu-out:hover { background: color-mix(in srgb, var(--color-brand-red) 8%, #fff); }
+.by-menu-count { margin-left: auto; min-width: 22px; padding: 0 7px; border-radius: 99px; background: var(--color-gray-100); font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; color: var(--color-brand-black); }

@@ -1,17 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import {
-  Search, ShoppingBag, User, Store, Menu, X, Package,
-  Heart, LogOut, ChevronDown, Bell, LayoutDashboard, ArrowRight,
+  Search, ShoppingBag, User, Menu, X,
+  ChevronDown, Bell, ArrowRight,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { MsikaLogo } from './MsikaLogo';
+import { AccountMenu } from './BuyerBar';
+import '../../styles/buyer.css';
 import { useProducts, useTrendingCategories } from '../../lib/hooks/useProducts';
 import { getNotificationDestination } from '../../lib/notificationDestination';
 import '../../styles/site-header.css';
 
 export const Navbar = () => {
-  const { user, logout, cartItemsCount, openCart, currency, toggleCurrency, formatPrice, notifications, unreadCount, markAllRead, markNotificationRead } = useStore();
+  const { user, cartItemsCount, openCart, currency, toggleCurrency, formatPrice, notifications, unreadCount, markAllRead, markNotificationRead } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -19,6 +21,12 @@ export const Navbar = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  useEffect(() => {
+    if (!showProfileMenu) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowProfileMenu(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [showProfileMenu]);
   const [showNotifs, setShowNotifs] = useState(false);
   const notifsRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -212,45 +220,8 @@ export const Navbar = () => {
                   {showProfileMenu && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowProfileMenu(false)} />
-                      <div className="absolute right-0 w-56 mt-2 py-2 bg-white rounded-2xl border-2 border-brand-black z-50">
-                        <div className="px-4 py-2.5 border-b border-gray-50 mb-1">
-                          <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{user.name}</p>
-                          <p className="text-xs text-gray-500 capitalize">{user.role}</p>
-                        </div>
-                        {(user.role === 'seller' ? [
-                          { icon: LayoutDashboard, label: 'Seller Dashboard', path: '/seller-dashboard' },
-                          { icon: Store, label: 'My Store', path: `/store/${(user as any).sellerDbId || ''}` },
-                        ] : user.role === 'admin' ? [
-                          { icon: LayoutDashboard, label: 'Admin Dashboard', path: '/admin-dashboard' },
-                        ] : [
-                          { icon: LayoutDashboard, label: 'My dashboard', path: '/dashboard' },
-                          { icon: Package, label: 'My orders', path: '/dashboard?tab=orders' },
-                          { icon: Bell, label: `Notifications${unreadCount > 0 ? ` (${unreadCount})` : ''}`, path: '/dashboard?tab=notifications' },
-                          { icon: Heart, label: 'Saved', path: '/dashboard?tab=saved' },
-                          { icon: User, label: 'My details', path: '/dashboard?tab=profile' },
-                          { icon: ShoppingBag, label: `Cart (${cartItemsCount})`, action: openCart },
-                        ]).map(item => (
-                          <button
-                            key={item.label}
-                            onClick={() => {
-                              if ((item as any).path) navigate((item as any).path);
-                              else if ((item as any).action) (item as any).action();
-                              setShowProfileMenu(false);
-                            }}
-                            className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2.5"
-                          >
-                            <item.icon className="w-4 h-4 text-gray-400" /> {item.label}
-                          </button>
-                        ))}
-                        <div className="border-t border-gray-50 mt-1 pt-1">
-                          <button
-                            onClick={() => { logout(); navigate('/'); setShowProfileMenu(false); }}
-                            className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2.5"
-                          >
-                            <LogOut className="w-4 h-4" /> Log out
-                          </button>
-                        </div>
-                      </div>
+                      <AccountMenu side={user.role === 'admin' ? 'admin' : 'buyer'} close={() => setShowProfileMenu(false)}
+                        site={{ cartCount: cartItemsCount, openCart: () => { setShowProfileMenu(false); openCart(); } }} />
                     </>
                   )}
                 </div>
