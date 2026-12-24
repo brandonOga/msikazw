@@ -33,6 +33,8 @@ import { MsikaLogo } from '../components/MsikaLogo';
 import '../../styles/admin.css';
 import '../../styles/buyer.css';
 import { StatCards } from '../components/StatCards';
+import { PageHead } from '../components/PageHead';
+import { Pill } from './admin/ui';
 import { AFRICAN_CODES, joinPhone, splitPhone } from '../components/PhoneInput';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1038,7 +1040,7 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'overview' && (
             <div className="flex flex-col gap-6">
-              <h2 className="pg-h2">{TAB_LABELS.overview}</h2>
+              <PageHead title={TAB_LABELS.overview} sub="How your shop is doing, and what's waiting on you." />
 
               {/* KPI cards */}
               <StatCards stats={[
@@ -1156,7 +1158,7 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'products' && (
             <div className="flex flex-col gap-5">
-              <h2 className="pg-h2">{TAB_LABELS.products}</h2>
+              <PageHead title={TAB_LABELS.products} sub="Everything in your shop. Open one to edit it, or add a new one." />
 
               {/* Stats strip */}
               <StatCards stats={[
@@ -1270,7 +1272,7 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'orders' && (
             <div className="flex flex-col gap-5">
-              <h2 className="pg-h2">{TAB_LABELS.orders}</h2>
+              <PageHead title={TAB_LABELS.orders} sub="Orders from buyers. Msika holds the payment until the buyer gets their order, then pays you." />
               {ordersLoading && (
                 <div className="flex items-center justify-center py-12 gap-2 text-gray-500">
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -1390,7 +1392,7 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'payments' && (
             <div className="flex flex-col gap-5">
-              <h2 className="pg-h2">{TAB_LABELS.payments}</h2>
+              <PageHead title={TAB_LABELS.payments} sub="What you have earned, what is still held, and what you can withdraw." />
               {/* Wallet card */}
               <div className="rounded-[20px] p-7 text-white overflow-hidden relative bg-brand-green-dark">
                 <div className="relative z-10">
@@ -1417,27 +1419,40 @@ export function SellerDashboard() {
                 Payout method: EcoCash {joinPhone(ecocashCode, settingsEcocash)}
               </p>
 
-              {/* Payout history */}
-              <div className="pg-card overflow-hidden">
-                <div className="grid grid-cols-3 px-6 py-3 bg-gray-50 border-b border-gray-200">
-                  {['Date', 'Amount', 'Status'].map(h => (
-                    <p key={h} className="text-gray-600" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</p>
-                  ))}
-                </div>
+              {/* Payout history: the same table as the buyer's orders */}
+              <section className="by-card by-flush">
+                <div className="by-card-head"><h2 className="pg-h4">Payouts</h2></div>
                 {releasedOrders.length === 0 ? (
-                  <p className="px-6 py-8 text-center text-gray-600" style={{ fontSize: 'var(--text-sm)' }}>No payouts yet.</p>
+                  <p className="by-card-note">No payouts yet. You're paid once a buyer confirms their order arrived.</p>
                 ) : (
-                  <div className="divide-y divide-gray-50">
-                    {releasedOrders.map(order => (
-                      <div key={order.id} className="grid grid-cols-3 px-6 py-3.5 items-center">
-                        <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>{order.date}</p>
-                        <p className="text-gray-900" style={{ fontSize: 'var(--text-sm)', fontWeight: 700 }}>{formatPrice(order.price * order.quantity * 0.98)}</p>
-                        <p style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--color-brand-green)' }}>Paid</p>
-                      </div>
-                    ))}
+                  <div className="by-table by-payouts" role="table" aria-label="Payouts">
+                    <div className="by-tr by-th" role="row">
+                      <span role="columnheader">Order</span>
+                      <span role="columnheader">Date</span>
+                      <span role="columnheader" className="by-num">You got</span>
+                      <span role="columnheader">Status</span>
+                    </div>
+                    {releasedOrders.map(order => {
+                      const amount = formatPrice(order.price * order.quantity * 0.98);
+                      return (
+                        <div key={order.id} className="by-tr" role="row">
+                          <div role="cell" className="by-cell-main">
+                            {order.productImage ? <img src={order.productImage} alt="" className="by-thumb" /> : <span className="by-thumb"><Package aria-hidden="true" /></span>}
+                            <span>
+                              <b>{order.productName || `Order #${order.orderId}`}</b>
+                              <small className="by-mono">Order #{order.orderId}</small>
+                              <small className="by-sm-only">{order.date} · {amount}</small>
+                            </span>
+                          </div>
+                          <div role="cell" className="by-cell-meta">{order.date}</div>
+                          <div role="cell" className="by-cell-meta by-num">{amount}</div>
+                          <div role="cell" className="by-cell-status"><Pill tone="green">Paid to EcoCash</Pill></div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
-              </div>
+              </section>
             </div>
           )}
 
@@ -1446,23 +1461,12 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'analytics' && (
             <div className="flex flex-col gap-5">
-              <h2 className="pg-h2">{TAB_LABELS.analytics}</h2>
-              {/* KPI row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
-                {[
-                  { label: 'Total sales', value: String(allOrders.length), icon: ShoppingBag, color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)' },
-                  { label: 'Orders completed', value: String(allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released').length), icon: CheckCircle2, color: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)' },
-                  { label: 'Avg. order value', value: formatPrice(totalSales / Math.max(allOrders.length, 1)), icon: DollarSign, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)' },
-                ].map(({ label, value, icon: Icon, color, bg }) => (
-                  <div key={label} className="pg-card p-5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-4" style={{ background: bg }}>
-                      <Icon className="w-4 h-4" style={{ color }} />
-                    </div>
-                    <p className="text-gray-900" style={{ fontWeight: 900, fontSize: 'var(--text-h4)' }}>{value}</p>
-                    <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>{label}</p>
-                  </div>
-                ))}
-              </div>
+              <PageHead title={TAB_LABELS.analytics} sub="Your sales over time, and what sells best." />
+              <StatCards stats={[
+                { label: 'Orders', value: allOrders.length, sub: 'Placed with your shop', Icon: ShoppingBag, onClick: () => setTab('orders') },
+                { label: 'Completed', value: allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released').length, sub: 'Delivered and paid out', Icon: CheckCircle2 },
+                { label: 'Average order', value: formatPrice(totalSales / Math.max(allOrders.length, 1)), sub: 'What a buyer spends with you', Icon: DollarSign },
+              ]} />
 
               {/* Weekly sales chart */}
               <div className="pg-card p-6">
@@ -1502,19 +1506,13 @@ export function SellerDashboard() {
             const images = 'image/jpeg,image/png,image/webp,image/gif';
             return (
             <form noValidate onSubmit={e => { e.preventDefault(); if (profileChanged) saveSettings(); }}>
-              <div className="by-head">
-                <div>
-                  <h2 className="pg-h2">{TAB_LABELS.profile}</h2>
-                  <p>What buyers see on your shop page. Your address and payment details stay private.</p>
-                </div>
+              <PageHead title={TAB_LABELS.profile} sub="What buyers see on your shop page. Your address and payment details stay private.">
                 {sellerDbId && (
-                  <div className="by-head-end">
-                    <a href={`/store/${sellerDbId}`} target="_blank" rel="noopener noreferrer" className="pg-btn pg-btn-line pg-btn-sm no-underline">
-                      <ExternalLink aria-hidden="true" /> View your shop
-                    </a>
-                  </div>
+                  <a href={`/store/${sellerDbId}`} target="_blank" rel="noopener noreferrer" className="pg-btn pg-btn-line pg-btn-sm no-underline">
+                    <ExternalLink aria-hidden="true" /> View your shop
+                  </a>
                 )}
-              </div>
+              </PageHead>
 
               <div className="by-shop">
                 {/* How the shop looks to buyers, as you type */}
@@ -1689,14 +1687,9 @@ export function SellerDashboard() {
             };
             return (
               <div>
-                <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                  <h2 className="pg-h2">{TAB_LABELS.notifications}</h2>
-                  <button onClick={markAllRead}
-                    className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
-                    style={{ fontWeight: 600 }}>
-                    Mark all read
-                  </button>
-                </div>
+                <PageHead title={TAB_LABELS.notifications} sub="Updates about your orders, quotes and shop.">
+                  <button onClick={markAllRead} className="pg-btn pg-btn-line pg-btn-sm">Mark all read</button>
+                </PageHead>
                 <div className="flex gap-2 mb-6 flex-wrap">
                   {([
                     { id: 'all',    label: 'All' },
@@ -1767,14 +1760,9 @@ export function SellerDashboard() {
 
             return (
               <div>
-                <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                  <h2 className="pg-h2">{TAB_LABELS.quotations}</h2>
-                  <button onClick={refreshQuotations}
-                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
-                    style={{ fontWeight: 600 }}>
-                    <RefreshCw className="w-3.5 h-3.5" /> Refresh
-                  </button>
-                </div>
+                <PageHead title={TAB_LABELS.quotations} sub="Buyers asking for a price. Reply with your best offer.">
+                  <button onClick={refreshQuotations} className="pg-btn pg-btn-line pg-btn-sm"><RefreshCw aria-hidden="true" /> Refresh</button>
+                </PageHead>
 
                 {/* Filters - matches the seller dashboard's Notifications tab styling */}
                 <div className="flex gap-2 mb-6 flex-wrap">

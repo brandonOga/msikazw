@@ -135,8 +135,8 @@ export function AdminOverview({
 
   return (
     <div>
-      <SectionHead eyebrow={greeting(userName)} title="Dashboard"
-        sub="What needs you today, and how Msika is doing this week."
+      <SectionHead title="Dashboard"
+        sub={`${greeting(userName)}. Here's what needs you today, and how Msika is doing this week.`}
         action={<Link to="/" target="_blank" className="pg-btn pg-btn-sm"><ExternalLink /> View the site</Link>} />
 
       {!isSupabaseConfigured && (

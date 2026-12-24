@@ -19,6 +19,7 @@ import { useOrderActions } from './Orders';
 import '../../styles/admin.css';
 import '../../styles/buyer.css';
 import { StatCards } from '../components/StatCards';
+import { PageHead } from '../components/PageHead';
 
 type Tab = 'home' | 'orders' | 'saved' | 'quotes' | 'profile' | 'notifications';
 
@@ -90,14 +91,6 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const firstItemOf = (o: PlacedOrder) => o.items[0]?.product;
 
 // ── Small pieces ────────────────────────────────────────────────────────────
-function PageHead({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
-  return (
-    <div className="by-head">
-      <div><h1 className="pg-h2">{title}</h1>{sub && <p>{sub}</p>}</div>
-      {children && <div className="by-head-end">{children}</div>}
-    </div>
-  );
-}
 
 function Empty({ Icon, title, children, action }: { Icon: React.ElementType; title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (

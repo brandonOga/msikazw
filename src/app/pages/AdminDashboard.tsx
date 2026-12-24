@@ -20,7 +20,7 @@ import { fetchEnquiries, type Enquiry } from '../../lib/db/enquiries';
 import { AdminProducts } from './admin/AdminProducts';
 import { AdminCategories } from './admin/AdminCategories';
 import { AdminEnquiries } from './admin/AdminEnquiries';
-import { EyebrowContext, SectionHead } from './admin/ui';
+import { SectionHead } from './admin/ui';
 import { AdminOverview } from './admin/AdminOverview';
 import { AdminSellers } from './admin/AdminSellers';
 import { AdminUsers } from './admin/AdminUsers';
@@ -320,7 +320,6 @@ export const AdminDashboard = () => {
 
       {/* ── Main ── */}
       <main className="ad-main by-main no-tabs">
-      <EyebrowContext.Provider value={NAV_GROUPS.find(g => g.items.some(n => n.id === view))?.title ?? ''}>
 
         {/* ── OVERVIEW ── */}
         {view === 'overview' && (
@@ -578,7 +577,6 @@ export const AdminDashboard = () => {
           );
         })()}
 
-      </EyebrowContext.Provider>
       </main>
 
       {/* ── Add Admin Modal ── */}
