@@ -67,7 +67,7 @@ export function CartDrawer() {
         aria-modal="true"
         className="fixed top-0 right-0 h-full z-50 flex flex-col bg-white"
         style={{
-          width: '420px',
+          width: '520px',
           maxWidth: '100vw',
           transform: isCartOpen ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 0.35s cubic-bezier(0.4,0,0.2,1)',
@@ -131,7 +131,7 @@ export function CartDrawer() {
                     {/* Thumb */}
                     <div
                       className="shrink-0 rounded-xl overflow-hidden bg-gray-100 cursor-pointer"
-                      style={{ width: 72, height: 72 }}
+                      style={{ width: 88, height: 88 }}
                       onClick={() => { closeCart(); navigate(`/product/${product.id}`); }}
                     >
                       <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
