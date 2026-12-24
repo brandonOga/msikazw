@@ -23,7 +23,6 @@ import { toast } from 'sonner';
 import { SellerFulfillmentModal, TrackOrderData } from '../components/OrderTracker';
 import { uploadProductImage, uploadSellerImage } from '../../lib/storage';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { notify } from '../../lib/api';
 import { fetchSellerOrders, type SellerOrderItem } from '../../lib/db/orders';
 import * as ordersDb from '../../lib/db/orders';
 import * as quotationsDb from '../../lib/db/quotations';
@@ -752,7 +751,6 @@ export function SellerDashboard() {
   const respondToQuotation = async (id: string, status: QuotationRequest['status']) => {
     setSellerQuotations(prev => prev.map(q => (q.id === id ? { ...q, status } : q)));
     await quotationsDb.updateQuotationStatus(id, status);
-    notify('/api/notify-email', { event: 'quote_answered', id });
   };
 
   // Show a bottom toast once when seller lands on dashboard with pending status
@@ -785,11 +783,20 @@ export function SellerDashboard() {
   // Persistent order status overrides (Pending → Processing → Delivered flow)
   const [orderStatuses, setOrderStatuses] = useState<Record<string, string>>({});
   const getStatus = (id: string, def: string) => orderStatuses[id] ?? def;
-  const updateOrderStatus = (orderId: string, status: string) => {
+  const updateOrderStatus = async (orderId: string, status: string) => {
+    const before = orderStatuses[orderId];
     setOrderStatuses(prev => ({ ...prev, [orderId]: status }));
-    const label = ESCROW_META[status]?.label ?? status;
-    addNotification({ type: 'order', title: 'Order Updated', body: `Order #${orderId} moved to "${label}"` });
-    ordersDb.updateOrderStatus(orderId, { escrow_status: status as SellerOrderItem['escrowStatus'] });
+    if (!isSupabaseConfigured) {
+      const label = ESCROW_META[status]?.label ?? status;
+      addNotification({ type: 'order', title: 'Order Updated', body: `Order #${orderId} moved to "${label}"` });
+      return;
+    }
+    // The database checks it's your order and the next step, then tells (and emails) the buyer
+    const error = await ordersDb.sellerSetOrderStatus(orderId, status);
+    if (error) {
+      setOrderStatuses(prev => { const next = { ...prev }; if (before) next[orderId] = before; else delete next[orderId]; return next; });
+      toast.error("That order couldn't be updated", { description: error });
+    }
   };
 
   const openFulfillment = (order: Order) => {
@@ -894,12 +901,12 @@ export function SellerDashboard() {
   const quickAction = (order: Order) => {
     const s = getStatus(order.orderId, order.escrowStatus);
     const next = STATUS_FLOW[STATUS_FLOW.indexOf(s) + 1];
-    if (!next || s === 'released' || s === 'awaiting_payment') return null;
+    // A seller accepts a paid order and sends it; the buyer's confirmation releases the payment
     const LABELS: Record<string, string> = {
       payment_confirmed: 'Accept Order',
       funds_held: 'Mark Dispatched',
-      delivery_confirmed: 'Release Funds',
     };
+    if (!next || !LABELS[s]) return null;
     return { label: LABELS[s], next };
   };
 

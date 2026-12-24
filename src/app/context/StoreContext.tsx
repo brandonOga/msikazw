@@ -10,7 +10,6 @@ import * as quotationsDb from '../../lib/db/quotations';
 import * as localSeed from '../../lib/localSeed';
 import { fetchZigRate } from '../../lib/exchange';
 import { useSiteSettings } from '../../lib/siteSettings';
-import { notify } from '../../lib/api';
 import { toast } from 'sonner';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -784,7 +783,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
 
   const addPlacedOrder = async (order: PlacedOrder) => {
     setPlacedOrders(prev => [order, ...prev]);
-    addNotification({ type: 'order', title: 'Order Placed!', body: `Your order #${order.id} is confirmed.` });
+    // Online, the database notifies (and emails) the buyer and each seller
+    if (!isSupabaseConfigured) addNotification({ type: 'order', title: 'Order Placed!', body: `Your order #${order.id} is confirmed.` });
     // Sign-up doesn't ask for these, so keep what they gave here for next time
     const learned: Partial<User> = {};
     if (!user?.phone && order.phone) learned.phone = order.phone;
@@ -796,7 +796,6 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       if (saved) {
         // Replace optimistic local order with DB record (gets real UUID)
         setPlacedOrders(prev => [saved, ...prev.filter(o => o.id !== order.id)]);
-        notify('/api/notify-email', { event: 'order_placed', id: saved.id });
       }
     }
   };
@@ -805,10 +804,10 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     setPlacedOrders(prev => prev.map(o =>
       o.id === orderId ? { ...o, status: 'delivered', escrowStatus: 'released' } : o
     ));
-    addNotification({ type: 'order', title: 'Delivery Confirmed', body: `Funds released to seller for order #${orderId}.` });
     if (isSupabaseConfigured) {
-      ordersDb.updateOrderStatus(orderId, { status: 'delivered', escrow_status: 'released' })
-        .then(() => notify('/api/notify-email', { event: 'order_delivered', id: orderId }));
+      ordersDb.updateOrderStatus(orderId, { status: 'delivered', escrow_status: 'released' });
+    } else {
+      addNotification({ type: 'order', title: 'Delivery Confirmed', body: `Funds released to seller for order #${orderId}.` });
     }
   };
 
@@ -922,11 +921,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     };
     setSellerApplication(application);
     setOnboardingStatus(approved ? 'approved' : 'pending');
-    if (!approved) addNotification({ type: 'system', title: 'Application Received', body: `Your seller application ${referenceNumber} is under review.` });
-
-    // Emails to the seller and the admins. The server works out who and what from the saved application.
-    notify('/api/send-seller-email');
-    notify('/api/notify-admins-new-seller');
+    // Online, the database notifies (and emails) the applicant and every admin
+    if (!approved && !isSupabaseConfigured) addNotification({ type: 'system', title: 'Application Received', body: `Your seller application ${referenceNumber} is under review.` });
 
     return { success: true, error: null };
   };
@@ -943,7 +939,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     if (user?.id && isSupabaseConfigured) {
       await syncSellerDataFromSupabase(user.id);
     }
-    addNotification({ type: 'system', title: 'Seller Account Approved!', body: 'Your store is now live on Msika. Start adding products!' });
+    if (!isSupabaseConfigured) addNotification({ type: 'system', title: 'Seller Account Approved!', body: 'Your store is now live on Msika. Start adding products!' });
   };
 
   // ── Quotations & Pre-orders ────────────────────────────────────────────────
@@ -958,9 +954,6 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       const saved = await quotationsDb.createQuotation(user.id, q);
       if (saved) {
         setQuotations(prev => [saved, ...prev.filter(x => x.id !== localEntry.id)]);
-        if (saved.productId) {
-          notify('/api/notify-email', { event: 'quote_requested', id: saved.id });
-        }
       }
     }
   };

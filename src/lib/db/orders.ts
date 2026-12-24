@@ -136,6 +136,15 @@ export async function updateOrderStatus(
   if (error) console.error('[orders] updateOrderStatus:', error);
 }
 
+/** A seller accepts a paid order or marks it sent. Returns why not, or null. */
+export async function sellerSetOrderStatus(orderId: string, status: string): Promise<string | null> {
+  if (!isSupabaseConfigured) return null;
+  const { error } = await supabase.rpc('seller_set_order_status', { p_order: orderId, p_status: status });
+  if (!error) return null;
+  console.error('[orders] sellerSetOrderStatus:', error);
+  return /not next|not found/i.test(error.message) ? error.message : 'Please try again.';
+}
+
 // ── Disputes ─────────────────────────────────────────────────────────────────
 
 export async function createDispute(

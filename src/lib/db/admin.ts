@@ -1,5 +1,4 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
-import { notify } from '../api';
 import type { SellerApplicationData, SellerApplicationStatus, Dispute, DisputeStatus } from '../../app/data/mockData';
 import { changeLocalAdmin, loadLocalAdmin, loadLocalSeed } from '../localSeed';
 
@@ -83,15 +82,7 @@ export async function updateSellerApplicationStatus(
     const { error: roleError } = await supabase.from('profiles').update({ role: 'seller' }).eq('id', seller.user_id).eq('role', 'buyer');
     if (roleError) console.error('[admin] failed to grant seller role:', roleError);
   }
-
-  // Notify the seller by email - needs the service role to resolve their
-  // auth email, so this goes through the serverless endpoint. Best-effort:
-  // the status change above has already succeeded regardless of this.
-  if (status === 'approved' || status === 'rejected') {
-    const endpoint = status === 'approved' ? '/api/admin/approve-seller' : '/api/admin/reject-seller';
-    const body = status === 'approved' ? { sellerId: id, reviewNotes } : { sellerId: id, reason: reviewNotes };
-    notify(endpoint, body);
-  }
+  // The database tells the seller (in the app and by email) about the decision
 }
 
 // ── Platform-wide stats ───────────────────────────────────────────────────────

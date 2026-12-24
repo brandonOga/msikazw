@@ -1,6 +1,9 @@
-import { db, emailOf, endpoint, HttpError, requireAdmin, SELLER_COLUMNS, sellerEmail, trySendEmail } from '../_server.js'
+import { db, endpoint, HttpError, requireAdmin, SELLER_COLUMNS } from '../_server.js'
 
-/** POST { sellerId, reason? }: an admin turns down a shop and the owner is emailed. */
+/**
+ * POST { sellerId, reason? }: an admin turns down a shop. The database
+ * notifies the owner with the reason, and that notification is emailed.
+ */
 export default endpoint('POST', async req => {
   await requireAdmin(req)
   const { sellerId, reason } = req.body || {}
@@ -12,6 +15,5 @@ export default endpoint('POST', async req => {
   if (error) throw error
   if (!seller) throw new HttpError(404, 'Shop not found')
 
-  const to = await emailOf(seller.user_id)
-  return { ok: true, emailed: !!to && await trySendEmail({ to, ...sellerEmail('rejected', seller, reason) }) }
+  return { ok: true }
 })

@@ -45,28 +45,31 @@ import approve from '../../../api/admin/approve-seller'
 import reject from '../../../api/admin/reject-seller'
 import listPending from '../../../api/admin/list-pending-sellers'
 import renotify from '../../../api/re-notify-pending-sellers'
-import sellerMail from '../../../api/send-seller-email'
 import tellAdmins from '../../../api/notify-admins-new-seller'
-import notifyEmail from '../../../api/notify-email'
+import notificationEmail from '../../../api/notification-email'
 
 let mail: { to: string; subject: string; html: string }[]
 let mailWorks: boolean
 
-async function call(handler: any, as: string | null, body: Row = {}, method = 'POST') {
+async function call(handler: any, as: string | null, body: Row = {}, method = 'POST', headers: Row = {}) {
   let status = 0, data: any
   const res: any = { status: (c: number) => { status = c; return res }, json: (d: any) => { data = d; return res } }
-  await handler({ method, body, headers: as ? { authorization: `Bearer token-${as}` } : {} }, res)
+  await handler({ method, body, headers: { ...(as ? { authorization: `Bearer token-${as}` } : {}), ...headers } }, res)
   return { status, data }
 }
 
 beforeEach(() => {
-  Object.assign(process.env, { SUPABASE_URL: 'https://x.test', SUPABASE_SERVICE_ROLE_KEY: 'k', RESEND_API_KEY: 'k', EMAIL_FROM: 'hello@example.test' })
+  Object.assign(process.env, { SUPABASE_URL: 'https://x.test', SUPABASE_SERVICE_ROLE_KEY: 'k', RESEND_API_KEY: 'k', EMAIL_FROM: 'hello@example.test', NOTIFY_HOOK_SECRET: 'hook-secret', SITE_URL: 'https://msika.test' })
   deleted = []; mail = []; mailWorks = true
   tables = {
-    profiles: [{ id: 'admin', role: 'admin' }, { id: 'buyer', role: 'buyer' }, { id: 'seller', role: 'buyer' }],
+    profiles: [{ id: 'admin', role: 'admin', name: 'Ada Admin' }, { id: 'buyer', role: 'buyer', name: 'Rudo Moyo' }, { id: 'seller', role: 'buyer', name: 'Ruva' }],
     sellers: [{ id: 's1', user_id: 'seller', business_name: 'Tari <b>Crafts</b>', reference_no: 'MSK-1', status: 'pending', notify_attempts: 0 }],
-    quotations: [{ id: 'q1', buyer_id: 'buyer', buyer_name: 'Rudo', product_name: 'Basket', quantity: 2, status: 'accepted', products: { sellers: { user_id: 'seller', business_name: 'Tari' } } }],
-    orders: [{ id: 'o1', buyer_id: 'buyer', name: 'Rudo', total: 12, status: 'confirmed' }],
+    notifications: [
+      { id: 'n1', user_id: 'admin', type: 'system', title: 'New shop waiting for review', body: 'Tari <b>Crafts</b> applied to sell on Msika (MSK-1).', link: '/admin-dashboard?tab=stores', emailed_at: null },
+      { id: 'n2', user_id: 'buyer', type: 'order', title: 'Your order is on its way', body: 'Order #1A2B3C4D has been sent.', link: null, emailed_at: null },
+      { id: 'n3', user_id: 'buyer', type: 'promo', title: 'Big sale', body: 'Everything half price.', link: null, emailed_at: null },
+      { id: 'n4', user_id: 'nobody', type: 'order', title: 'Lost', body: 'No account.', link: null, emailed_at: null },
+    ],
   }
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubGlobal('fetch', vi.fn(async (_url: string, init: any) => {
@@ -98,12 +101,11 @@ describe('admin endpoints', () => {
     expect(deleted).toEqual(['buyer'])
   })
 
-  test('approving makes a seller and emails them', async () => {
-    expect(await call(approve, 'admin', { sellerId: 's1' })).toEqual({ status: 200, data: { ok: true, emailed: true } })
+  test('approving makes a seller (the database notifies and emails them)', async () => {
+    expect(await call(approve, 'admin', { sellerId: 's1' })).toEqual({ status: 200, data: { ok: true } })
     expect(tables.sellers[0].status).toBe('approved')
     expect(tables.profiles[2].role).toBe('seller')
-    expect(mail[0]).toMatchObject({ to: 'seller@example.test', subject: expect.stringContaining('approved') })
-    expect(mail[0].html).toContain('Tari &lt;b&gt;Crafts')
+    expect(mail).toEqual([])
   })
 
   test("approving an admin's shop leaves them an admin", async () => {
@@ -112,41 +114,53 @@ describe('admin endpoints', () => {
     expect(tables.profiles[0].role).toBe('admin')
   })
 
-  test('a rejection still counts when the email fails', async () => {
-    mailWorks = false
-    expect(await call(reject, 'admin', { sellerId: 's1', reason: 'No photos' })).toEqual({ status: 200, data: { ok: true, emailed: false } })
+  test('rejecting keeps the reason for the notification', async () => {
+    expect(await call(reject, 'admin', { sellerId: 's1', reason: 'No photos' })).toEqual({ status: 200, data: { ok: true } })
     expect(tables.sellers[0]).toMatchObject({ status: 'rejected', review_notes: 'No photos' })
   })
 })
 
 describe('emails', () => {
-  test('the application email only goes to the person logged in', async () => {
-    expect((await call(sellerMail, null, { to: 'victim@example.test' })).status).toBe(401)
-    expect((await call(sellerMail, 'seller', { to: 'victim@example.test', name: 'x' })).data).toEqual({ sent: true })
-    expect(mail.map(m => m.to)).toEqual(['seller@example.test'])
+  const hook = (id: string, secret = 'hook-secret') => call(notificationEmail, null, { id }, 'POST', { 'x-hook-secret': secret })
+
+  test('only the database, with the secret, can ask for a notification email', async () => {
+    expect((await call(notificationEmail, 'admin', { id: 'n1' })).status).toBe(401)
+    expect((await hook('n1', 'guess')).status).toBe(401)
+    delete process.env.NOTIFY_HOOK_SECRET
+    expect((await hook('n1', '')).status).toBe(401)
+    expect(mail).toEqual([])
   })
 
-  test('admins hear about a new shop once, unless an admin asks again', async () => {
-    expect((await call(tellAdmins, 'seller')).data).toEqual({ adminCount: 1 })
-    expect((await call(tellAdmins, 'seller')).data).toMatchObject({ skipped: 'already-sent' })
+  test('a notification is emailed to its person, once, with a link to its page', async () => {
+    expect((await hook('n1')).data).toEqual({ sent: true })
+    expect(mail[0]).toMatchObject({ to: 'admin@example.test', subject: 'New shop waiting for review' })
+    expect(mail[0].html).toContain('Hi Ada,')
+    expect(mail[0].html).toContain('Tari &lt;b&gt;Crafts&lt;/b&gt;')
+    expect(mail[0].html).toContain('href="https://msika.test/admin-dashboard?tab=stores"')
+    expect(tables.notifications[0].emailed_at).toBeTruthy()
+    expect((await hook('n1')).data).toEqual({ sent: false, skipped: 'already-sent' })
+    expect(mail).toHaveLength(1)
+  })
+
+  test('without a link the button opens their own dashboard', async () => {
+    await hook('n2')
+    expect(mail[0]).toMatchObject({ to: 'buyer@example.test', subject: 'Your order is on its way' })
+    expect(mail[0].html).toContain('href="https://msika.test/dashboard"')
+  })
+
+  test('promotions, missing accounts and failed sends are not marked as emailed', async () => {
+    expect((await hook('n3')).data).toEqual({ sent: false, skipped: 'promo' })
+    expect((await hook('n4')).data).toEqual({ sent: false, skipped: 'no-email' })
+    expect((await hook('missing')).status).toBe(404)
+    mailWorks = false
+    expect((await hook('n2')).data).toEqual({ sent: false })
+    expect(tables.notifications[1].emailed_at).toBeNull()
+  })
+
+  test('only an admin can email the admins about a shop again', async () => {
+    expect((await call(tellAdmins, 'seller', { sellerId: 's1' })).status).toBe(403)
     expect((await call(tellAdmins, 'admin', { sellerId: 's1' })).data).toEqual({ adminCount: 1 })
-    expect(mail.map(m => m.to)).toEqual(['admin@example.test', 'admin@example.test'])
-    expect(tables.sellers[0].notify_attempts).toBe(2)
-  })
-
-  test('quote emails reach the other side, and only from the right person', async () => {
-    expect((await call(notifyEmail, 'seller', { event: 'quote_requested', id: 'q1' })).status).toBe(404)
-    expect((await call(notifyEmail, 'buyer', { event: 'quote_answered', id: 'q1' })).status).toBe(404)
-    await call(notifyEmail, 'buyer', { event: 'quote_requested', id: 'q1' })
-    await call(notifyEmail, 'seller', { event: 'quote_answered', id: 'q1' })
-    expect(mail.map(m => m.to)).toEqual(['seller@example.test', 'buyer@example.test'])
-  })
-
-  test('order emails go to the buyer, and delivery only once it is marked delivered', async () => {
-    expect((await call(notifyEmail, 'seller', { event: 'order_placed', id: 'o1' })).status).toBe(404)
-    expect((await call(notifyEmail, 'buyer', { event: 'order_placed', id: 'o1' })).data).toEqual({ sent: true })
-    expect((await call(notifyEmail, 'buyer', { event: 'order_delivered', id: 'o1' })).data).toEqual({ sent: false })
-    tables.orders[0].status = 'delivered'
-    expect((await call(notifyEmail, 'buyer', { event: 'order_delivered', id: 'o1' })).data).toEqual({ sent: true })
+    expect(mail.map(m => m.to)).toEqual(['admin@example.test'])
+    expect(tables.sellers[0].notify_attempts).toBe(1)
   })
 })

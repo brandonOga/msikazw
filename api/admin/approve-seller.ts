@@ -1,6 +1,9 @@
-import { db, emailOf, endpoint, HttpError, requireAdmin, SELLER_COLUMNS, sellerEmail, trySendEmail } from '../_server.js'
+import { db, endpoint, HttpError, requireAdmin, SELLER_COLUMNS } from '../_server.js'
 
-/** POST { sellerId, reviewNotes? }: an admin approves a shop and the owner is emailed. */
+/**
+ * POST { sellerId, reviewNotes? }: an admin approves a shop. The database
+ * notifies the owner, and that notification is emailed (api/notification-email).
+ */
 export default endpoint('POST', async req => {
   await requireAdmin(req)
   const { sellerId, reviewNotes } = req.body || {}
@@ -16,6 +19,5 @@ export default endpoint('POST', async req => {
   const { error: roleError } = await db().from('profiles').update({ role: 'seller' }).eq('id', seller.user_id).eq('role', 'buyer')
   if (roleError) throw roleError
 
-  const to = await emailOf(seller.user_id)
-  return { ok: true, emailed: !!to && await trySendEmail({ to, ...sellerEmail('approved', seller) }) }
+  return { ok: true }
 })

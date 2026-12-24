@@ -87,22 +87,43 @@ export async function trySendEmail(mail: Parameters<typeof sendEmail>[0]): Promi
 export interface SellerRow { id: string; user_id: string; business_name: string; reference_no: string | null; status: string; notify_attempts: number | null }
 export const SELLER_COLUMNS = 'id, user_id, business_name, reference_no, status, notify_attempts'
 
-export function sellerEmail(kind: 'received' | 'approved' | 'rejected', s: Pick<SellerRow, 'id' | 'business_name' | 'reference_no'>, reason?: string) {
-  const ref = s.reference_no || s.id
-  const hi = `<p>Hi ${esc(s.business_name || 'there')},</p>`
-  const bye = '<p>Msika Team</p>'
-  if (kind === 'approved') return {
-    subject: `Your Msika shop is approved (${ref})`,
-    html: `${hi}<p>Your application <strong>${esc(ref)}</strong> has been approved and your shop is now live.</p><p>Log in to your dashboard to add your products.</p>${bye}`,
-  }
-  if (kind === 'rejected') return {
-    subject: `About your Msika shop application (${ref})`,
-    html: `${hi}<p>We looked at your application <strong>${esc(ref)}</strong> and couldn't approve it this time.</p>${reason ? `<p>Reason: ${esc(reason)}</p>` : ''}${bye}`,
-  }
-  return {
-    subject: `We've got your Msika shop application (${ref})`,
-    html: `${hi}<p>Thanks for applying to sell on Msika. We're checking your application <strong>${esc(ref)}</strong>.</p><p>We'll let you know within 1 to 2 business days.</p>${bye}`,
-  }
+const HOME: Record<string, string> = { admin: '/admin-dashboard', seller: '/seller-dashboard', buyer: '/dashboard' }
+
+/** The site's address: SITE_URL, or the address this request came in on. */
+export function siteUrl(req: { headers?: Record<string, unknown> }) {
+  const set = process.env.SITE_URL?.trim()
+  if (set) return set.replace(/\/$/, '')
+  const host = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '').split(',')[0].trim()
+  return host ? `https://${host}` : ''
+}
+
+/**
+ * The email that goes with an in-app notification: the same heading and words,
+ * and a button to the page it is about.
+ */
+export function notificationEmail(
+  n: { title: string; body: string; link?: string | null },
+  person: { name?: string | null; role?: string | null } | null,
+  site: string,
+) {
+  const path = n.link?.startsWith('/') ? n.link : HOME[person?.role ?? ''] ?? '/dashboard'
+  const href = site + path
+  const first = String(person?.name ?? '').trim().split(/\s+/)[0]
+  const hi = first ? `Hi ${first},` : 'Hi,'
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;font-family:Inter,Arial,sans-serif;color:#0a0a0a">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f4;padding:32px 16px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+<tr><td style="padding:0 4px 16px;font-size:20px;font-weight:900;letter-spacing:.02em;color:#007f30">MSIKA</td></tr>
+<tr><td style="background:#ffffff;border-radius:24px;padding:32px 28px">
+<p style="margin:0 0 16px;font-size:15px;color:#525252">${esc(hi)}</p>
+<h1 style="margin:0 0 12px;font-size:24px;line-height:1.2;font-weight:900;color:#0a0a0a">${esc(n.title)}</h1>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#262626">${esc(n.body)}</p>
+<a href="${esc(href)}" style="display:inline-block;background:#0a0a0a;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px">Open Msika</a>
+</td></tr>
+<tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.5;color:#737373">You're getting this because you have a Msika account. You'll also find this in your notifications on Msika.</td></tr>
+</table></td></tr></table></body></html>`
+  const text = `${hi}\n\n${n.title}\n\n${n.body}\n\nOpen Msika: ${href}\n\nMsika`
+  return { subject: n.title, html, text }
 }
 
 /** Emails every admin about a waiting application, and counts it once at least one went out. */

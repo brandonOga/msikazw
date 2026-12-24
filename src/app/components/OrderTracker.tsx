@@ -110,7 +110,7 @@ const SELLER_STEPS: {
     icon: CheckCircle2,
     activeFor: ['delivery_confirmed'],
     completedFor: ['released'],
-    action: { label: 'Release Funds', next: 'released' },
+    // Payment is released when the buyer confirms, or automatically, never by the seller
   },
   {
     label: 'Funds Released',

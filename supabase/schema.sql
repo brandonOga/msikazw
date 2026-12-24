@@ -1101,3 +1101,395 @@ alter table public.disputes
 -- see the market rate. Safe to run again.
 alter table public.site_settings
   add column if not exists zig_rate numeric(12,4) check (zig_rate is null or zig_rate > 0);
+
+-- ── Migration: an email for every notification ───────────────────────────────
+-- Every in-app notification is now also emailed to the person it is for, and
+-- the events that had no notification get one: new orders for sellers, order
+-- updates for buyers, payments released, and disputes for all three sides.
+-- Each notification carries the dashboard page it is about (link), and an
+-- event never notifies the same person twice (ref). Safe to run again.
+--
+-- Sending works like this: a new notifications row asks the site's
+-- /api/notification-email to email it (pg_net). The site reads the row itself,
+-- so the request only says which row.
+--
+-- After running this block, tell the database where the site is. Run once,
+-- with your site address and the value of NOTIFY_HOOK_SECRET from Vercel:
+--   insert into private.email_hook (url, secret)
+--   values ('https://YOUR-SITE/api/notification-email', 'YOUR NOTIFY_HOOK_SECRET')
+--   on conflict (id) do update set url = excluded.url, secret = excluded.secret;
+
+create extension if not exists pg_net;
+
+alter table public.notifications
+  add column if not exists link text,
+  add column if not exists ref text,
+  add column if not exists emailed_at timestamptz;
+create unique index if not exists notifications_user_ref on public.notifications (user_id, ref);
+
+-- Where to send the emails. Not reachable from the site's API.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+create table if not exists private.email_hook (
+  id      int primary key default 1 check (id = 1),
+  url     text not null,
+  secret  text not null
+);
+revoke all on private.email_hook from public, anon, authenticated;
+
+create or replace function public.email_notification()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  hook_url text;
+  hook_secret text;
+begin
+  select url, secret into hook_url, hook_secret from private.email_hook where id = 1;
+  if hook_url is null then
+    return new;
+  end if;
+  perform net.http_post(
+    url := hook_url,
+    body := jsonb_build_object('id', new.id),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-hook-secret', hook_secret)
+  );
+  return new;
+exception when others then
+  -- An email that can't be queued must never stop the notification itself
+  raise warning 'email_notification: %', sqlerrm;
+  return new;
+end;
+$$;
+
+create or replace trigger on_notification_created_email
+  after insert on public.notifications
+  for each row execute procedure public.email_notification();
+
+-- One notification, once. Only the database's own triggers can call these.
+create or replace function public.add_notification(
+  to_user uuid, kind text, heading text, message text, go_to text default null, dedupe text default null
+) returns void language sql security definer set search_path = public as $$
+  insert into public.notifications (user_id, type, title, body, link, ref)
+  values (to_user, kind, heading, message, go_to, dedupe)
+  on conflict (user_id, ref) do nothing;
+$$;
+
+create or replace function public.notify_admins(
+  kind text, heading text, message text, go_to text default null, dedupe text default null
+) returns void language sql security definer set search_path = public as $$
+  insert into public.notifications (user_id, type, title, body, link, ref)
+  select id, kind, heading, message, go_to, dedupe from public.profiles where role = 'admin'
+  on conflict (user_id, ref) do nothing;
+$$;
+
+revoke execute on function public.add_notification(uuid, text, text, text, text, text) from public, anon, authenticated;
+revoke execute on function public.notify_admins(text, text, text, text, text) from public, anon, authenticated;
+
+-- The short order number people see (#1A2B3C4D)
+create or replace function public.order_no(order_id uuid)
+returns text language sql immutable as $$ select '#' || upper(left(order_id::text, 8)) $$;
+
+-- Who sells something in an order
+create or replace function public.order_seller_ids(the_order uuid)
+returns setof uuid language sql stable security definer set search_path = public as $$
+  select distinct s.user_id
+  from public.order_items oi
+  join public.products p on p.id = oi.product_id
+  join public.sellers s on s.id = p.seller_id
+  where oi.order_id = the_order;
+$$;
+revoke execute on function public.order_seller_ids(uuid) from public, anon, authenticated;
+
+-- Quotes: the seller hears about a request, the buyer about the answer
+create or replace function public.handle_new_quotation()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  seller_user_id uuid;
+begin
+  if new.product_id is null then
+    return new;
+  end if;
+  select s.user_id into seller_user_id
+  from public.products p join public.sellers s on s.id = p.seller_id
+  where p.id = new.product_id;
+  if seller_user_id is not null then
+    perform public.add_notification(seller_user_id, 'quotation', 'New quote request',
+      new.buyer_name || ' asked for a price on "' || new.product_name || '" (quantity ' || coalesce(new.quantity, 1) || '). Reply from your dashboard.',
+      '/seller-dashboard?tab=quotations', 'quote:' || new.id);
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.handle_quotation_status_change()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status is not distinct from old.status then
+    return new;
+  end if;
+  if new.status = 'declined' then
+    perform public.add_notification(new.buyer_id, 'quotation', 'Quote declined',
+      'The seller can''t take on your request for "' || new.product_name || '" this time.',
+      '/dashboard?tab=quotes', 'quote:' || new.id || ':declined');
+  elsif new.status = 'accepted' then
+    perform public.add_notification(new.buyer_id, 'quotation', 'Quote accepted',
+      'The seller accepted your request for "' || new.product_name || '".',
+      '/dashboard?tab=quotes', 'quote:' || new.id || ':accepted');
+  elsif new.status = 'replied' then
+    perform public.add_notification(new.buyer_id, 'quotation', 'The seller replied',
+      'The seller answered your request for a price on "' || new.product_name || '".',
+      '/dashboard?tab=quotes', 'quote:' || new.id || ':replied');
+  end if;
+  return new;
+end;
+$$;
+
+-- Shop applications: the admins hear about every one, the applicant hears it arrived
+create or replace function public.handle_new_seller_application()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  ref_no text := coalesce(new.reference_no, new.id::text);
+begin
+  if new.user_id = '00000000-0000-0000-0000-000000000000' then
+    return new;
+  end if;
+
+  if new.status = 'approved' then
+    update public.profiles set role = 'seller' where id = new.user_id and role = 'buyer';
+    perform public.add_notification(new.user_id, 'system', 'Your shop is live',
+      '"' || new.business_name || '" is approved and live on Msika. Add your products to start selling.',
+      '/seller-dashboard?tab=products', 'seller:' || new.id || ':approved');
+    perform public.notify_admins('system', 'New shop approved automatically',
+      new.business_name || ' joined Msika and was approved automatically (' || ref_no || ').',
+      '/admin-dashboard?tab=stores', 'seller:' || new.id || ':new');
+  else
+    perform public.add_notification(new.user_id, 'system', 'We''ve got your shop application',
+      'Thanks for applying to sell on Msika. We''re checking "' || new.business_name || '" (' || ref_no || ') and will let you know within 1 to 2 business days.',
+      '/seller-dashboard', 'seller:' || new.id || ':received');
+    perform public.notify_admins('system', 'New shop waiting for review',
+      new.business_name || ' applied to sell on Msika (' || ref_no || '). Check their details and approve or reject the shop.',
+      '/admin-dashboard?tab=stores', 'seller:' || new.id || ':new');
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.handle_seller_status_change()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status is not distinct from old.status then
+    return new;
+  end if;
+  if new.status = 'approved' then
+    perform public.add_notification(new.user_id, 'system', 'Your shop is approved',
+      '"' || new.business_name || '" is approved and live on Msika. Add your products to start selling.',
+      '/seller-dashboard?tab=products', 'seller:' || new.id || ':approved');
+  elsif new.status = 'rejected' then
+    perform public.add_notification(new.user_id, 'system', 'About your shop application',
+      'We couldn''t approve "' || new.business_name || '" this time.'
+        || case when coalesce(new.review_notes, '') <> '' then ' Reason: ' || new.review_notes else '' end,
+      '/seller-dashboard', 'seller:' || new.id || ':rejected:' || extract(epoch from now())::bigint);
+  elsif new.status = 'suspended' then
+    perform public.add_notification(new.user_id, 'system', 'Your shop is paused',
+      '"' || new.business_name || '" is hidden from buyers for now. Contact Msika to find out more.',
+      '/seller-dashboard', 'seller:' || new.id || ':suspended:' || extract(epoch from now())::bigint);
+  end if;
+  return new;
+end;
+$$;
+
+-- Contact page messages
+create or replace function public.handle_new_enquiry()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform public.notify_admins('system', 'New enquiry',
+    new.name || ' sent a message about ' || lower(new.topic) || '.',
+    '/admin-dashboard?tab=enquiries', 'enquiry:' || new.id);
+  return new;
+end;
+$$;
+
+-- Orders: the buyer hears it was placed, each seller hears they have an order
+create or replace function public.handle_new_order()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform public.add_notification(new.buyer_id, 'order', 'We''ve got your order',
+    'Your order ' || public.order_no(new.id) || ' for $' || to_char(new.total, 'FM999999990.00') || ' is placed. Msika holds your payment until you get your order.',
+    '/dashboard?tab=orders', 'order:' || new.id || ':placed');
+  return new;
+end;
+$$;
+
+create or replace trigger on_order_created
+  after insert on public.orders
+  for each row execute procedure public.handle_new_order();
+
+create or replace function public.handle_new_order_item()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  seller_user_id uuid;
+  buyer text;
+begin
+  select s.user_id into seller_user_id
+  from public.products p join public.sellers s on s.id = p.seller_id
+  where p.id = new.product_id;
+  if seller_user_id is null then
+    return new;
+  end if;
+  select coalesce(nullif(o.name, ''), 'A buyer') into buyer from public.orders o where o.id = new.order_id;
+  perform public.add_notification(seller_user_id, 'order', 'New order',
+    buyer || ' ordered ' || new.quantity || ' × ' || new.product_name || ' (order ' || public.order_no(new.order_id) || '). Accept it once the payment shows.',
+    '/seller-dashboard?tab=orders', 'order:' || new.order_id || ':new');
+  return new;
+end;
+$$;
+
+create or replace trigger on_order_item_created
+  after insert on public.order_items
+  for each row execute procedure public.handle_new_order_item();
+
+-- Orders moving along
+create or replace function public.handle_order_status_change()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  order_ref text := public.order_no(new.id);
+  seller uuid;
+begin
+  if new.escrow_status is distinct from old.escrow_status then
+    if new.escrow_status = 'payment_confirmed' then
+      perform public.add_notification(new.buyer_id, 'order', 'Payment received',
+        'We''ve got your payment for order ' || order_ref || '. Msika holds it until you get your order.',
+        '/dashboard?tab=orders', 'order:' || new.id || ':paid');
+      for seller in select public.order_seller_ids(new.id) loop
+        perform public.add_notification(seller, 'order', 'Order paid: accept it',
+          'The buyer paid for order ' || order_ref || '. Accept it and get it ready to send.',
+          '/seller-dashboard?tab=orders', 'order:' || new.id || ':paid');
+      end loop;
+    elsif new.escrow_status = 'funds_held' then
+      perform public.add_notification(new.buyer_id, 'order', 'Your order is being packed',
+        'The seller accepted order ' || order_ref || ' and is getting it ready.',
+        '/dashboard?tab=orders', 'order:' || new.id || ':accepted');
+    elsif new.escrow_status = 'in_transit' then
+      perform public.add_notification(new.buyer_id, 'order', 'Your order is on its way',
+        'Order ' || order_ref || ' has been sent'
+          || case when coalesce(new.tracking_number, '') <> '' then ' (tracking number ' || new.tracking_number || ')' else '' end
+          || '. Confirm it in your dashboard when it arrives.',
+        '/dashboard?tab=orders', 'order:' || new.id || ':sent');
+    elsif new.escrow_status = 'delivery_confirmed' then
+      for seller in select public.order_seller_ids(new.id) loop
+        perform public.add_notification(seller, 'order', 'Order delivered',
+          'Order ' || order_ref || ' was delivered. Your payment is on its way.',
+          '/seller-dashboard?tab=orders', 'order:' || new.id || ':delivered');
+      end loop;
+    elsif new.escrow_status = 'released' then
+      perform public.add_notification(new.buyer_id, 'order', 'Order complete',
+        'Order ' || order_ref || ' is complete and the seller has been paid. Thank you for shopping on Msika.',
+        '/dashboard?tab=orders', 'order:' || new.id || ':released');
+      for seller in select public.order_seller_ids(new.id) loop
+        perform public.add_notification(seller, 'order', 'You''ve been paid',
+          'The payment for order ' || order_ref || ' has been released to you.',
+          '/seller-dashboard?tab=payments', 'order:' || new.id || ':released');
+      end loop;
+    end if;
+  end if;
+
+  if new.status is distinct from old.status and new.status = 'cancelled' then
+    for seller in select public.order_seller_ids(new.id) loop
+      perform public.add_notification(seller, 'order', 'Order cancelled',
+        'The buyer cancelled order ' || order_ref || '. Don''t send it.',
+        '/seller-dashboard?tab=orders', 'order:' || new.id || ':cancelled');
+    end loop;
+  end if;
+  return new;
+end;
+$$;
+
+create or replace trigger on_order_status_changed
+  after update on public.orders
+  for each row execute procedure public.handle_order_status_change();
+
+-- Disputes: the admins and the seller hear about a problem, both sides hear the decision
+create or replace function public.handle_new_dispute()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  order_ref text := public.order_no(new.order_id);
+  seller uuid;
+begin
+  perform public.add_notification(new.buyer_id, 'order', 'We''ve got your report',
+    'Thanks for telling us about the problem with order ' || order_ref || '. Msika is holding the payment while we look into it.',
+    '/dashboard?tab=orders', 'dispute:' || new.id || ':opened');
+  for seller in select public.order_seller_ids(new.order_id) loop
+    perform public.add_notification(seller, 'order', 'A buyer reported a problem',
+      'The buyer reported a problem with order ' || order_ref || ': ' || new.reason || '. The payment is on hold until Msika decides.',
+      '/seller-dashboard?tab=orders', 'dispute:' || new.id || ':opened');
+  end loop;
+  perform public.notify_admins('order', 'New dispute',
+    'A buyer reported a problem with order ' || order_ref || ': ' || new.reason || '. The payment is held until you decide.',
+    '/admin-dashboard?tab=disputes', 'dispute:' || new.id || ':opened');
+  return new;
+end;
+$$;
+
+create or replace trigger on_dispute_created
+  after insert on public.disputes
+  for each row execute procedure public.handle_new_dispute();
+
+create or replace function public.handle_dispute_status_change()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  order_ref text := public.order_no(new.order_id);
+  seller uuid;
+begin
+  if new.status is not distinct from old.status then
+    return new;
+  end if;
+  if new.status = 'resolved_buyer' then
+    perform public.add_notification(new.buyer_id, 'order', 'Your refund is approved',
+      'Msika settled the problem with order ' || order_ref || ' in your favour. Your money is being returned.',
+      '/dashboard?tab=orders', 'dispute:' || new.id || ':settled');
+    for seller in select public.order_seller_ids(new.order_id) loop
+      perform public.add_notification(seller, 'order', 'Dispute settled for the buyer',
+        'Msika settled the problem with order ' || order_ref || ' in the buyer''s favour, so the buyer is refunded.',
+        '/seller-dashboard?tab=orders', 'dispute:' || new.id || ':settled');
+    end loop;
+  elsif new.status in ('resolved_seller', 'resolved', 'closed') then
+    perform public.add_notification(new.buyer_id, 'order', 'Your report is closed',
+      'Msika looked into the problem with order ' || order_ref || ' and closed it. Contact us if you need more help.',
+      '/dashboard?tab=orders', 'dispute:' || new.id || ':settled');
+    for seller in select public.order_seller_ids(new.order_id) loop
+      perform public.add_notification(seller, 'order', 'Dispute closed',
+        'Msika closed the problem reported on order ' || order_ref || '. Your payment is no longer on hold.',
+        '/seller-dashboard?tab=orders', 'dispute:' || new.id || ':settled');
+    end loop;
+  end if;
+  return new;
+end;
+$$;
+
+create or replace trigger on_dispute_status_changed
+  after update on public.disputes
+  for each row execute procedure public.handle_dispute_status_change();
+
+-- Sellers move their own orders along: accept a paid order, then send it.
+-- Nothing else, and never paying themselves. Before this, a seller's change
+-- was refused by the database and lost.
+create or replace function public.seller_set_order_status(p_order uuid, p_status text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  current_status text;
+begin
+  if not exists (select 1 from public.order_seller_ids(p_order) u where u = auth.uid()) then
+    raise exception 'Order not found';
+  end if;
+  select escrow_status into current_status from public.orders where id = p_order for update;
+  if not ((current_status = 'payment_confirmed' and p_status = 'funds_held')
+       or (current_status = 'funds_held' and p_status = 'in_transit')) then
+    raise exception 'That step isn''t next for this order';
+  end if;
+  update public.orders
+     set escrow_status = p_status,
+         status = case when p_status = 'in_transit' then 'in_transit' else 'confirmed' end
+   where id = p_order;
+end;
+$$;
+revoke execute on function public.seller_set_order_status(uuid, text) from public, anon;
+grant execute on function public.seller_set_order_status(uuid, text) to authenticated;
