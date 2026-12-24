@@ -10,7 +10,7 @@ import {
   AlertCircle, ArrowRight, ExternalLink,
   LayoutGrid, List, CheckCircle2,
   MoreVertical, Eye, Camera, MapPin, Phone, MessageCircle,
-  Globe, Store, Star, BadgeCheck, ImageIcon, Upload,
+  Globe, Store, Star, BadgeCheck, ImageIcon, Upload, Lock,
 XCircle, } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
@@ -643,7 +643,6 @@ export function SellerDashboard() {
   const [settingsLocation, setSettingsLocation] = useState('');
   const [settingsDescription, setSettingsDescription] = useState('');
   const [settingsCategory, setSettingsCategory] = useState<string[]>([]);
-  const [catDropOpen, setCatDropOpen] = useState(false);
   const [settingsWebsite, setSettingsWebsite] = useState('');
   const [settingsLogo, setSettingsLogo] = useState('');
   const [settingsBanner, setSettingsBanner] = useState('');
@@ -651,6 +650,16 @@ export function SellerDashboard() {
   const [settingsBankName, setSettingsBankName] = useState('');
   const [settingsBankAccount, setSettingsBankAccount] = useState('');
   const [settingsSaving, setSettingsSaving] = useState(false);
+  // What was last loaded or saved, to tell when there are unsaved changes
+  const profileNow = JSON.stringify([settingsName, whatsappCode, settingsWhatsapp, ecocashCode, settingsEcocash, settingsLocation, settingsDescription, settingsCategory, settingsLogo, settingsBanner, settingsAddress, settingsBankName, settingsBankAccount]);
+  const [profileSaved, setProfileSaved] = useState<string | null>(null);
+  const applyProfile = (json: string) => {
+    const [n, wc, w, ec, e, l, d, cat, logo, banner, addr, bank, acct] = JSON.parse(json);
+    setSettingsName(n); setWhatsappCode(wc); setSettingsWhatsapp(w); setEcocashCode(ec); setSettingsEcocash(e);
+    setSettingsLocation(l); setSettingsDescription(d); setSettingsCategory(cat); setSettingsLogo(logo); setSettingsBanner(banner);
+    setSettingsAddress(addr); setSettingsBankName(bank); setSettingsBankAccount(acct);
+  };
+  const profileChanged = profileSaved !== null && profileSaved !== profileNow;
   // What the shop still needs, from what is saved rather than what is being typed. Null until loaded.
   const [todo, setTodo] = useState<string[] | null>(null);
   const missing = (v: { payout: string; description: string; address: string; logo: string }) => [
@@ -665,36 +674,25 @@ export function SellerDashboard() {
     if (!isSupabaseConfigured && sellerApplication) {
       // Local preview: show what was just typed at sign-up
       const [code, number] = splitPhone(sellerApplication.whatsapp);
-      setSettingsName(sellerApplication.businessName);
-      setWhatsappCode(code);
-      setSettingsWhatsapp(number);
-      setSettingsLocation(sellerApplication.city);
-      setSettingsCategory([sellerApplication.category]);
+      const snap = JSON.stringify([sellerApplication.businessName, code, number, '+263', '', sellerApplication.city, '', [sellerApplication.category], '', '', '', '', '']);
+      applyProfile(snap); setProfileSaved(snap);
       setTodo(missing({ payout: '', description: '', address: '', logo: '' }));
       return;
     }
     if (!sellerDbId) return;
     Promise.all([fetchSellerById(sellerDbId), fetchSellerPrivate(sellerDbId)]).then(([seller, payout]) => {
       if (!seller) return;
-      if (payout) {
-        const [code, number] = splitPhone(payout.payoutPhone);
-        setEcocashCode(code);
-        setSettingsEcocash(number);
-        setSettingsBankName(payout.bankName);
-        setSettingsBankAccount(payout.bankAccount);
-        setSettingsAddress(payout.address);
-        setTodo(missing({ payout: payout.payoutPhone, description: seller.description, address: payout.address, logo: seller.logo }));
-      }
-      setSettingsName(seller.name ?? '');
+      const [payCode, payNumber] = payout ? splitPhone(payout.payoutPhone) : ['+263', ''];
+      if (payout) setTodo(missing({ payout: payout.payoutPhone, description: seller.description, address: payout.address, logo: seller.logo }));
       const wa = seller.whatsapp ?? '';
       const waMatch = wa.match(/^(\+\d{1,4})\s*(.*)/);
-      if (waMatch) { setWhatsappCode(waMatch[1]); setSettingsWhatsapp(waMatch[2]); }
-      else setSettingsWhatsapp(wa);
-      setSettingsLocation(seller.location ?? '');
-      setSettingsDescription(seller.description ?? '');
-      setSettingsCategory(seller.category ? seller.category.split(',').map((s: string) => s.trim()).filter(Boolean) : []);
-      setSettingsLogo(seller.logo ?? '');
-      setSettingsBanner(seller.banner ?? '');
+      const snap = JSON.stringify([
+        seller.name ?? '', waMatch ? waMatch[1] : '+263', waMatch ? waMatch[2] : wa, payCode, payNumber,
+        seller.location ?? '', seller.description ?? '',
+        seller.category ? seller.category.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+        seller.logo ?? '', seller.banner ?? '', payout?.address ?? '', payout?.bankName ?? '', payout?.bankAccount ?? '',
+      ]);
+      applyProfile(snap); setProfileSaved(snap);
     });
   }, [sellerDbId]);
 
@@ -719,9 +717,10 @@ export function SellerDashboard() {
     if (!saved) { toast.error("Your changes weren't saved", { description: 'Check your connection and try again.' }); return; }
     if (!savedPrivate) { toast.error("Your address and payment details weren't saved", { description: 'The rest was. Reload the page and try again.' }); return; }
     setTodo(missing({ payout, description: settingsDescription.trim(), address: settingsAddress.trim(), logo: settingsLogo }));
+    setProfileSaved(profileNow);
     // Keep header avatar in sync with the store logo
     if (settingsLogo) updateProfile({ avatar: settingsLogo });
-    toast.success('Profile saved!');
+    toast.success('Your shop is saved', { description: 'Buyers see the changes on your shop page now.' });
   };
 
   // Load seller orders from DB
@@ -907,7 +906,7 @@ export function SellerDashboard() {
 
   const TAB_LABELS: Record<Tab, string> = {
     overview: 'Overview', products: 'Products', orders: 'Orders', quotations: 'Quotations',
-    payments: 'Payments', analytics: 'Analytics', profile: 'Profile', notifications: 'Notifications',
+    payments: 'Payments', analytics: 'Analytics', profile: 'Shop profile', notifications: 'Notifications',
   };
 
   // Matches the admin dashboard's filter-pill styling exactly, for visual
@@ -1013,14 +1012,14 @@ export function SellerDashboard() {
             </div>
           )}
 
-          {!sellerRejected && !!todo?.length && (tab === 'overview' || tab === 'profile') && (
+          {!sellerRejected && !!todo?.length && tab === 'overview' && (
             <div className="pg-card mb-6 p-6">
               <h2 className="pg-h3">Finish setting up your shop</h2>
               <p className="text-sm text-gray-600 mt-1 mb-4">Shops with these filled in are easier for buyers to trust.</p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-gray-900">
                 {todo.map(t => <li key={t} className="flex items-center gap-3"><span className="w-5 h-5 shrink-0 rounded-full border-2 border-gray-300" aria-hidden="true" />{t}</li>)}
               </ul>
-              {tab === 'overview' && <button onClick={() => setTab('profile')} className="pg-btn pg-btn-sm mt-5">Add these now</button>}
+              <button onClick={() => setTab('profile')} className="pg-btn pg-btn-sm mt-5">Add these now</button>
             </div>
           )}
 
@@ -1494,246 +1493,191 @@ export function SellerDashboard() {
           {/* ══════════════════════════════════════════════════
               PROFILE
           ══════════════════════════════════════════════════ */}
-          {tab === 'profile' && (
-            <div className="max-w-3xl flex flex-col gap-6">
-              <h2 className="pg-h2">{TAB_LABELS.profile}</h2>
-
-              {/* ── Cover + Avatar card ── */}
-              <div className="pg-card overflow-hidden">
-                {/* Cover image */}
-                <div className="relative h-44 bg-gradient-to-br from-brand-green/20 to-brand-green/5 overflow-hidden group">
-                  {settingsBanner ? (
-                    <img src={settingsBanner} alt="Cover" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Store className="w-12 h-12 text-brand-green/20" />
-                    </div>
-                  )}
-                  <label className="absolute inset-0 flex items-center justify-center gap-2 bg-black/0 group-hover:bg-black/30 transition-all cursor-pointer">
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={async e => {
-                      const file = e.target.files?.[0];
-                      if (!file || !sellerDbId) return;
-                      const toastId = toast.loading('Uploading cover photo…');
-                      const { url, error } = await uploadSellerImage(user!.id, 'banner', file);
-                      toast.dismiss(toastId);
-                      if (error || !url) { toast.error(error ?? 'Failed to upload cover photo'); return; }
-                      setSettingsBanner(url);
-                      toast.success('Cover photo ready — click Save Profile to apply');
-                    }} />
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 px-3 py-1.5 bg-white/90 rounded-lg text-gray-800 text-xs" style={{ fontWeight: 600 }}>
-                      <Camera className="w-3.5 h-3.5" /> Change cover
-                    </span>
-                  </label>
+          {tab === 'profile' && (() => {
+            const steps = ['A logo', 'A description of your shop', 'Your address', 'Where to send your money'];
+            const pickImage = (kind: 'logo' | 'banner') => async (e: React.ChangeEvent<HTMLInputElement>) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file || !sellerDbId) return;
+              const label = kind === 'logo' ? 'logo' : 'cover photo';
+              const toastId = toast.loading(`Uploading your ${label}…`);
+              const { url, error } = await uploadSellerImage(user!.id, kind, file);
+              toast.dismiss(toastId);
+              if (error || !url) { toast.error(error ?? `Your ${label} didn't upload`); return; }
+              if (kind === 'logo') setSettingsLogo(url); else setSettingsBanner(url);
+              toast.success(`New ${label} added`, { description: 'Save your changes to show it to buyers.' });
+            };
+            const toggleCategory = (name: string) => setSettingsCategory(prev => prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]);
+            const status = sellerPending ? { cls: 'is-wait', label: 'Waiting for approval' } : sellerRejected ? { cls: 'is-bad', label: 'Not approved' } : { cls: 'is-live', label: 'Live on Msika' };
+            const images = 'image/jpeg,image/png,image/webp,image/gif';
+            return (
+            <form noValidate onSubmit={e => { e.preventDefault(); if (profileChanged) saveSettings(); }}>
+              <div className="by-head">
+                <div>
+                  <h2 className="pg-h2">{TAB_LABELS.profile}</h2>
+                  <p>What buyers see on your shop page. Your address and payment details stay private.</p>
                 </div>
-
-                {/* Avatar row */}
-                <div className="px-6 pb-6">
-                  <div className="flex items-end justify-between -mt-10 mb-4">
-                    <div className="relative group">
-                      <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-md overflow-hidden bg-brand-green flex items-center justify-center shrink-0">
-                        {settingsLogo ? (
-                          <img src={settingsLogo} alt="Logo" className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-white text-h3" style={{ fontWeight: 800 }}>
-                            {settingsName.charAt(0) || user?.name.charAt(0) || 'S'}
-                          </span>
-                        )}
-                      </div>
-                      <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 rounded-2xl transition-all cursor-pointer">
-                        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={async e => {
-                          const file = e.target.files?.[0];
-                          if (!file || !sellerDbId) return;
-                          const toastId = toast.loading('Uploading logo…');
-                          const { url, error } = await uploadSellerImage(user!.id, 'logo', file);
-                          toast.dismiss(toastId);
-                          if (error || !url) { toast.error(error ?? 'Failed to upload logo'); return; }
-                          setSettingsLogo(url);
-                          toast.success('Logo ready — click Save Profile to apply');
-                        }} />
-                        <Camera className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </label>
-                    </div>
-
-                    <a
-                      href={`/store/${sellerDbId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 px-4 py-2 border border-brand-green text-brand-green rounded-xl text-xs no-underline hover:bg-brand-green hover:text-white transition-colors"
-                      style={{ fontWeight: 600 }}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" /> View store
+                {sellerDbId && (
+                  <div className="by-head-end">
+                    <a href={`/store/${sellerDbId}`} target="_blank" rel="noopener noreferrer" className="pg-btn pg-btn-line pg-btn-sm no-underline">
+                      <ExternalLink aria-hidden="true" /> View your shop
                     </a>
                   </div>
+                )}
+              </div>
 
-                  {/* Quick stats strip */}
-                  <div className="flex items-center gap-6 mb-1">
-                    <div>
-                      <p className="text-gray-900" style={{ fontWeight: 800, fontSize: 'var(--text-lg)' }}>{settingsName || user?.name}</p>
-                      <p className="text-gray-600 flex items-center gap-1" style={{ fontSize: 'var(--text-xs)' }}>
-                        {sellerPending ? 'Waiting for approval' : sellerRejected ? 'Not approved' : <><BadgeCheck className="w-3.5 h-3.5 text-brand-green" /> Verified seller</>}
+              <div className="by-shop">
+                {/* How the shop looks to buyers, as you type */}
+                <aside className="by-shop-aside">
+                  <section className="by-card by-shop-preview" aria-label="Preview of your shop">
+                    <div className="by-shop-cover">
+                      {settingsBanner ? <img src={settingsBanner} alt="" /> : <Store aria-hidden="true" />}
+                      <label className="by-shop-imgbtn">
+                        <input type="file" accept={images} className="sr-only" onChange={pickImage('banner')} />
+                        <Camera aria-hidden="true" /> {settingsBanner ? 'Change cover' : 'Add a cover photo'}
+                      </label>
+                    </div>
+                    <div className="by-shop-id">
+                      <label className="by-shop-logo" title="Change your logo">
+                        <input type="file" accept={images} className="sr-only" onChange={pickImage('logo')} aria-label="Change your logo" />
+                        {settingsLogo ? <img src={settingsLogo} alt="" /> : <span>{(settingsName || user?.name || 'S').charAt(0).toUpperCase()}</span>}
+                        <i aria-hidden="true"><Camera /></i>
+                      </label>
+                      <span className={`by-shop-status ${status.cls}`}>{status.label}</span>
+                    </div>
+                    <div className="by-shop-body">
+                      <h3 className="pg-h4 flex items-center gap-1.5">
+                        {settingsName || 'Your shop name'}
+                        {!sellerPending && !sellerRejected && <BadgeCheck className="w-4 h-4 text-brand-green shrink-0" aria-label="Verified seller" />}
+                      </h3>
+                      {settingsLocation && <p className="by-shop-loc"><MapPin aria-hidden="true" /> {settingsLocation}</p>}
+                      {!!settingsCategory.length && (
+                        <div className="by-shop-tags">{settingsCategory.map(c => <span key={c}>{c}</span>)}</div>
+                      )}
+                      <p className={`by-shop-desc${settingsDescription ? '' : ' is-empty'}`}>
+                        {settingsDescription || 'Your description shows here. Tell buyers what you sell and why they should buy from you.'}
                       </p>
+                      <dl className="by-shop-stats">
+                        <div><dt>Products</dt><dd>{sellerProducts.length}</dd></div>
+                        <div><dt>Orders</dt><dd>{allOrders.length}</dd></div>
+                        <div><dt>Rating</dt><dd>{storeRating ? <><Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" aria-hidden="true" /> {storeRating}</> : '—'}</dd></div>
+                      </dl>
                     </div>
-                    <div className="ml-auto flex items-center gap-4 text-center">
+                  </section>
+
+                  {!!todo?.length && !sellerRejected && (
+                    <section className="by-card">
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <h3 className="pg-h4">Finish setting up</h3>
+                        <span className="text-sm font-semibold text-gray-600">{steps.length - todo.length} of {steps.length}</span>
+                      </div>
+                      <div className="by-shop-meter" aria-hidden="true"><span style={{ width: `${((steps.length - todo.length) / steps.length) * 100}%` }} /></div>
+                      <ul className="by-shop-steps">
+                        {steps.map(s => {
+                          const done = !todo.includes(s);
+                          return <li key={s} className={done ? 'is-done' : ''}>{done ? <CheckCircle2 aria-hidden="true" /> : <span aria-hidden="true" />}{s}<span className="sr-only">{done ? ' (done)' : ' (not done yet)'}</span></li>;
+                        })}
+                      </ul>
+                      <p className="by-hint">Shops with all of these get more trust from buyers.</p>
+                    </section>
+                  )}
+                </aside>
+
+                <div className="by-shop-forms">
+                  <section className="by-card">
+                    <div className="by-form-head"><span><Store aria-hidden="true" /></span><div><h3 className="pg-h4">About your shop</h3><p>The name, what you sell, and a few words about it.</p></div></div>
+                    <div className="by-field">
+                      <label htmlFor="set-name">Shop name</label>
+                      <input id="set-name" className="pg-input" value={settingsName} onChange={e => setSettingsName(e.target.value)} placeholder="e.g. TechHaven ZW" />
+                    </div>
+                    <div className="by-field">
+                      <span className="by-label" id="set-cats">What you sell</span>
+                      {!!settingsCategory.length && (
+                        <ul className="by-shop-chips" aria-labelledby="set-cats">
+                          {settingsCategory.map(name => (
+                            <li key={name}>
+                              <button type="button" className="is-on" onClick={() => toggleCategory(name)} aria-label={`Remove ${name}`}>
+                                {name} <X aria-hidden="true" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <select className="pg-input mt-2" aria-labelledby="set-cats" value="" onChange={e => { if (e.target.value) toggleCategory(e.target.value); }}>
+                        <option value="">{settingsCategory.length ? 'Add another category…' : 'Choose a category…'}</option>
+                        {categories.filter(c => !settingsCategory.includes(c.name)).map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                      </select>
+                      <p className="by-hint">Pick every category your products are in. Buyers find you through them.</p>
+                    </div>
+                    <div className="by-field">
+                      <label htmlFor="set-desc">Description</label>
+                      <textarea id="set-desc" className="pg-input" rows={4} value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)}
+                        placeholder="e.g. New and refurbished phones with a 3-month warranty. Collect in Harare CBD or we deliver." />
+                      <p className="by-hint">Two or three sentences: what you sell, and what makes you different.</p>
+                    </div>
+                  </section>
+
+                  <section className="by-card">
+                    <div className="by-form-head"><span><MapPin aria-hidden="true" /></span><div><h3 className="pg-h4">Where you are</h3><p>Buyers see your town. Only Msika sees your full address.</p></div></div>
+                    <div className="by-shop-fields">
                       <div>
-                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: 'var(--text-base)' }}>{sellerProducts.length}</p>
-                        <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>Products</p>
+                        <label className="by-label" htmlFor="set-town">Town or area</label>
+                        <input id="set-town" className="pg-input" value={settingsLocation} onChange={e => setSettingsLocation(e.target.value)} placeholder="e.g. Avondale, Harare" />
                       </div>
                       <div>
-                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: 'var(--text-base)' }}>{allOrders.length}</p>
-                        <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>Orders</p>
+                        <label className="by-label" htmlFor="set-address">Shop or pick-up address</label>
+                        <input id="set-address" className="pg-input" value={settingsAddress} onChange={e => setSettingsAddress(e.target.value)} placeholder="12 Samora Machel Ave, Harare" />
+                        <p className="by-hint flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Private. Used for deliveries and checks.</p>
                       </div>
-                      {storeRating && (
-                        <div className="flex items-center gap-0.5">
-                        <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
-                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: 'var(--text-base)' }}>{storeRating}</p>
+                    </div>
+                  </section>
+
+                  <section className="by-card">
+                    <div className="by-form-head"><span><Wallet aria-hidden="true" /></span><div><h3 className="pg-h4">Contact and getting paid</h3><p>How buyers reach you, and where Msika sends your money.</p></div></div>
+                    <div className="by-shop-fields">
+                      <div>
+                        <label className="by-label" htmlFor="set-wa">WhatsApp number</label>
+                        <div className="by-phone flex gap-2">
+                          <select aria-label="WhatsApp country code" value={whatsappCode} onChange={e => setWhatsappCode(e.target.value)} className="bg-white px-2 shrink-0" style={{ width: 104 }}>
+                            {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
+                          </select>
+                          <input id="set-wa" type="tel" className="flex-1 min-w-0 bg-white" value={settingsWhatsapp} onChange={e => setSettingsWhatsapp(e.target.value)} placeholder="77 123 4567" />
                         </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ── Store info ── */}
-              <div className="pg-card p-6">
-                <h3 className="pg-h3 mb-5">Store Information</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Store Name</label>
-                    <div className="relative">
-                      <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                      <input type="text" value={settingsName} onChange={e => setSettingsName(e.target.value)}
-                        placeholder="e.g. TechHaven ZW"
-                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
-                        style={{ fontSize: 'var(--text-sm)' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Categories</label>
-                    <div className="relative">
-                      <button
-                        type="button"
-                        onClick={() => setCatDropOpen(o => !o)}
-                        className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-left flex items-center justify-between cursor-pointer"
-                        style={{ fontSize: 'var(--text-sm)' }}
-                      >
-                        <span className={settingsCategory.length ? 'text-gray-900' : 'text-gray-600'}>
-                          {settingsCategory.length ? settingsCategory.join(', ') : 'Select categories…'}
-                        </span>
-                        <svg className={`w-4 h-4 text-gray-500 transition-transform ${catDropOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                      </button>
-                      {catDropOpen && (
-                        <div className="pg-card absolute z-30 left-0 right-0 mt-1 shadow-lg overflow-y-auto" style={{ maxHeight: 220 }}>
-                          {categories.map(c => {
-                            const selected = settingsCategory.includes(c.name);
-                            return (
-                              <label key={c.name} className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={selected}
-                                  onChange={() => setSettingsCategory(prev =>
-                                    selected ? prev.filter(x => x !== c.name) : [...prev, c.name]
-                                  )}
-                                  className="w-4 h-4 rounded accent-brand-green cursor-pointer"
-                                />
-                                <span className="flex items-center gap-1.5" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-gray-700)' }}>
-                                  <c.Icon className="w-3.5 h-3.5 text-gray-500" /> {c.name}
-                                </span>
-                              </label>
-                            );
-                          })}
+                        <p className="by-hint">Buyers tap this to message you.</p>
+                      </div>
+                      <div>
+                        <label className="by-label" htmlFor="set-eco">EcoCash number</label>
+                        <div className="by-phone flex gap-2">
+                          <select aria-label="EcoCash country code" value={ecocashCode} onChange={e => setEcocashCode(e.target.value)} className="bg-white px-2 shrink-0" style={{ width: 104 }}>
+                            {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
+                          </select>
+                          <input id="set-eco" type="tel" className="flex-1 min-w-0 bg-white" value={settingsEcocash} onChange={e => setSettingsEcocash(e.target.value)} placeholder="77 123 4567" />
                         </div>
-                      )}
+                        <p className="by-hint flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Private. Your payouts go here.</p>
+                      </div>
+                      <div>
+                        <label className="by-label" htmlFor="set-bank">Bank <span className="font-normal text-gray-500">(optional)</span></label>
+                        <input id="set-bank" className="pg-input" value={settingsBankName} onChange={e => setSettingsBankName(e.target.value)} placeholder="e.g. CBZ" />
+                      </div>
+                      <div>
+                        <label className="by-label" htmlFor="set-account">Account number <span className="font-normal text-gray-500">(optional)</span></label>
+                        <input id="set-account" className="pg-input" value={settingsBankAccount} onChange={e => setSettingsBankAccount(e.target.value)} inputMode="numeric" autoComplete="off" />
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Location</label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                      <input type="text" value={settingsLocation} onChange={e => setSettingsLocation(e.target.value)}
-                        placeholder="e.g. Harare CBD, Zimbabwe"
-                        className="w-full pl-9 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
-                        style={{ fontSize: 'var(--text-sm)' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="set-address" className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Shop or pick-up address (only Msika sees this)</label>
-                    <input id="set-address" type="text" value={settingsAddress} onChange={e => setSettingsAddress(e.target.value)}
-                      placeholder="12 Samora Machel Ave, Harare"
-                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
-                      style={{ fontSize: 'var(--text-sm)' }} />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Store Description</label>
-                    <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)}
-                      rows={3}
-                      placeholder="Tell buyers what makes your store unique…"
-                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white resize-none"
-                      style={{ fontSize: 'var(--text-sm)' }} />
-                  </div>
+                  </section>
                 </div>
               </div>
 
-              {/* ── Contact & payments ── */}
-              <div className="pg-card p-6">
-                <h3 className="pg-h3 mb-5">Contact & Payments</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>EcoCash Number</label>
-                    <div className="flex gap-2">
-                      <select value={ecocashCode} onChange={e => setEcocashCode(e.target.value)}
-                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-brand-black transition-colors px-2"
-                        style={{ fontSize: 'var(--text-sm)', width: 90, flexShrink: 0 }}>
-                        {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
-                      </select>
-                      <input type="tel" value={settingsEcocash} onChange={e => setSettingsEcocash(e.target.value)}
-                        placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
-                        style={{ fontSize: 'var(--text-sm)' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>WhatsApp Number</label>
-                    <div className="flex gap-2">
-                      <select value={whatsappCode} onChange={e => setWhatsappCode(e.target.value)}
-                        className="border-2 border-gray-200 rounded-xl bg-white text-gray-900 focus:outline-none focus:border-brand-black transition-colors px-2"
-                        style={{ fontSize: 'var(--text-sm)', width: 90, flexShrink: 0 }}>
-                        {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
-                      </select>
-                      <input type="tel" value={settingsWhatsapp} onChange={e => setSettingsWhatsapp(e.target.value)}
-                        placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
-                        style={{ fontSize: 'var(--text-sm)' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="set-bank" className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Bank name (optional)</label>
-                    <input id="set-bank" type="text" value={settingsBankName} onChange={e => setSettingsBankName(e.target.value)}
-                      placeholder="CBZ"
-                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
-                      style={{ fontSize: 'var(--text-sm)' }} />
-                  </div>
-                  <div>
-                    <label htmlFor="set-account" className="block text-gray-600 mb-1.5" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Bank account number (optional)</label>
-                    <input id="set-account" type="text" value={settingsBankAccount} onChange={e => setSettingsBankAccount(e.target.value)}
-                      inputMode="numeric" autoComplete="off"
-                      placeholder=""
-                      className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-brand-black transition-colors bg-white"
-                      style={{ fontSize: 'var(--text-sm)' }} />
-                  </div>
+              <div className={`by-savebar${profileChanged ? ' is-on' : ''}`}>
+                <p>{profileChanged ? "You have changes that aren't saved yet." : 'Everything is saved.'}</p>
+                <div>
+                  {profileChanged && <button type="button" className="pg-btn pg-btn-line pg-btn-sm" onClick={() => applyProfile(profileSaved!)}>Undo changes</button>}
+                  <button type="submit" className="pg-btn pg-btn-sm" disabled={settingsSaving || !profileChanged}>{settingsSaving && <Loader2 className="animate-spin" aria-hidden="true" />}Save changes</button>
                 </div>
               </div>
-
-              {/* ── Save button ── */}
-              <div className="pg-card flex flex-wrap items-center justify-between gap-4 px-6 py-4">
-                <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>Buyers see these changes on your store page, except your address and payment details.</p>
-                <button onClick={saveSettings} disabled={settingsSaving}
-                  className="pg-btn shrink-0">
-                  {settingsSaving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : 'Save Profile'}
-                </button>
-              </div>
-
-            </div>
-          )}
+            </form>
+            );
+          })()}
 
           {/* ══════════════════════════════════════════════════
               NOTIFICATIONS
