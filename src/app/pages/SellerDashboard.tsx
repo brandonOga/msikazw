@@ -11,7 +11,7 @@ import {
   LayoutGrid, List, CheckCircle2,
   MoreVertical, Eye, Camera, MapPin, Phone, MessageCircle,
   Globe, Store, Star, BadgeCheck, ImageIcon, Upload, Lock,
-XCircle, } from 'lucide-react';
+XCircle, MoreHorizontal, } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer,
@@ -767,6 +767,14 @@ export function SellerDashboard() {
   const [updatingOrder, setUpdatingOrder] = useState<Order | null>(null);
   const [fulfillmentOrder, setFulfillmentOrder] = useState<TrackOrderData | null>(null);
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
+  // Phones: the sections that aren't in the tab bar open in a sheet
+  const [showMore, setShowMore] = useState(false);
+  useEffect(() => {
+    if (!showMore) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowMore(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [showMore]);
   const sellerPending = onboardingStatus === 'pending';
   const sellerRejected = onboardingStatus === 'rejected';
   const sellerApproved = onboardingStatus === 'approved';
@@ -917,7 +925,7 @@ export function SellerDashboard() {
     }`;
 
   return (
-    <div className="by">
+    <div className="by has-rail has-tabs">
 
       {showWithdrawal && <WithdrawalModal balance={netEarnings} onClose={() => setShowWithdrawal(false)} formatPrice={formatPrice} />}
       {fulfillmentOrder && (
@@ -961,23 +969,24 @@ export function SellerDashboard() {
 
         <nav aria-label="Your shop">
           {NAV.map(({ id, icon: Icon, label, badge }) => (
-            <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined}
+            <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} title={label}
+              aria-label={badge != null ? `${label}, ${badge}` : label}
               onClick={() => { setTab(id); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
               <Icon aria-hidden="true" /><span>{label}</span>{badge != null && <span className="ad-count">{badge}</span>}
             </button>
           ))}
           <div className="by-side-sep" />
-          <button className="ad-nav-item" aria-current={tab === 'profile' ? 'page' : undefined}
+          <button className="ad-nav-item" aria-current={tab === 'profile' ? 'page' : undefined} title="Shop profile" aria-label="Shop profile"
             onClick={() => { setTab('profile'); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
             <UserCircle aria-hidden="true" /><span>Shop profile</span>
           </button>
         </nav>
 
         <div className="by-side-foot">
-          <button className="ad-nav-item" onClick={toggleCurrency} aria-label={`Prices in ${currency}. Switch currency`}>
+          <button className="ad-nav-item" onClick={toggleCurrency} title={`Prices in ${currency}`} aria-label={`Prices in ${currency}. Switch currency`}>
             <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="ad-count">{currency}</span>
           </button>
-          <Link to="/shop" className="ad-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
+          <Link to="/shop" className="ad-nav-item" title="Keep shopping" aria-label="Keep shopping"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
         </div>
       </aside>
 
@@ -985,7 +994,7 @@ export function SellerDashboard() {
         <AccountBar side="seller" onMenu={() => setShowMobileSidebar(true)} />
 
         {/* ─ Tab content ─ */}
-        <main className="by-main no-tabs">
+        <main className="by-main">
           {sellerPending && (
             <div className="mb-5 rounded-2xl border border-[#FDE68A] bg-[#FEF9C3] p-4 text-sm text-[#92400E] flex items-start gap-3">
               <span className="text-h4 leading-none">⏳</span>
@@ -1048,9 +1057,9 @@ export function SellerDashboard() {
               </div>
 
               {/* Revenue sparkline + quick actions */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-full">
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 max-w-full">
                 {/* Sparkline */}
-                <div className="pg-card md:col-span-2 p-6 min-w-0">
+                <div className="pg-card xl:col-span-2 p-6 min-w-0">
                   <div className="flex items-center justify-between mb-5">
                     <div>
                       <h3 className="pg-h3">Revenue Trend</h3>
@@ -1080,6 +1089,8 @@ export function SellerDashboard() {
                 {/* Quick actions */}
                 <div className="pg-card p-5 flex flex-col gap-3">
                   <h3 className="pg-h3">Quick Actions</h3>
+                  {/* A row of four below wide screens, a list beside the chart on them */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-1 gap-1">
                   {[
                     { label: sellerApproved ? 'Add Product' : sellerRejected ? 'Not approved' : 'Awaiting approval', icon: Plus, action: () => {
                       if (!sellerApproved) {
@@ -1098,9 +1109,10 @@ export function SellerDashboard() {
                         <Icon className="w-5 h-5" />
                       </div>
                       <span className="text-gray-700 text-sm" style={{ fontWeight: 600 }}>{label}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-gray-300 ml-auto" />
+                      <ChevronRight className="w-3.5 h-3.5 text-gray-300 ml-auto shrink-0 hidden xl:block" />
                     </button>
                   ))}
+                  </div>
                 </div>
               </div>
 
@@ -1117,12 +1129,14 @@ export function SellerDashboard() {
                     const status = getStatus(order.orderId, order.escrowStatus);
                     const qa = quickAction(order);
                     return (
-                      <div key={order.id} className="px-6 py-4 flex items-center gap-4">
+                      <div key={order.id} className="px-6 py-4 flex flex-wrap items-center gap-x-4 gap-y-3">
                         <img src={order.productImage || ''} alt={order.productName || ''} className="w-10 h-10 rounded-xl object-cover shrink-0" />
-                        <div className="flex-1 min-w-0">
+                        <div className="flex-1 min-w-[180px]">
                           <p className="text-gray-900 truncate" style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>{order.productName || `Order #${order.orderId}`}</p>
                           <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>#{order.orderId} · {order.date}</p>
                         </div>
+                        {/* Wraps under the name when the row is narrow */}
+                        <div className="flex items-center gap-3 ml-auto">
                         <StatusBadge status={status} />
                         <span className="text-gray-900 shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>{formatPrice(order.price * order.quantity)}</span>
                         {qa ? (
@@ -1136,6 +1150,7 @@ export function SellerDashboard() {
                             Track
                           </button>
                         )}
+                        </div>
                       </div>
                     );
                   })}
@@ -1152,7 +1167,7 @@ export function SellerDashboard() {
               <h2 className="pg-h2">{TAB_LABELS.products}</h2>
 
               {/* Stats strip */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-w-0 max-w-full">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 min-w-0 max-w-full">
                 {[
                   { label: 'Total', value: sellerProducts.length, color: 'var(--color-brand-black)' },
                   { label: 'In Stock', value: inStockCount, color: 'var(--color-brand-green)' },
@@ -1193,7 +1208,7 @@ export function SellerDashboard() {
                     ))}
                   </div>
                   <button onClick={() => navigate('/seller/products/new')}
-                    className="pg-btn pg-btn-sm shrink-0">
+                    className="pg-btn pg-btn-sm shrink-0 by-hide-sm">
                     <Plus className="w-3.5 h-3.5" /> Add
                   </button>
                 </div>
@@ -1354,10 +1369,10 @@ export function SellerDashboard() {
                           </div>
 
                           {/* Actions */}
-                          <div className="flex items-center gap-2 mt-4 pl-[72px]">
+                          <div className="by-order-acts flex flex-wrap items-center gap-2 mt-4 pl-[72px]">
                             {qa && (
                               <button onClick={() => { updateOrderStatus(order.orderId, qa.next); }}
-                                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs border-none cursor-pointer transition-colors"
+                                className="by-order-next flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs border-none cursor-pointer transition-colors"
                                 style={{ background: 'var(--color-brand-green)', fontWeight: 700 }}>
                                 <ArrowRight className="w-3 h-3" /> {qa.label}
                               </button>
@@ -1875,6 +1890,73 @@ export function SellerDashboard() {
 
         </main>
       </div>
+
+      {/* ── Phones: add a product from anywhere on the Products tab ── */}
+      {tab === 'products' && (
+        <button type="button" className="by-fab" onClick={() => navigate('/seller/products/new')}>
+          <Plus aria-hidden="true" /> Add product
+        </button>
+      )}
+
+      {/* ── Phones: the four sections used most, and More for the rest ── */}
+      {(() => {
+        const more: Tab[] = ['quotations', 'analytics', 'notifications', 'profile'];
+        const moreBadge = more.reduce((n, id) => n + (NAV.find(x => x.id === id)?.badge ?? 0), 0);
+        const bar: { id: Tab; short: string; Icon: React.ElementType }[] = [
+          { id: 'overview', short: 'Home', Icon: LayoutDashboard },
+          { id: 'orders', short: 'Orders', Icon: ShoppingBag },
+          { id: 'products', short: 'Products', Icon: Package },
+          { id: 'payments', short: 'Payments', Icon: Wallet },
+        ];
+        const go = (id: Tab) => { setTab(id); setShowMore(false); window.scrollTo({ top: 0 }); };
+        return (
+          <>
+            <nav className="by-tabs" aria-label="Your shop">
+              {bar.map(({ id, short, Icon }) => {
+                const badge = NAV.find(x => x.id === id)?.badge;
+                return (
+                  <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)} aria-label={badge ? `${short}, ${badge}` : undefined}>
+                    <span><Icon aria-hidden="true" />{!!badge && <b>{badge > 9 ? '9+' : badge}</b>}</span>{short}
+                  </button>
+                );
+              })}
+              <button aria-current={more.includes(tab) ? 'page' : undefined} aria-expanded={showMore} onClick={() => setShowMore(o => !o)} aria-label={moreBadge ? `More, ${moreBadge}` : 'More'}>
+                <span><MoreHorizontal aria-hidden="true" />{moreBadge > 0 && <b>{moreBadge > 9 ? '9+' : moreBadge}</b>}</span>More
+              </button>
+            </nav>
+            {showMore && (
+              <>
+                <div className="by-scrim" onClick={() => setShowMore(false)} />
+                <div className="by-sheet" role="dialog" aria-modal="true" aria-labelledby="by-more-h">
+                  <div className="by-sheet-head">
+                    <h2 id="by-more-h" className="pg-h4">More</h2>
+                    <button type="button" className="by-side-close" style={{ position: 'static' }} onClick={() => setShowMore(false)} aria-label="Close"><X aria-hidden="true" /></button>
+                  </div>
+                  <nav aria-label="More of your shop">
+                    {more.map(id => {
+                      const item = NAV.find(x => x.id === id);
+                      const Icon = item?.icon ?? UserCircle;
+                      return (
+                        <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+                          <Icon aria-hidden="true" /><span>{TAB_LABELS[id]}</span>{item?.badge != null && <span className="ad-count">{item.badge}</span>}
+                        </button>
+                      );
+                    })}
+                    <div className="by-side-sep" />
+                    <button className="ad-nav-item" onClick={toggleCurrency} aria-label={`Prices in ${currency}. Switch currency`}>
+                      <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="ad-count">{currency}</span>
+                    </button>
+                    {sellerApproved && sellerDbId && (
+                      <Link to={`/store/${sellerDbId}`} className="ad-nav-item"><ExternalLink aria-hidden="true" /><span>View your shop</span></Link>
+                    )}
+                    <Link to="/shop" className="ad-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
+                  </nav>
+                </div>
+              </>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }

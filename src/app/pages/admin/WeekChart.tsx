@@ -71,11 +71,11 @@ export function WeekChart({ cur, prev, labels, format, name }: {
         {labels.map(l => <span key={l}>{l}</span>)}
       </div>
 
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{name}, each day this week and the same day last week</caption>
         <thead><tr><th>Day</th><th>This week</th><th>Last week</th></tr></thead>
         <tbody>{labels.map((l, i) => <tr key={l}><td>{l}</td><td>{format(cur[i])}</td><td>{format(prev[i])}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

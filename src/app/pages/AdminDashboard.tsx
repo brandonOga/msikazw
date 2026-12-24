@@ -288,7 +288,7 @@ export const AdminDashboard = () => {
 
 
   return (
-    <div className="by">
+    <div className="by has-rail">
 
       {/* ── Menu: the same frame as the buyer and seller dashboards (buyer.css).
            On phones it slides in from the menu button in the bar. ── */}
@@ -301,17 +301,18 @@ export const AdminDashboard = () => {
             <div key={g.title || 'start'} className="ad-nav-group">
               {g.title && <p>{g.title}</p>}
               {g.items.map(n => (
-                <button key={n.id} onClick={() => { navTo(n.id); setMenuOpen(false); window.scrollTo({ top: 0 }); }} className="ad-nav-item" aria-current={view === n.id ? 'page' : undefined}>
+                <button key={n.id} onClick={() => { navTo(n.id); setMenuOpen(false); window.scrollTo({ top: 0 }); }} className="ad-nav-item" aria-current={view === n.id ? 'page' : undefined}
+                  title={n.label} aria-label={waiting[n.id] ? `${n.label}, ${waiting[n.id]} waiting` : n.label}>
                   <n.Icon aria-hidden="true" />
                   <span>{n.label}</span>
-                  {!!waiting[n.id] && <span className="ad-count" aria-label={`${waiting[n.id]} waiting`}>{waiting[n.id]}</span>}
+                  {!!waiting[n.id] && <span className="ad-count" aria-hidden="true">{waiting[n.id]}</span>}
                 </button>
               ))}
             </div>
           ))}
         </nav>
         <div className="by-side-foot">
-          <Link to="/" target="_blank" className="ad-nav-item"><ExternalLink aria-hidden="true" /><span>View the site</span></Link>
+          <Link to="/" target="_blank" className="ad-nav-item" title="View the site" aria-label="View the site"><ExternalLink aria-hidden="true" /><span>View the site</span></Link>
         </div>
       </aside>
 
@@ -363,7 +364,7 @@ export const AdminDashboard = () => {
         {view === 'settings' && (
           <div>
             <SectionHead title="Settings" sub="How the marketplace runs, your password, and who else can use this dashboard." />
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 [&>*]:min-w-0">
 
               {/* Platform Settings */}
               <div className="pg-card p-6">

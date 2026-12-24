@@ -68,7 +68,7 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen, openKey, em
   if (rows.length === 0) return <div className="pg-card ad-table">{empty}</div>;
 
   return (
-    <>
+    <div className="ad-dt-box">
       <div className="pg-card ad-dt-wrap">
         <table className="ad-dt" aria-label={label}>
           <thead>
@@ -112,7 +112,7 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen, openKey, em
         <span>Showing {Math.min(shown, sorted.length)} of {sorted.length}</span>
         {sorted.length > shown && <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => setShown(s => s + pageSize)}>Show more</button>}
       </div>
-    </>
+    </div>
   );
 }
 
