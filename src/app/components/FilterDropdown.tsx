@@ -1,32 +1,32 @@
+import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+/* Browsers that support :open flip the arrow in CSS. Others get a close stand-in:
+   the arrow flips on press and turns back once an option is chosen or focus leaves. */
+const supportsOpen = typeof CSS !== 'undefined' && CSS.supports?.('selector(:open)');
+
 export function FilterDropdown({
-  value, onChange, options, label, minWidth = '140px',
+  value, onChange, options, label,
 }: {
-  value: string; onChange: (v: string) => void; options: { label: string; value: string }[]; label: string; minWidth?: string;
+  value: string; onChange: (v: string) => void; options: { label: string; value: string }[]; label: string;
 }) {
-  const isActive = value !== options[0].value;
+  const [open, setOpen] = useState(false);
+  // Set by mouse and touch so the keyboard-only focus style stays hidden for them
+  const [pointer, setPointer] = useState(false);
+
   return (
-    <div className="relative">
+    <label className="pg-sort" data-open={!supportsOpen && open ? '' : undefined} data-pointer={pointer ? '' : undefined}>
+      {label}
       <select
         value={value}
-        onChange={e => onChange(e.target.value)}
-        aria-label={label}
-        className="appearance-none pl-3 pr-8 py-2 rounded-lg cursor-pointer focus:outline-none transition-colors"
-        style={{
-          fontSize: '0.78rem',
-          fontWeight: 600,
-          border: isActive ? '1.5px solid #009739' : '1px solid #e5e7eb',
-          background: isActive ? '#f0faf4' : '#fff',
-          color: isActive ? '#009739' : '#374151',
-          minWidth,
-        }}
+        onPointerDown={() => { setPointer(true); setOpen(o => !o); }}
+        onKeyDown={e => { setPointer(false); if (e.key === 'Escape' || e.key === 'Enter') setOpen(false); }}
+        onChange={e => { setOpen(false); onChange(e.target.value); }}
+        onBlur={() => { setOpen(false); setPointer(false); }}
       >
-        {options.map(opt => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
+        {options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
       </select>
-      <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none" style={{ color: isActive ? '#009739' : '#9ca3af' }} />
-    </div>
+      <ChevronDown aria-hidden="true" />
+    </label>
   );
 }

@@ -12,7 +12,6 @@ import { ProductPage }      from "./pages/ProductPage";
 import { CartPage }         from "./pages/CartPage";
 import { CheckoutPage }     from "./pages/CheckoutPage";
 import { Orders }           from "./pages/Orders";
-import { Profile }          from "./pages/Profile";
 import { BuyerDashboard }   from "./pages/BuyerDashboard";
 import { Categories }       from "./pages/Categories";
 import { SellerStore }      from "./pages/SellerStore";
@@ -31,11 +30,12 @@ import { ForgotPassword }   from "./pages/ForgotPassword";
 import { ResetPassword }    from "./pages/ResetPassword";
 import { SearchPage }       from "./pages/SearchPage";
 import { TermsPage }        from "./pages/TermsPage";
+import { ContactPage }      from "./pages/ContactPage";
 import { PrivacyPage }          from "./pages/PrivacyPage";
 
 export const router = createBrowserRouter([
 
-  // ── Storefront — navbar + footer ──────────────────────────────────────────
+  // ── Storefront - navbar + footer ──────────────────────────────────────────
   {
     path: '/',
     Component: RootLayout,
@@ -46,7 +46,7 @@ export const router = createBrowserRouter([
       { path: 'cart',           Component: CartPage          },
       { path: 'checkout',       Component: CheckoutPage      },
       { path: 'orders',         Component: Orders            },
-      { path: 'profile',        Component: Profile           },
+      { path: 'profile',        Component: () => <Navigate to="/dashboard?tab=profile" replace /> },
       { path: 'categories',     Component: Categories        },
       { path: 'store/:id',      Component: SellerStore       },
       { path: 'trust-center',   Component: TrustCenterPage   },
@@ -55,12 +55,13 @@ export const router = createBrowserRouter([
       { path: 'wishlist',       Component: WishlistPage      },
       { path: 'search',         Component: SearchPage        },
       { path: 'terms',          Component: TermsPage         },
+      { path: 'contact',        Component: ContactPage       },
       { path: 'privacy',         Component: PrivacyPage       },
       { path: '*',              Component: () => <Navigate to="/" replace /> },
     ],
   },
 
-  // ── Seller pages — no storefront navbar (seller dashboard has its own) ────
+  // ── Seller pages - no storefront navbar (seller dashboard has its own) ────
   {
     path: '/',
     Component: DashboardLayout,
@@ -71,7 +72,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Buyer dashboard — no storefront navbar (has its own header) ───────────
+  // ── Buyer dashboard - no storefront navbar (has its own header) ───────────
   {
     path: '/',
     Component: BuyerLayout,
@@ -80,7 +81,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Auth — no header, no footer ───────────────────────────────────────────
+  // ── Auth - no header, no footer ───────────────────────────────────────────
   {
     path: '/',
     Component: AuthLayout,
@@ -95,7 +96,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Admin — shared dashboard header ───────────────────────────────────────
+  // ── Admin - shared dashboard header ───────────────────────────────────────
   {
     path: '/',
     Component: AdminLayout,

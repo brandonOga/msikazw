@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Mail, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { requestPasswordReset } from '../../lib/db/auth';
 import { MsikaLogo } from '../components/MsikaLogo';
+import { AuthShell } from '../components/page';
 
 export const ForgotPassword = () => {
   const [email, setEmail]   = useState('');
@@ -22,41 +23,40 @@ export const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-white py-12 px-4">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl border border-gray-200 shadow-sm">
-        <Link to="/login" className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-700 mb-6 no-underline">
+    <AuthShell title="It happens">
+        <Link to="/admin/login" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-6 no-underline">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to login
         </Link>
-        <div className="text-center mb-6">
+        <div className="mb-10">
           <Link to="/" className="inline-block no-underline">
             <MsikaLogo size="lg" />
           </Link>
         </div>
 
         {sent ? (
-          <div className="text-center">
-            <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-4">
-              <CheckCircle2 className="w-7 h-7 text-[#009739]" />
+          <div>
+            <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-7 h-7 text-brand-green" />
             </div>
-            <h1 className="text-xl text-gray-900 mb-2" style={{ fontWeight: 800 }}>Check your email</h1>
-            <p className="text-sm text-gray-500 leading-relaxed mb-5">
+            <h1 className="pg-h2 mb-3">Check your email</h1>
+            <p className="text-sm text-gray-600 leading-relaxed mb-5">
               We sent a password reset link to <strong>{email}</strong>. Check your inbox and click the link to continue.
             </p>
-            <Link to="/login" className="text-sm text-[#009739] no-underline" style={{ fontWeight: 600 }}>
+            <Link to="/admin/login" className="text-sm text-brand-green no-underline" style={{ fontWeight: 600 }}>
               Back to log in
             </Link>
           </div>
         ) : (
           <>
-            <h1 className="text-2xl text-gray-900 mb-1 text-center" style={{ fontWeight: 900 }}>Reset your password</h1>
-            <p className="text-sm text-gray-500 mb-6 text-center">We'll email a reset link to you.</p>
+            <h1 className="pg-h2 mb-3">Reset your password</h1>
+            <p className="text-sm text-gray-600 mb-6">We'll email a reset link to you.</p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
-                <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Email address</label>
-                <div className="flex items-center gap-2 px-3 py-2.5 border rounded-xl bg-gray-50 focus-within:border-[#009739] transition-colors"
-                  style={{ borderColor: error ? '#CE1126' : '#e5e5e5' }}>
-                  <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                <label className="block text-sm text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Email address</label>
+                <div className="flex items-center gap-2 px-3 py-2.5 border-2 rounded-xl bg-white focus-within:border-brand-black transition-colors"
+                  style={{ borderColor: error ? 'var(--color-brand-red)' : '#e5e5e5' }}>
+                  <Mail className="w-4 h-4 text-gray-500 shrink-0" />
                   <input
                     type="email"
                     value={email}
@@ -65,14 +65,13 @@ export const ForgotPassword = () => {
                     className="flex-1 bg-transparent border-none outline-none text-sm text-gray-900"
                   />
                 </div>
-                {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+                {error && <p className="text-sm text-red-500 mt-1">{error}</p>}
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2 transition-colors"
-                style={{ fontWeight: 700 }}
+                className="pg-btn w-full"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {loading ? 'Sending…' : 'Send reset link'}
@@ -80,7 +79,6 @@ export const ForgotPassword = () => {
             </form>
           </>
         )}
-      </div>
-    </div>
+    </AuthShell>
   );
 };

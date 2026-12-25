@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "dev-offline",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--port", "5190", "--strictPort", "--mode", "offline"],
+      "port": 5190
     }
   ]
 }

@@ -1,5 +1,5 @@
 -- ============================================================
--- Msika Marketplace — Supabase Storage Buckets
+-- Msika Marketplace - Supabase Storage Buckets
 -- Run in: Supabase Dashboard → SQL Editor → New Query
 -- ============================================================
 

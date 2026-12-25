@@ -96,9 +96,23 @@ export interface SellerApplicationData {
   description: string;
   status: SellerApplicationStatus;
   submittedAt: string;
+  /** Raw timestamp, for sorting and weekly counts */
+  submittedIso?: string;
   documents: string[];
   reviewNotes?: string;
   logo?: string;
+  // For the review: who applied, and whether the shop can be paid
+  referenceNo?: string;
+  businessType?: string;
+  /** The applicant's account */
+  userId?: string;
+  ownerPhone?: string;
+  ownerJoinedIso?: string;
+  /** EcoCash number for payouts */
+  payoutPhone?: string;
+  bankName?: string;
+  /** Last 4 digits only */
+  bankAccountEnd?: string;
 }
 
 // ─── Dispute Types ────────────────────────────────────────────────────
@@ -114,6 +128,7 @@ export interface Dispute {
   description: string;
   status: DisputeStatus;
   createdAt: string;
+  createdIso?: string;
   resolvedAt?: string;
   resolution?: string;
   amount: number;
@@ -195,6 +210,7 @@ export const categories: Category[] = [
 // ─── Data arrays (moved to Supabase) ─────────────────────────────────
 // These are intentionally empty. Use the hooks in src/lib/hooks/useProducts.ts
 // to fetch live data: useProducts(), useSellers()
+// For sample data in local development, see src/lib/localSeed.ts
 
 export const sellers: Seller[] = [];
 export const products: Product[] = [];
@@ -207,7 +223,7 @@ export const testimonials: Testimonial[] = [
   {
     id: 't1', name: 'Tino M.', location: 'Bulawayo', role: 'buyer', rating: 5,
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-    text: 'Ordered earbuds from TechHaven and got them same day via InDrive. The escrow gave me peace of mind — my money was safe the whole time.',
+    text: 'Ordered earbuds from TechHaven and got them same day via InDrive. The escrow gave me peace of mind. My money was safe the whole time.',
   },
   {
     id: 't2', name: 'Rumbidzai C.', location: 'Harare', role: 'buyer', rating: 5,
@@ -260,56 +276,6 @@ export const getFrequentlyBoughtTogether = (productId: string, limit = 3): Produ
   const sellerProds = products.filter(p => p.id !== productId && p.sellerId === product.sellerId);
   const otherProds  = products.filter(p => p.id !== productId && p.sellerId !== product.sellerId && p.category !== product.category);
   return [...sellerProds.slice(0, 2), ...otherProds.slice(0, 1)].slice(0, limit);
-};
-
-// ─── Stat helpers (deterministic, based on ID hash) ──────────────────
-
-export const getStockLeft = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 12) + 2;
-};
-
-export const getViewingCount = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 18) + 3;
-};
-
-export const getRecentPurchaseCount = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 30) + 5;
-};
-
-export const getBoughtTodayCount = (id: string): number => {
-  const hash = id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (hash % 20) + 3;
-};
-
-export const getDealEndTime = (productId: string): { hours: number; minutes: number; seconds: number } => {
-  const hash = productId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  return { hours: (hash % 23) + 1, minutes: (hash % 59) + 1, seconds: (hash % 59) + 1 };
-};
-
-// Returns a platform-generated badge — sellers cannot control this directly.
-// Priority: high sales → discounts → rating
-export const getSmartBadge = (product: Product): { label: string; color: string } | null => {
-  if (product.reviewCount >= 50) return { label: 'Best Seller', color: '#CE1126' };
-  if (product.originalPrice && product.originalPrice > product.price) {
-    const disc = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
-    if (disc >= 15) return { label: 'Hot Deal', color: '#f97316' };
-  }
-  if (product.rating >= 4.7 && product.reviewCount >= 20) return { label: 'Top Rated', color: '#009739' };
-  // Tag-based (platform/admin can add these via the tags field)
-  const tags = product.tags.map(t => t.toLowerCase());
-  if (tags.includes('trending')) return { label: 'Trending', color: '#009739' };
-  return null;
-};
-
-// Auto-detects if a product is "new" (created within the last 30 days)
-export const isProductNew = (product: Product): boolean => {
-  if (!product.createdAt) return product.isNew ?? false;
-  const created = new Date(product.createdAt).getTime();
-  const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  return created >= thirtyDaysAgo;
 };
 
 export const getDeliveryEstimate = (badge: string): string => {

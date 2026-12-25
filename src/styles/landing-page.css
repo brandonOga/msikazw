@@ -1,0 +1,189 @@
+/* Landing page sections below the hero. Scoped with the hp- prefix; photo tiles
+   reuse .lh-label from landing-hero.css. */
+/* --space: above and below each section. --title-gap: between a title and its content. */
+.hp { --space: clamp(128px, 12vw, 200px); --title-gap: 64px; width: 100%; background: #fff; color: var(--color-brand-black); }
+.hp a:focus-visible { outline: 3px solid var(--color-brand-black); outline-offset: 2px; }
+
+.hp-year, .hp-price strong, .hp-ticker {
+  font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+}
+
+.hp-section { padding: var(--space) var(--gutter); }
+.hp-flush { padding-top: 0; }
+.hp-green { background: var(--color-brand-green-dark); }
+.hp-green .pg-h2 { color: #fff; }
+.hp-dark { background: var(--color-brand-black); color: #fff; }
+
+.hp-shelf { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; row-gap: var(--title-gap); align-items: end; }
+.hp-shelf-content { grid-area: 2 / 1 / auto / -1; min-width: 0; }
+.hp-shelf .hp-more { grid-area: 1 / 2; }
+.hp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: var(--title-gap); }
+.hp-head p { margin: 0; max-width: 24rem; font-size: var(--text-lg); line-height: 1.55; color: var(--color-gray-300); }
+
+/* Solid button links */
+.hp-more, .hp-cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; min-height: 48px; padding: 0 18px; border-radius: 12px; font-size: var(--text-base); font-weight: 700; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
+.hp-more { border: 2px solid var(--color-brand-black); background: #fff; }
+.hp-more svg, .hp-cta svg { width: 18px; height: 18px; transition: transform .25s; }
+.hp-more svg { color: var(--color-brand-green); }
+.hp-more:hover { background: var(--color-brand-black); color: #fff; }
+.hp-more:hover svg { color: var(--color-brand-yellow); }
+.hp-more:hover svg, .hp-cta:hover svg { transform: translateX(4px); }
+.hp-more:active, .hp-cta:active { transform: scale(.98); }
+.hp-green .hp-more { border-color: #fff; }
+.hp-green .hp-more:hover { border-color: var(--color-brand-black); }
+.hp-green a:focus-visible { outline-color: var(--color-brand-yellow); }
+
+/* Ticker */
+.hp-ticker { overflow: hidden; background: var(--color-brand-green); color: #fff; user-select: none; }
+.hp-ticker-track { display: flex; width: max-content; padding: 16px 0; font-size: var(--text-ticker); line-height: 1; white-space: nowrap; animation: hp-slide 60s linear infinite; }
+.hp-ticker-track span::after { content: ''; display: inline-block; width: 12px; height: 12px; margin: 0 28px; border-radius: 50%; background: var(--color-brand-yellow); vertical-align: .16em; }
+@keyframes hp-slide { to { transform: translateX(-50%); } }
+
+/* Photo tiles */
+.hp-tile { position: relative; display: block; overflow: hidden; border-radius: 16px; background: var(--color-gray-100); }
+.hp-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+.hp-tile:hover img { transform: scale(1.1); }
+.hp-tile:is(:hover, :focus-visible) .lh-label { background: var(--color-brand-green); color: #fff; }
+.hp-tile:is(:hover, :focus-visible) .lh-label svg { color: #fff; transform: translateX(4px); }
+
+/* Title and tiles fit on one screen together. 325px is everything that isn't
+   tiles: site header, title, title gap and a margin above and below. */
+.hp-mosaic { --row: clamp(150px, (100svh - 325px) / 2, 300px); display: grid; grid-template-columns: 5fr 4fr 3fr; grid-template-rows: repeat(2, var(--row)); gap: 12px; }
+.hp-mosaic .hp-tile:nth-child(1) { grid-row: span 2; }
+.hp-mosaic .hp-tile:nth-child(2) { grid-column: span 2; }
+
+.hp-products { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+.hp-products > * { color: var(--color-brand-black); }
+
+/* Seller section: the hero's market stall at full width */
+.hp-stall { background: var(--color-brand-yellow); }
+.hp-awning { display: flex; height: clamp(56px, 7vw, 104px); border-top: 14px solid var(--color-brand-green-dark); filter: drop-shadow(0 8px 0 rgba(0, 0, 0, .16)); }
+.hp-awning span { flex: 1; background: #fff; border-radius: 0 0 99px 99px; }
+.hp-awning span:nth-child(odd) { background: var(--color-brand-green-dark); }
+.hp-stall-body { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 12px; padding: calc(var(--space) * .8) var(--gutter) var(--space); }
+.hp-pitch { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-right: 40px; }
+.hp-pitch p { margin: 24px 0 40px; max-width: 28rem; font-size: var(--text-lg); line-height: 1.55; }
+.hp-cta { min-height: 60px; min-width: 240px; padding: 0 22px; background: var(--color-brand-black); color: #fff; font-size: var(--text-lg); }
+.hp-cta svg { color: var(--color-brand-yellow); }
+.hp-cta:hover { background: var(--color-brand-green-dark); }
+.hp-plan { padding: 28px; border-radius: 16px; background: #fff; }
+.hp-plan + .hp-plan { background: var(--color-brand-black); color: #fff; }
+.hp-plan-note { margin: 8px 0 0; font-size: var(--text-base); color: var(--color-gray-600); }
+.hp-plan + .hp-plan .hp-plan-note { color: var(--color-gray-300); }
+.hp-price { margin: 32px 0; font-size: var(--text-base); font-weight: 600; }
+.hp-price strong { display: block; margin-bottom: 18px; font-size: var(--text-price-lg); line-height: .84; }
+.hp-plan ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: var(--text-base); line-height: 1.4; }
+.hp-plan li { display: flex; gap: 10px; }
+.hp-plan li svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--color-brand-green); }
+.hp-plan + .hp-plan li svg { color: var(--color-brand-yellow); }
+
+/* Roadmap */
+.hp-roadmap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.hp-roadmap li { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border-radius: 16px; background: #1c1c1c; }
+.hp-roadmap .is-now { background: var(--color-brand-green-dark); }
+.hp-year { font-size: var(--text-number); line-height: .9; white-space: nowrap; }
+.hp-status { margin: 14px 0 40px; padding: 6px 12px; border-radius: 8px; background: #333; font-size: var(--text-sm); font-weight: 700; }
+.is-now .hp-status { background: var(--color-brand-yellow); color: var(--color-brand-black); }
+.hp-roadmap h3 { margin: 0 0 8px; font-size: var(--text-h4); font-weight: 700; line-height: 1.25; }
+.hp-roadmap p { margin: 0; font-size: var(--text-base); line-height: 1.55; color: var(--color-gray-300); }
+.hp-roadmap .is-now p { color: #fff; }
+
+.hp-checks { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; margin-top: var(--space); }
+.hp-checks p { margin: 18px 0 0; max-width: 26rem; font-size: var(--text-base); line-height: 1.55; color: var(--color-gray-300); }
+.hp-checks ul { margin: 0; padding: 0; list-style: none; }
+.hp-checks li { display: flex; justify-content: space-between; gap: 24px; padding: 16px 0; border-top: 1px solid #3a3a3a; font-size: var(--text-lg); }
+.hp-checks li:first-child { border-top: 0; padding-top: 4px; }
+.hp-checks li span { color: var(--color-gray-300); text-align: right; }
+
+/* Contact: a green panel, with questions people ask shown as chat bubbles */
+.hp-section:has(.hp-talk) { padding-bottom: calc(var(--space) * .7); }
+.hp-talk { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; padding: 12px; border-radius: 28px; background: var(--color-brand-green-dark); color: #fff; }
+.hp-talk-main { display: flex; flex-direction: column; align-items: flex-start; padding: 52px 40px 40px; }
+.hp-talk-main > p { margin: 20px 0 0; max-width: 30rem; font-size: var(--text-lg); line-height: 1.55; }
+.hp-talk .hp-talk-hours { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; padding: 8px 14px; border-radius: 99px; background: rgb(255 255 255 / .14); font-size: var(--text-sm); font-weight: 600; }
+.hp-talk-hours svg { width: 16px; height: 16px; }
+.hp-talk-btn { display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 14px 22px; border-radius: var(--radius-control); background: var(--color-brand-yellow); color: var(--color-brand-black); font-size: var(--text-lg); font-weight: 700; line-height: 1.2; transition: background-color .2s, transform .2s; }
+.hp-talk-main > p + .hp-talk-btn, .hp-talk-hours + .hp-talk-btn { margin-top: 40px; }
+.hp-talk-alt { align-self: flex-start; margin-top: 16px; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.hp-talk-alt:hover { text-decoration-thickness: 2px; }
+.hp-talk-btn small { display: block; margin-top: 2px; font-size: var(--text-sm); font-weight: 500; }
+.hp-talk-btn svg { flex: none; width: 22px; height: 22px; }
+.hp-talk-btn svg:last-child { margin-left: 12px; transition: transform .25s; }
+.hp-talk-btn:hover { background: #fff; }
+.hp-talk-btn:hover svg:last-child { transform: translateX(4px); }
+.hp-talk-btn:active { transform: scale(.98); }
+.hp-talk-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hp-talk-chat { display: flex; flex-direction: column; justify-content: center; padding: 40px 36px; border-radius: 20px; position: relative; isolation: isolate; overflow: hidden; background: var(--color-offwhite); color: var(--color-brand-black); }
+/* Doodle wallpaper, like a chat app. Faint so the bubbles stay easy to read. */
+.hp-talk-chat::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/chat-pattern.svg") 0 0 / 180px 180px; opacity: .1; }
+.hp-talk-label { margin: 0 0 20px; font-size: var(--text-sm); font-weight: 700; }
+.hp-talk-chat ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hp-talk-chat li { position: relative; align-self: flex-start; max-width: 80%; padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: var(--text-base); font-weight: 600; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); }
+.hp-talk-chat li.is-team { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); color: #fff; }
+/* Each bubble shows typing dots, then pops in from the corner its tail is on */
+.hp-talk-chat li { opacity: 0; transform: translateY(14px) scale(.92); transform-origin: 0 100%; }
+.hp-talk-chat li.is-shown { animation: hp-bubble .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.hp-talk-chat li.is-typing { opacity: 1; transform: none; background: none; box-shadow: none; }
+.hp-talk-chat li.is-typing > span { visibility: hidden; }
+.hp-talk-chat li.is-typing > .hp-typing { visibility: visible; }
+.hp-typing { position: absolute; bottom: 0; left: 0; display: flex; gap: 5px; padding: 14px 16px; border-radius: 18px 18px 18px 4px; background: #fff; box-shadow: 0 1px 2px rgb(10 10 10 / .08), 0 2px 8px rgb(10 10 10 / .06); animation: hp-typing-in .25s ease-out both; }
+.hp-talk-chat li.is-team .hp-typing { right: 0; left: auto; border-radius: 18px 18px 4px 18px; background: var(--color-brand-green-dark); }
+.hp-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-gray-500); animation: hp-dot 1s ease-in-out infinite; }
+.hp-talk-chat li.is-team .hp-typing i { background: #fff; }
+.hp-typing i:nth-child(2) { animation-delay: .15s; }
+.hp-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes hp-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes hp-typing-in { from { opacity: 0; transform: scale(.8); } }
+@keyframes hp-bubble { to { opacity: 1; transform: none; } }
+.hp-talk-chat li.is-team { transform-origin: 100% 100%; }
+
+@media (max-width: 1180px) {
+  /* The vertical padding leaves room for the card shadows */
+  .hp-products { display: flex; margin: -32px calc(var(--gutter) * -1); padding: 32px var(--gutter); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: var(--gutter); }
+  .hp-products::-webkit-scrollbar { display: none; }
+  .hp-products > * { flex: 0 0 240px; height: auto; scroll-snap-align: start; }
+  .hp-stall-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-pitch { grid-column: 1 / -1; padding: 0 0 64px; }
+  .hp-roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 820px) {
+  .hp { --space: 112px; --title-gap: 40px; }
+  .hp-shelf { grid-template-columns: minmax(0, 1fr); }
+  .hp-shelf .hp-more { grid-area: 3 / 1; min-height: 52px; margin-top: -16px; }
+  .hp-head { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .hp-head p { font-size: var(--text-base); }
+  .hp-ticker-track { padding: 12px 0; font-size: var(--text-ticker); }
+  .hp-ticker-track span::after { width: 9px; height: 9px; margin: 0 18px; }
+  .hp-mosaic { --row: clamp(150px, (100svh - 340px) / 2, 260px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-mosaic .hp-tile:nth-child(n) { grid-area: auto; }
+  .hp-awning { border-top-width: 9px; }
+  .hp-awning span:nth-child(n + 12) { display: none; }
+  .hp-stall-body { grid-template-columns: minmax(0, 1fr); }
+  .hp-pitch p { font-size: var(--text-base); }
+  .hp-cta { width: 100%; }
+  .hp-roadmap { grid-template-columns: minmax(0, 1fr); }
+  .hp-status { margin-bottom: 32px; }
+  .hp-checks { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .hp-checks li { font-size: var(--text-base); }
+  .hp-talk { grid-template-columns: minmax(0, 1fr); padding: 8px; border-radius: 24px; }
+  .hp-talk-main { padding: 32px 16px 16px; }
+  .hp-talk-main > p { font-size: var(--text-base); }
+  .hp-talk-main > p + .hp-talk-btn, .hp-talk-hours + .hp-talk-btn { margin-top: 32px; }
+  .hp-talk-btn { width: 100%; padding: 14px 16px; font-size: var(--text-base); }
+  .hp-talk-btn svg:last-child { margin-left: auto; }
+  .hp-talk-chat { padding: 28px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-ticker-track { animation: none; }
+  .hp *, .hp *::after { transition: none !important; }
+  .hp-tile:hover img { transform: none; }
+  .hp-talk-chat li, .hp-talk-chat li.is-shown { opacity: 1; transform: none; animation: none; }
+}
+
+/* Phones show product cards two across */
+@media (max-width: 560px) {
+  .hp-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 -8px; padding: 0; overflow: visible; }
+  .hp-products > :nth-child(5) { display: none; }
+}

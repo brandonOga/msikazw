@@ -13,8 +13,8 @@ export function StarRating({ size = 14, className = '' }: StarRatingProps) {
   return (
     <Star
       className={className}
-      style={{ width: size, height: size, color: '#f5a623' }}
-      fill="#f5a623"
+      style={{ width: size, height: size, color: 'var(--color-star)' }}
+      fill="var(--color-star)"
       strokeWidth={0}
     />
   );

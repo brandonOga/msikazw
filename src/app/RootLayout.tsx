@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
 import { useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -6,6 +6,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { Toaster } from 'sonner';
 import { StoreProvider } from './context/StoreContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { MaintenanceGate } from './components/Maintenance';
 
 // Scrolls to top on every page navigation
 function ScrollToTop() {
@@ -17,12 +18,12 @@ function ScrollToTop() {
 export const RootLayout = () => {
   return (
     <StoreProvider>
-      <div className="min-h-screen bg-white font-sans text-gray-900 selection:bg-[#009739] selection:text-white flex flex-col">
+      <div className="min-h-screen bg-white font-sans text-gray-900 selection:bg-brand-green selection:text-white flex flex-col">
         <ScrollToTop />
         <Navbar />
         <main className="flex-1">
           <ErrorBoundary>
-            <Outlet />
+            <MaintenanceGate />
           </ErrorBoundary>
         </main>
         <Footer />
