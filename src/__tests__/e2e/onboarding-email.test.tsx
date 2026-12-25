@@ -4,6 +4,9 @@ import { vi } from 'vitest'
 import { StoreProvider, useStore } from '../../app/context/StoreContext'
 import * as sellersDb from '../../lib/db/sellers'
 
+// Online whether or not this machine has a .env (CI has none). fetch is stubbed below.
+vi.mock('../../lib/supabase', async load => ({ ...(await load<typeof import('../../lib/supabase')>()), isSupabaseConfigured: true }))
+
 function Caller() {
   const { submitSellerApplication, notifications } = useStore()
   const [done, setDone] = React.useState(false)
