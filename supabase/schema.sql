@@ -1114,10 +1114,15 @@ alter table public.site_settings
 -- so the request only says which row.
 --
 -- After running this block, tell the database where the site is. Run once,
--- with your site address and the value of NOTIFY_HOOK_SECRET from Vercel:
+-- with your site address and the value of NOTIFY_HOOK_SECRET from Vercel.
+-- Use the address the site opens on, with www if it has it (a redirect loses
+-- the request) and https:// only once:
 --   insert into private.email_hook (url, secret)
---   values ('https://YOUR-SITE/api/notification-email', 'YOUR NOTIFY_HOOK_SECRET')
+--   values ('https://www.msika.shop/api/notification-email', 'YOUR NOTIFY_HOOK_SECRET')
 --   on conflict (id) do update set url = excluded.url, secret = excluded.secret;
+--
+-- If emails don't arrive, this shows what happened to the last requests:
+--   select status_code, error_msg, content, created from net._http_response order by id desc limit 10;
 
 create extension if not exists pg_net;
 
