@@ -979,24 +979,24 @@ export function SellerDashboard() {
 
         <nav aria-label="Your shop">
           {NAV.map(({ id, icon: Icon, label, badge }) => (
-            <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} title={label}
+            <button key={id} className="hq-nav-item" aria-current={tab === id ? 'page' : undefined} title={label}
               aria-label={badge != null ? `${label}, ${badge}` : label}
               onClick={() => { setTab(id); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
-              <Icon aria-hidden="true" /><span>{label}</span>{badge != null && <span className="ad-count">{badge}</span>}
+              <Icon aria-hidden="true" /><span>{label}</span>{badge != null && <span className="hq-count">{badge}</span>}
             </button>
           ))}
           <div className="by-side-sep" />
-          <button className="ad-nav-item" aria-current={tab === 'profile' ? 'page' : undefined} title="Shop profile" aria-label="Shop profile"
+          <button className="hq-nav-item" aria-current={tab === 'profile' ? 'page' : undefined} title="Shop profile" aria-label="Shop profile"
             onClick={() => { setTab('profile'); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
             <UserCircle aria-hidden="true" /><span>Shop profile</span>
           </button>
         </nav>
 
         <div className="by-side-foot">
-          <button className="ad-nav-item" onClick={toggleCurrency} title={`Prices in ${currency}`} aria-label={`Prices in ${currency}. Switch currency`}>
-            <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="ad-count">{currency}</span>
+          <button className="hq-nav-item" onClick={toggleCurrency} title={`Prices in ${currency}`} aria-label={`Prices in ${currency}. Switch currency`}>
+            <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="hq-count">{currency}</span>
           </button>
-          <Link to="/shop" className="ad-nav-item" title="Keep shopping" aria-label="Keep shopping"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
+          <Link to="/shop" className="hq-nav-item" title="Keep shopping" aria-label="Keep shopping"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
         </div>
       </aside>
 
@@ -1907,19 +1907,19 @@ export function SellerDashboard() {
                       const item = NAV.find(x => x.id === id);
                       const Icon = item?.icon ?? UserCircle;
                       return (
-                        <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
-                          <Icon aria-hidden="true" /><span>{TAB_LABELS[id]}</span>{item?.badge != null && <span className="ad-count">{item.badge}</span>}
+                        <button key={id} className="hq-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+                          <Icon aria-hidden="true" /><span>{TAB_LABELS[id]}</span>{item?.badge != null && <span className="hq-count">{item.badge}</span>}
                         </button>
                       );
                     })}
                     <div className="by-side-sep" />
-                    <button className="ad-nav-item" onClick={toggleCurrency} aria-label={`Prices in ${currency}. Switch currency`}>
-                      <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="ad-count">{currency}</span>
+                    <button className="hq-nav-item" onClick={toggleCurrency} aria-label={`Prices in ${currency}. Switch currency`}>
+                      <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="hq-count">{currency}</span>
                     </button>
                     {sellerApproved && sellerDbId && (
-                      <Link to={`/store/${sellerDbId}`} className="ad-nav-item"><ExternalLink aria-hidden="true" /><span>View your shop</span></Link>
+                      <Link to={`/store/${sellerDbId}`} className="hq-nav-item"><ExternalLink aria-hidden="true" /><span>View your shop</span></Link>
                     )}
-                    <Link to="/shop" className="ad-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
+                    <Link to="/shop" className="hq-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
                   </nav>
                 </div>
               </>

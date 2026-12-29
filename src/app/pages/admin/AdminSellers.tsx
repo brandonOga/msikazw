@@ -100,11 +100,11 @@ export function AdminSellers({ applications, orders, onStatus, onOpenOrder }: {
     { id: 'owner', label: 'Owner', hideSm: true, sort: a => a.sellerName.toLowerCase(),
       cell: a => <Two top={a.sellerName} sub={a.email} /> },
     { id: 'products', label: 'Products', align: 'end', hideSm: true, sort: a => facts.get(a.id)?.products.length ?? 0,
-      cell: a => products === null ? <span className="ad-dim">…</span> : facts.get(a.id)!.products.length },
+      cell: a => products === null ? <span className="hq-dim">…</span> : facts.get(a.id)!.products.length },
     { id: 'sales', label: 'Sales', align: 'end', sort: a => facts.get(a.id)?.sales ?? 0,
       cell: a => {
         const f = facts.get(a.id)!;
-        return f.orders.length ? <Two top={money(f.sales)} sub={`${f.orders.length} order${f.orders.length === 1 ? '' : 's'}`} /> : <span className="ad-dim">No sales</span>;
+        return f.orders.length ? <Two top={money(f.sales)} sub={`${f.orders.length} order${f.orders.length === 1 ? '' : 's'}`} /> : <span className="hq-dim">No sales</span>;
       } },
     { id: 'applied', label: 'Applied', hideSm: true, sort: a => a.submittedIso ?? '',
       cell: a => <Two top={a.submittedAt} sub={a.status === 'pending' ? `Waiting ${ago(a.submittedIso).replace(' ago', '')}` : undefined} /> },
@@ -119,14 +119,14 @@ export function AdminSellers({ applications, orders, onStatus, onOpenOrder }: {
       <SectionHead title="Sellers" sub="Every shop that applied to sell on Msika. Open a shop to see its details, sales and products, and to approve, reject or suspend it." />
 
       {pending.length > 0 && filter !== 'pending' && (
-        <div className="ad-alert-bar" role="status">
+        <div className="hq-alert-bar" role="status">
           <Clock aria-hidden="true" />
           <span><b>{pending.length} shop{pending.length === 1 ? ' is' : 's are'} waiting for review.</b> The oldest applied {ago(pending[0].submittedIso)}.</span>
           <button className="pg-btn pg-btn-sm" onClick={() => setOpen(pending[0].id)}>Review {pending[0].businessName}</button>
         </div>
       )}
 
-      <div className="ad-toolbar">
+      <div className="hq-toolbar">
         <Tabs value={filter} onChange={setFilter} items={[
           { id: 'all', label: 'All', count: count('all') },
           { id: 'pending', label: 'Waiting', count: count('pending') },
@@ -134,9 +134,9 @@ export function AdminSellers({ applications, orders, onStatus, onOpenOrder }: {
           { id: 'suspended', label: 'Suspended', count: count('suspended') },
           { id: 'rejected', label: 'Not approved', count: count('rejected') },
         ]} />
-        <div className="ad-toolbar-end">
+        <div className="hq-toolbar-end">
           {categories.length > 1 && (
-            <select className="pg-input ad-select" value={category} onChange={e => setCategory(e.target.value)} aria-label="Category">
+            <select className="pg-input hq-select" value={category} onChange={e => setCategory(e.target.value)} aria-label="Category">
               <option value="all">All categories</option>
               {categories.map(c => <option key={c}>{c}</option>)}
             </select>
@@ -253,29 +253,29 @@ function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, o
   const footer = asking ? (
     <>
       <label className="w-full">
-        <span className="ad-strong block mb-2">{asking === 'rejected' ? `Why isn't ${a.businessName} approved?` : `Why suspend ${a.businessName}?`}</span>
+        <span className="hq-strong block mb-2">{asking === 'rejected' ? `Why isn't ${a.businessName} approved?` : `Why suspend ${a.businessName}?`}</span>
         {asking === 'rejected' && (
-          <div className="ad-chips mb-2">{suggested.map(r => <button key={r} type="button" onClick={() => setReason(r)}>{r.length > 48 ? `${r.slice(0, 46)}…` : r}</button>)}</div>
+          <div className="hq-chips mb-2">{suggested.map(r => <button key={r} type="button" onClick={() => setReason(r)}>{r.length > 48 ? `${r.slice(0, 46)}…` : r}</button>)}</div>
         )}
         <textarea className="pg-input" rows={3} autoFocus value={reason} onChange={e => setReason(e.target.value)}
           placeholder={asking === 'rejected' ? 'Say what they need to fix to be approved.' : 'For example: several buyers reported items that never arrived.'} />
       </label>
-      <p className="ad-foot-note">{asking === 'rejected' ? 'They see this on their dashboard, so say what to fix.' : 'The shop and its products are hidden from buyers until you reinstate it.'}</p>
+      <p className="hq-foot-note">{asking === 'rejected' ? 'They see this on their dashboard, so say what to fix.' : 'The shop and its products are hidden from buyers until you reinstate it.'}</p>
       <button className="pg-btn pg-btn-line" onClick={() => { setAsking(null); setReason(''); }} disabled={busy}>Back</button>
-      <button className="pg-btn ad-btn-danger" disabled={busy || (asking === 'rejected' && !reason.trim())}
+      <button className="pg-btn hq-btn-danger" disabled={busy || (asking === 'rejected' && !reason.trim())}
         onClick={() => act(asking, reason.trim() || undefined)}>
         {busy && <Loader2 className="animate-spin" aria-hidden="true" />}{asking === 'rejected' ? 'Send and reject' : 'Suspend shop'}
       </button>
     </>
   ) : a.status === 'pending' ? (
     <>
-      <button className="pg-btn ad-btn-danger" onClick={() => setAsking('rejected')} disabled={busy}><XCircle aria-hidden="true" /> Reject</button>
+      <button className="pg-btn hq-btn-danger" onClick={() => setAsking('rejected')} disabled={busy}><XCircle aria-hidden="true" /> Reject</button>
       <button className="pg-btn" onClick={() => act('approved')} disabled={busy}>{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />} Approve shop</button>
     </>
   ) : a.status === 'approved' ? (
     <>
       <Link to={`/store/${a.id}`} target="_blank" className="pg-btn pg-btn-line"><ExternalLink aria-hidden="true" /> View shop</Link>
-      <button className="pg-btn ad-btn-danger" onClick={() => setAsking('suspended')} disabled={busy}><ShieldOff aria-hidden="true" /> Suspend</button>
+      <button className="pg-btn hq-btn-danger" onClick={() => setAsking('suspended')} disabled={busy}><ShieldOff aria-hidden="true" /> Suspend</button>
     </>
   ) : a.status === 'suspended' ? (
     <button className="pg-btn" onClick={() => act('approved')} disabled={busy}>{busy && <Loader2 className="animate-spin" aria-hidden="true" />}Reinstate shop</button>
@@ -296,19 +296,19 @@ function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, o
       footer={footer}>
 
       {a.status === 'rejected' && (
-        <div className="ad-callout ad-callout-red"><AlertTriangle aria-hidden="true" />
+        <div className="hq-callout hq-callout-red"><AlertTriangle aria-hidden="true" />
           <span><b>Not approved.</b>{a.reviewNotes || 'No reason was given.'}</span>
         </div>
       )}
       {a.status === 'suspended' && (
-        <div className="ad-callout ad-callout-grey"><ShieldOff aria-hidden="true" />
+        <div className="hq-callout hq-callout-grey"><ShieldOff aria-hidden="true" />
           <span><b>Suspended.</b>{a.reviewNotes || 'Buyers can\'t see this shop or its products until you reinstate it.'}</span>
         </div>
       )}
 
       {reviewing ? (
         <>
-          <div className={`ad-review-score is-${worst}`}>
+          <div className={`hq-review-score is-${worst}`}>
             <b>{good}/{total}</b>
             <span>
               <strong>{worst === 'ok' ? 'Everything checks out' : worst === 'bad' ? 'Look at this before approving' : `${total - good} thing${total - good === 1 ? '' : 's'} to look at`}</strong>
@@ -317,9 +317,9 @@ function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, o
           </div>
 
           <PanelSection title="Before you approve">
-            <div className="ad-review">
+            <div className="hq-review">
               {checks.map(c => (
-                <div key={c.title} className={`ad-review-row is-${c.tone}`}>
+                <div key={c.title} className={`hq-review-row is-${c.tone}`}>
                   {c.tone === 'ok' ? <CheckCircle2 aria-hidden="true" /> : c.tone === 'bad' ? <XCircle aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
                   <div><b>{c.title}</b><span>{c.detail}</span></div>
                 </div>
@@ -328,7 +328,7 @@ function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, o
                 { on: spoke, set: setSpoke, title: 'I spoke to them', detail: 'On WhatsApp or by phone, and they answered.' },
                 { on: allowed, set: setAllowed, title: 'What they sell is allowed', detail: 'No fakes, weapons, medicines or anything else Msika doesn\'t allow.' },
               ].map(m => (
-                <div key={m.title} className={`ad-review-row ${m.on ? 'is-ok' : ''}`}>
+                <div key={m.title} className={`hq-review-row ${m.on ? 'is-ok' : ''}`}>
                   <label><input type="checkbox" checked={m.on} onChange={e => m.set(e.target.checked)} />
                     <div><b>{m.title}</b><span>{m.detail}</span></div></label>
                 </div>
@@ -345,7 +345,7 @@ function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, o
         ]} />
       )}
 
-      <div className="ad-two-col">
+      <div className="hq-two-col">
         <PanelSection title="The shop">
           <Facts items={[
             { Icon: Store, label: 'Shop name', value: a.businessName },
@@ -377,18 +377,18 @@ function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, o
       </PanelSection>
 
       <PanelSection title="What they sell">
-        <p>{a.description || <span className="ad-dim">They didn't write a description.</span>}</p>
+        <p>{a.description || <span className="hq-dim">They didn't write a description.</span>}</p>
       </PanelSection>
 
       {a.documents.length > 0 && (
         <PanelSection title={`Documents (${a.documents.length})`}>
-          <div className="ad-docs">{a.documents.map(d => <span key={d}><FileText aria-hidden="true" />{d}</span>)}</div>
+          <div className="hq-docs">{a.documents.map(d => <span key={d}><FileText aria-hidden="true" />{d}</span>)}</div>
         </PanelSection>
       )}
 
       {f.products.length > 0 && (
         <PanelSection title={`Products (${f.products.length})`} action={a.status === 'approved' ? <Link to={`/store/${a.id}`} target="_blank">See all</Link> : undefined}>
-          <div className="ad-thumbs">
+          <div className="hq-thumbs">
             {f.products.slice(0, 8).map(p => (
               <Link key={p.id} to={`/product/${p.id}`} target="_blank" title={`${p.name}, ${money(p.price)}`}>
                 <img src={p.image} alt={p.name} loading="lazy" />
@@ -399,13 +399,13 @@ function SellerPanel({ app: a, all, facts: f, productsLoading, onClose, steps, o
       )}
 
       {f.orders.length > 0 && (
-        <PanelSection title="Latest orders" action={f.orders.length > 5 ? <span className="ad-muted">5 of {f.orders.length}</span> : undefined}>
-          <div className="ad-mini">
+        <PanelSection title="Latest orders" action={f.orders.length > 5 ? <span className="hq-muted">5 of {f.orders.length}</span> : undefined}>
+          <div className="hq-mini">
             {[...f.orders].sort((x, y) => y.createdIso.localeCompare(x.createdIso)).slice(0, 5).map(o => (
               <button key={o.id} type="button" onClick={() => onOpenOrder(o.id)}>
                 {o.productImage && <img src={o.productImage} alt="" />}
                 <Two top={o.product ?? o.id} sub={`${o.buyer} · ${o.createdAt}`} />
-                <span className="ad-mini-end">{money(o.amount)}<br /><Pill tone={orderStatus(o.status).tone}>{orderStatus(o.status).label}</Pill></span>
+                <span className="hq-mini-end">{money(o.amount)}<br /><Pill tone={orderStatus(o.status).tone}>{orderStatus(o.status).label}</Pill></span>
               </button>
             ))}
           </div>

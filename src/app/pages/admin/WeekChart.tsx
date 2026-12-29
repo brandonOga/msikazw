@@ -25,30 +25,30 @@ export function WeekChart({ cur, prev, labels, format, name }: {
   const empty = cur.every(v => v === 0) && prev.every(v => v === 0);
 
   return (
-    <div className="ad-chart">
-      <div className="ad-chart-legend" aria-hidden="true">
+    <div className="hq-chart">
+      <div className="hq-chart-legend" aria-hidden="true">
         <span><i className="is-cur" />This week</span>
         <span><i className="is-prev" />Last week</span>
       </div>
 
-      <div className="ad-chart-body">
-        <div className="ad-chart-y" aria-hidden="true">
+      <div className="hq-chart-body">
+        <div className="hq-chart-y" aria-hidden="true">
           {ticks.map(t => <span key={t}>{format(t)}</span>)}
         </div>
 
-        <div className="ad-chart-plot" onMouseLeave={() => setAt(null)}>
-          {ticks.map(t => <div key={t} className="ad-chart-grid" style={{ top: `${y(t)}%` }} />)}
+        <div className="hq-chart-plot" onMouseLeave={() => setAt(null)}>
+          {ticks.map(t => <div key={t} className="hq-chart-grid" style={{ top: `${y(t)}%` }} />)}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d={path(prev)} className="ad-line-prev" vectorEffect="non-scaling-stroke" />
-            <path d={path(cur)} className="ad-line-cur" vectorEffect="non-scaling-stroke" />
+            <path d={path(prev)} className="hq-line-prev" vectorEffect="non-scaling-stroke" />
+            <path d={path(cur)} className="hq-line-cur" vectorEffect="non-scaling-stroke" />
           </svg>
           {cur.map((v, i) => (
-            <span key={i} className="ad-chart-dot" style={{ left: `${x(i)}%`, top: `${y(v)}%` }} aria-hidden="true" />
+            <span key={i} className="hq-chart-dot" style={{ left: `${x(i)}%`, top: `${y(v)}%` }} aria-hidden="true" />
           ))}
-          {at !== null && <div className="ad-chart-cross" style={{ left: `${x(at)}%` }} aria-hidden="true" />}
+          {at !== null && <div className="hq-chart-cross" style={{ left: `${x(at)}%` }} aria-hidden="true" />}
 
           {/* Hit areas: one column per day, wider than the line itself */}
-          <div className="ad-chart-hits">
+          <div className="hq-chart-hits">
             {cur.map((v, i) => (
               <button key={i} type="button" onMouseEnter={() => setAt(i)} onFocus={() => setAt(i)} onBlur={() => setAt(null)}
                 aria-label={`${labels[i]}: ${format(v)} this week, ${format(prev[i])} the same day last week`} />
@@ -56,18 +56,18 @@ export function WeekChart({ cur, prev, labels, format, name }: {
           </div>
 
           {at !== null && (
-            <div className={`ad-chart-tip${at > 3 ? ' is-left' : ''}`} style={{ left: `${x(at)}%` }} role="status">
+            <div className={`hq-chart-tip${at > 3 ? ' is-left' : ''}`} style={{ left: `${x(at)}%` }} role="status">
               <p>{labels[at]}</p>
               <div><i className="is-cur" /><b>{format(cur[at])}</b> this week</div>
               <div><i className="is-prev" /><b>{format(prev[at])}</b> last week</div>
             </div>
           )}
 
-          {empty && <p className="ad-chart-empty">Nothing in the last two weeks yet.</p>}
+          {empty && <p className="hq-chart-empty">Nothing in the last two weeks yet.</p>}
         </div>
       </div>
 
-      <div className="ad-chart-x" aria-hidden="true">
+      <div className="hq-chart-x" aria-hidden="true">
         {labels.map(l => <span key={l}>{l}</span>)}
       </div>
 

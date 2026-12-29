@@ -50,7 +50,7 @@ export function AdminDisputes({ disputes, orders, onStatus, onOpenOrder }: {
   return (
     <div>
       <SectionHead title="Disputes" sub="Problems buyers reported with an order. The money stays held until you decide: open one, read both sides, then refund the buyer or pay the seller." />
-      <div className="ad-toolbar">
+      <div className="hq-toolbar">
         <Tabs value={filter} onChange={setFilter} items={[
           { id: 'open', label: 'Needs a decision', count: disputes.filter(isOpen).length },
           { id: 'settled', label: 'Settled', count: disputes.filter(d => !isOpen(d)).length },
@@ -86,11 +86,11 @@ function DisputePanel({ d, order, steps, onClose, onStatus, onOpenOrder }: {
       footer={isOpen(d) && (
         <>
           <label className="w-full">
-            <span className="ad-strong block mb-2">Your decision, in a sentence</span>
+            <span className="hq-strong block mb-2">Your decision, in a sentence</span>
             <textarea className="pg-input" rows={2} value={note} onChange={e => setNote(e.target.value)}
               placeholder="For example: the courier confirmed the parcel was lost, so the buyer gets a full refund." />
           </label>
-          <p className="ad-foot-note">The buyer and the seller both see this.</p>
+          <p className="hq-foot-note">The buyer and the seller both see this.</p>
           {d.status === 'open' && (
             <button className="pg-btn pg-btn-line" disabled={!!busy} onClick={() => act('under_review')}>{busy === 'under_review' && <Loader2 className="animate-spin" aria-hidden="true" />}Looking into it</button>
           )}
@@ -103,12 +103,12 @@ function DisputePanel({ d, order, steps, onClose, onStatus, onOpenOrder }: {
         </>
       )}>
 
-      <div className={`ad-callout ${isOpen(d) ? 'ad-callout-yellow' : 'ad-callout-grey'}`}>
+      <div className={`hq-callout ${isOpen(d) ? 'hq-callout-yellow' : 'hq-callout-grey'}`}>
         <UserRound aria-hidden="true" />
         <span><b>What {d.buyerName} said</b>{d.description || 'They didn\'t add any details.'}</span>
       </div>
       {d.resolution && (
-        <div className="ad-callout ad-callout-green"><CheckCircle2 aria-hidden="true" />
+        <div className="hq-callout hq-callout-green"><CheckCircle2 aria-hidden="true" />
           <span><b>Your decision{d.resolvedAt && `, ${d.resolvedAt}`}</b>{d.resolution}</span>
         </div>
       )}
@@ -124,14 +124,14 @@ function DisputePanel({ d, order, steps, onClose, onStatus, onOpenOrder }: {
 
       <PanelSection title="The order">
         {order ? (
-          <div className="ad-mini">
+          <div className="hq-mini">
             <button type="button" onClick={() => onOpenOrder(order.id)}>
               {order.productImage && <img src={order.productImage} alt="" />}
               <Two top={order.product ?? order.id} sub={`${order.id} · ${order.createdAt}`} />
-              <span className="ad-mini-end">{money(order.amount)}</span>
+              <span className="hq-mini-end">{money(order.amount)}</span>
             </button>
           </div>
-        ) : <p className="ad-dim"><Package className="inline w-4 h-4 mr-1" aria-hidden="true" />Order {d.orderId}</p>}
+        ) : <p className="hq-dim"><Package className="inline w-4 h-4 mr-1" aria-hidden="true" />Order {d.orderId}</p>}
       </PanelSection>
     </Panel>
   );

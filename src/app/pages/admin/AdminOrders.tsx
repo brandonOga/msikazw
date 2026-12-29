@@ -46,7 +46,7 @@ function MoneySteps({ o, refunded }: { o: AdminOrder; refunded?: boolean }) {
       : { label: 'Paid to the seller', done: at >= 5 },
   ];
   return (
-    <ol className="ad-steps">
+    <ol className="hq-steps">
       {steps.map(s => <li key={s.label} className={'bad' in s ? 'is-bad' : s.done ? 'is-done' : ''}>{s.label}</li>)}
     </ol>
   );
@@ -99,7 +99,7 @@ export function AdminOrders({ orders, disputes, onOpenSeller, onOpenDispute }: {
   return (
     <div>
       <SectionHead title="Orders" sub="Every order and where its money is. Msika holds the payment until the buyer gets their order, then pays the seller. Open an order for its details." />
-      <div className="ad-toolbar">
+      <div className="hq-toolbar">
         <Tabs value={filter} onChange={setFilter} items={[
           { id: 'all', label: 'All', count: orders.length },
           { id: 'held', label: 'Money held', count: orders.filter(o => is(o, 'held')).length },
@@ -107,7 +107,7 @@ export function AdminOrders({ orders, disputes, onOpenSeller, onOpenDispute }: {
           { id: 'disputed', label: 'Disputed', count: orders.filter(o => is(o, 'disputed')).length },
           { id: 'cancelled', label: 'Cancelled', count: orders.filter(o => is(o, 'cancelled')).length },
         ]} />
-        <div className="ad-toolbar-end">
+        <div className="hq-toolbar-end">
           <div className="w-full sm:w-64"><SearchField small value={search} onChange={setSearch} placeholder="Search orders" /></div>
         </div>
       </div>
@@ -127,7 +127,7 @@ export function AdminOrders({ orders, disputes, onOpenSeller, onOpenDispute }: {
           </>}>
 
           {dispute && (
-            <div className={`ad-callout ${['open', 'under_review'].includes(dispute.status) ? 'ad-callout-red' : 'ad-callout-grey'}`}><AlertTriangle aria-hidden="true" />
+            <div className={`hq-callout ${['open', 'under_review'].includes(dispute.status) ? 'hq-callout-red' : 'hq-callout-grey'}`}><AlertTriangle aria-hidden="true" />
               <span><b>{['open', 'under_review'].includes(dispute.status) ? 'The buyer opened a dispute.' : dispute.status === 'resolved_buyer' ? 'Dispute settled: the buyer was refunded.' : 'Dispute settled.'}</b>
                 {['open', 'under_review'].includes(dispute.status) ? 'The money stays held until you settle it.' : dispute.resolution}{' '}
                 <button type="button" className="underline font-semibold" onClick={() => onOpenDispute(dispute.id)}>Open the dispute</button></span>
@@ -135,12 +135,12 @@ export function AdminOrders({ orders, disputes, onOpenSeller, onOpenDispute }: {
           )}
 
           <PanelSection title="What was bought">
-            <div className="ad-mini">
+            <div className="hq-mini">
               <div>
                 {open.productImage && <img src={open.productImage} alt="" />}
                 <Two top={open.productId ? <Link to={`/product/${open.productId}`} target="_blank" className="hover:underline">{open.product}</Link> : (open.product ?? 'Products')}
                   sub={open.price !== undefined ? `${open.quantity ?? 1} × ${money(open.price)}${open.itemCount && open.itemCount > 1 ? ` · and ${open.itemCount - 1} more` : ''}` : undefined} />
-                <span className="ad-mini-end">{money(open.amount)}</span>
+                <span className="hq-mini-end">{money(open.amount)}</span>
               </div>
             </div>
           </PanelSection>

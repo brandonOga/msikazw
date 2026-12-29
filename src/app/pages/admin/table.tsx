@@ -65,17 +65,17 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen, openKey, em
 
   const flip = (c: Column<T>) => setSort(s => s?.id === c.id ? { id: c.id, dir: s.dir === 1 ? -1 : 1 } : { id: c.id, dir: typeof c.sort!(rows[0]) === 'number' ? -1 : 1 });
 
-  if (rows.length === 0) return <div className="pg-card ad-table">{empty}</div>;
+  if (rows.length === 0) return <div className="pg-card hq-table">{empty}</div>;
 
   return (
-    <div className="ad-dt-box">
-      <div className="pg-card ad-dt-wrap">
-        <table className="ad-dt" aria-label={label}>
+    <div className="hq-dt-box">
+      <div className="pg-card hq-dt-wrap">
+        <table className="hq-dt" aria-label={label}>
           <thead>
             <tr>
               {columns.map(c => (
                 <th key={c.id} scope="col" style={c.width ? { width: c.width } : undefined}
-                  className={`${c.align === 'end' ? 'is-end' : ''}${c.hideSm ? ' ad-dt-hide-sm' : ''}`}
+                  className={`${c.align === 'end' ? 'is-end' : ''}${c.hideSm ? ' hq-dt-hide-sm' : ''}`}
                   aria-sort={sort?.id === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}>
                   {c.sort ? (
                     <button type="button" onClick={() => flip(c)}>
@@ -85,7 +85,7 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen, openKey, em
                   ) : c.label}
                 </th>
               ))}
-              <th scope="col" className="ad-dt-go"><span className="sr-only">Open</span></th>
+              <th scope="col" className="hq-dt-go"><span className="sr-only">Open</span></th>
             </tr>
           </thead>
           <tbody>
@@ -95,20 +95,20 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen, openKey, em
                 <tr key={key} onClick={() => onOpen(r)} className={`${openKey === key ? 'is-open' : ''}${rowTone?.(r) === 'attention' ? ' is-attention' : ''}`}>
                   {columns.map(c => (
                     <td key={c.id} data-label={c.label}
-                      className={`${c.align === 'end' ? 'is-end' : ''}${c.hideSm ? ' ad-dt-hide-sm' : ''}${c.primary ? ' ad-dt-primary' : ''}`}>
+                      className={`${c.align === 'end' ? 'is-end' : ''}${c.hideSm ? ' hq-dt-hide-sm' : ''}${c.primary ? ' hq-dt-primary' : ''}`}>
                       {c.primary
-                        ? <button type="button" className="ad-dt-open" onClick={e => { e.stopPropagation(); onOpen(r); }}>{c.cell(r)}</button>
+                        ? <button type="button" className="hq-dt-open" onClick={e => { e.stopPropagation(); onOpen(r); }}>{c.cell(r)}</button>
                         : c.cell(r)}
                     </td>
                   ))}
-                  <td className="ad-dt-go" aria-hidden="true"><ChevronRight /></td>
+                  <td className="hq-dt-go" aria-hidden="true"><ChevronRight /></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <div className="ad-dt-foot">
+      <div className="hq-dt-foot">
         <span>Showing {Math.min(shown, sorted.length)} of {sorted.length}</span>
         {sorted.length > shown && <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => setShown(s => s + pageSize)}>Show more</button>}
       </div>
@@ -119,7 +119,7 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen, openKey, em
 /** A picture or initial, then a bold line and a quiet line under it. */
 export function Who({ picture, name, sub, square }: { picture?: string; name: string; sub?: React.ReactNode; square?: boolean }) {
   return (
-    <span className="ad-who">
+    <span className="hq-who">
       {picture
         ? <img src={picture} alt="" className={square ? 'is-square' : ''} loading="lazy" />
         : <i aria-hidden="true" className={square ? 'is-square' : ''}>{name.trim().charAt(0).toUpperCase() || '?'}</i>}
@@ -130,7 +130,7 @@ export function Who({ picture, name, sub, square }: { picture?: string; name: st
 
 /** Two lines in one cell: a value and a quiet note under it. */
 export const Two = ({ top, sub }: { top: React.ReactNode; sub?: React.ReactNode }) => (
-  <span className="ad-two"><b>{top}</b>{sub && <small>{sub}</small>}</span>
+  <span className="hq-two"><b>{top}</b>{sub && <small>{sub}</small>}</span>
 );
 
 /** The details panel. Escape or the scrim closes it; arrows step through the list. */
@@ -158,35 +158,35 @@ export function Panel({ title, sub, picture, status, onClose, onPrev, onNext, po
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; back?.focus?.(); };
   }, []);
   // A new row: start at the top
-  useEffect(() => { box.current?.querySelector('.ad-panel-body')?.scrollTo({ top: 0 }); }, [title]);
+  useEffect(() => { box.current?.querySelector('.hq-panel-body')?.scrollTo({ top: 0 }); }, [title]);
 
   return (
-    <div className="ad-panel-wrap">
-      <div className="ad-panel-scrim" onClick={onClose} />
-      <div ref={box} tabIndex={-1} className="ad-panel" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="ad-panel-nav">
+    <div className="hq-panel-wrap">
+      <div className="hq-panel-scrim" onClick={onClose} />
+      <div ref={box} tabIndex={-1} className="hq-panel" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="hq-panel-nav">
           {(onPrev || onNext) && (
-            <div className="ad-panel-step">
+            <div className="hq-panel-step">
               <button type="button" onClick={onPrev} disabled={!onPrev} aria-label="Previous"><ChevronLeft /></button>
               <button type="button" onClick={onNext} disabled={!onNext} aria-label="Next"><ChevronRight /></button>
               {position && <span>{position}</span>}
             </div>
           )}
-          <button type="button" className="ad-panel-x" onClick={onClose} aria-label="Close"><X /></button>
+          <button type="button" className="hq-panel-x" onClick={onClose} aria-label="Close"><X /></button>
         </div>
-        <div className="ad-panel-body">
-          <div className="ad-panel-head">
+        <div className="hq-panel-body">
+          <div className="hq-panel-head">
             {picture}
             <div className="min-w-0">
               <h2 className="pg-h3">{title}</h2>
               {sub && <p>{sub}</p>}
-              {status && <div className="ad-panel-status">{status}</div>}
+              {status && <div className="hq-panel-status">{status}</div>}
             </div>
           </div>
-          {contact && <div className="ad-panel-contact">{contact}</div>}
+          {contact && <div className="hq-panel-contact">{contact}</div>}
           {children}
         </div>
-        {footer && <div className="ad-panel-foot">{footer}</div>}
+        {footer && <div className="hq-panel-foot">{footer}</div>}
       </div>
     </div>
   );
@@ -203,8 +203,8 @@ export function usePanelSteps<T>(rows: T[], key: (r: T) => string, openId: strin
 }
 
 export const PanelSection = ({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) => (
-  <section className="ad-panel-sec">
-    <div className="ad-panel-sec-head"><h3>{title}</h3>{action}</div>
+  <section className="hq-panel-sec">
+    <div className="hq-panel-sec-head"><h3>{title}</h3>{action}</div>
     {children}
   </section>
 );
@@ -212,11 +212,11 @@ export const PanelSection = ({ title, action, children }: { title: string; actio
 /** Label and value pairs, with an icon each. */
 export function Facts({ items }: { items: { Icon: React.ElementType; label: string; value?: React.ReactNode }[] }) {
   return (
-    <dl className="ad-facts">
+    <dl className="hq-facts">
       {items.map(f => (
         <div key={f.label}>
           <dt><f.Icon aria-hidden="true" />{f.label}</dt>
-          <dd>{f.value || <span className="ad-dim">Not given</span>}</dd>
+          <dd>{f.value || <span className="hq-dim">Not given</span>}</dd>
         </div>
       ))}
     </dl>
@@ -225,7 +225,7 @@ export function Facts({ items }: { items: { Icon: React.ElementType; label: stri
 
 /** Small numbers across the top of a panel. */
 export const Stats = ({ items }: { items: { label: string; value: React.ReactNode; sub?: string }[] }) => (
-  <div className="ad-stats">
+  <div className="hq-stats">
     {items.map(s => <div key={s.label}><span>{s.label}</span><b>{s.value}</b>{s.sub && <small>{s.sub}</small>}</div>)}
   </div>
 );
