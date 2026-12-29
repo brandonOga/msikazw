@@ -1493,3 +1493,36 @@ end;
 $$;
 revoke execute on function public.seller_set_order_status(uuid, text) from public, anon;
 grant execute on function public.seller_set_order_status(uuid, text) to authenticated;
+
+-- ── Migration: orders load again ─────────────────────────────────────────────
+-- The rules on orders looked in order_items, and the rules on order_items
+-- looked in orders, so Postgres refused every read of either ("infinite
+-- recursion detected in policy"). These two functions answer the question
+-- without going through the other table's rules. Who can see what is the same
+-- as before. Safe to run again.
+create or replace function public.is_order_buyer(the_order uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.orders o where o.id = the_order and o.buyer_id = auth.uid());
+$$;
+
+create or replace function public.is_order_seller(the_order uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.order_items oi
+    join public.products p on p.id = oi.product_id
+    join public.sellers s on s.id = p.seller_id
+    where oi.order_id = the_order and s.user_id = auth.uid()
+  );
+$$;
+
+drop policy if exists "Seller can view orders containing their products" on public.orders;
+create policy "Seller can view orders containing their products"
+  on public.orders for select using (public.is_order_seller(id));
+
+drop policy if exists "Buyer can view own order items" on public.order_items;
+create policy "Buyer can view own order items"
+  on public.order_items for select using (public.is_order_buyer(order_id));
+
+drop policy if exists "System can insert order items" on public.order_items;
+create policy "System can insert order items"
+  on public.order_items for insert with check (public.is_order_buyer(order_id));

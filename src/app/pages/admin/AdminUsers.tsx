@@ -45,9 +45,9 @@ export function AdminUsers({ users, orders, applications, onOpenOrder, onOpenSel
   const columns: Column<AdminUser>[] = [
     { id: 'name', label: 'Person', primary: true, sort: u => u.name.toLowerCase(), cell: u => <Who name={u.name} sub={u.email || 'No email'} /> },
     { id: 'role', label: 'Role', sort: u => u.role, cell: u => <Pill tone={ROLE[u.role].tone}>{ROLE[u.role].label}</Pill> },
-    { id: 'where', label: 'Location', hideSm: true, sort: u => u.city.toLowerCase(), cell: u => u.city || <span className="ad-dim">Not given</span> },
+    { id: 'where', label: 'Location', hideSm: true, sort: u => u.city.toLowerCase(), cell: u => u.city || <span className="hq-dim">Not given</span> },
     { id: 'orders', label: 'Orders', align: 'end', sort: u => bought.get(u.id)!.orders.length,
-      cell: u => { const b = bought.get(u.id)!; return b.orders.length ? <Two top={b.orders.length} sub={money(b.spent)} /> : <span className="ad-dim">None</span>; } },
+      cell: u => { const b = bought.get(u.id)!; return b.orders.length ? <Two top={b.orders.length} sub={money(b.spent)} /> : <span className="hq-dim">None</span>; } },
     { id: 'joined', label: 'Joined', sort: u => u.createdIso ?? '', cell: u => u.createdAt },
   ];
 
@@ -60,14 +60,14 @@ export function AdminUsers({ users, orders, applications, onOpenOrder, onOpenSel
   return (
     <div>
       <SectionHead title="Users" sub="Everyone with an account: buyers, sellers and admins. Open someone to see their orders and shop. To add an admin, go to Settings." />
-      <div className="ad-toolbar">
+      <div className="hq-toolbar">
         <Tabs value={filter} onChange={setFilter} items={[
           { id: 'all', label: 'All', count: users.length },
           { id: 'buyer', label: 'Buyers', count: users.filter(u => u.role === 'buyer').length },
           { id: 'seller', label: 'Sellers', count: users.filter(u => u.role === 'seller').length },
           { id: 'admin', label: 'Admins', count: users.filter(u => u.role === 'admin').length },
         ]} />
-        <div className="ad-toolbar-end">
+        <div className="hq-toolbar-end">
           <div className="w-full sm:w-64"><SearchField small value={search} onChange={setSearch} placeholder="Search people" /></div>
         </div>
       </div>
@@ -90,10 +90,10 @@ export function AdminUsers({ users, orders, applications, onOpenOrder, onOpenSel
 
           {shop && (
             <PanelSection title="Their shop">
-              <div className="ad-mini">
+              <div className="hq-mini">
                 <button type="button" onClick={() => onOpenSeller(shop.id)}>
                   <Who picture={shop.logo} name={shop.businessName} sub={shop.category} square />
-                  <span className="ad-mini-end"><Pill tone={SELLER_STATUS[shop.status].tone}>{SELLER_STATUS[shop.status].label}</Pill></span>
+                  <span className="hq-mini-end"><Pill tone={SELLER_STATUS[shop.status].tone}>{SELLER_STATUS[shop.status].label}</Pill></span>
                 </button>
               </div>
             </PanelSection>
@@ -111,16 +111,16 @@ export function AdminUsers({ users, orders, applications, onOpenOrder, onOpenSel
 
           <PanelSection title={b.orders.length ? `Orders (${b.orders.length})` : 'Orders'}>
             {b.orders.length ? (
-              <div className="ad-mini">
+              <div className="hq-mini">
                 {[...b.orders].sort((x, y) => y.createdIso.localeCompare(x.createdIso)).slice(0, 6).map(o => (
                   <button key={o.id} type="button" onClick={() => onOpenOrder(o.id)}>
                     {o.productImage && <img src={o.productImage} alt="" />}
                     <Two top={o.product ?? o.id} sub={`${o.seller} · ${o.createdAt}`} />
-                    <span className="ad-mini-end">{money(o.amount)}<br /><Pill tone={orderStatus(o.status).tone}>{orderStatus(o.status).label}</Pill></span>
+                    <span className="hq-mini-end">{money(o.amount)}<br /><Pill tone={orderStatus(o.status).tone}>{orderStatus(o.status).label}</Pill></span>
                   </button>
                 ))}
               </div>
-            ) : <p className="ad-dim">No orders yet.</p>}
+            ) : <p className="hq-dim">No orders yet.</p>}
           </PanelSection>
         </Panel>
       )}

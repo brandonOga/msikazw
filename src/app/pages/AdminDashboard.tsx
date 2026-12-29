@@ -298,28 +298,28 @@ export const AdminDashboard = () => {
         <button type="button" onClick={() => setMenuOpen(false)} className="by-side-close" aria-label="Close the menu"><X aria-hidden="true" /></button>
         <nav aria-label="Dashboard">
           {NAV_GROUPS.map(g => (
-            <div key={g.title || 'start'} className="ad-nav-group">
+            <div key={g.title || 'start'} className="hq-nav-group">
               {g.title && <p>{g.title}</p>}
               {g.items.map(n => (
-                <button key={n.id} onClick={() => { navTo(n.id); setMenuOpen(false); window.scrollTo({ top: 0 }); }} className="ad-nav-item" aria-current={view === n.id ? 'page' : undefined}
+                <button key={n.id} onClick={() => { navTo(n.id); setMenuOpen(false); window.scrollTo({ top: 0 }); }} className="hq-nav-item" aria-current={view === n.id ? 'page' : undefined}
                   title={n.label} aria-label={waiting[n.id] ? `${n.label}, ${waiting[n.id]} waiting` : n.label}>
                   <n.Icon aria-hidden="true" />
                   <span>{n.label}</span>
-                  {!!waiting[n.id] && <span className="ad-count" aria-hidden="true">{waiting[n.id]}</span>}
+                  {!!waiting[n.id] && <span className="hq-count" aria-hidden="true">{waiting[n.id]}</span>}
                 </button>
               ))}
             </div>
           ))}
         </nav>
         <div className="by-side-foot">
-          <Link to="/" target="_blank" className="ad-nav-item" title="View the site" aria-label="View the site"><ExternalLink aria-hidden="true" /><span>View the site</span></Link>
+          <Link to="/" target="_blank" className="hq-nav-item" title="View the site" aria-label="View the site"><ExternalLink aria-hidden="true" /><span>View the site</span></Link>
         </div>
       </aside>
 
       <AccountBar side="admin" onMenu={() => setMenuOpen(true)} />
 
       {/* ── Main ── */}
-      <main className="ad-main by-main no-tabs">
+      <main className="hq-main by-main no-tabs">
 
         {/* ── OVERVIEW ── */}
         {view === 'overview' && (

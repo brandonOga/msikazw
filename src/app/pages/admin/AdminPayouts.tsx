@@ -39,8 +39,8 @@ export function AdminPayouts({ orders, onOpenSeller }: { orders: AdminOrder[]; o
 
   const columns: Column<Row>[] = [
     { id: 'seller', label: 'Seller', primary: true, sort: r => r.seller.toLowerCase(), cell: r => <b className="text-brand-black">{r.seller}</b> },
-    { id: 'held', label: 'Held for them', align: 'end', sort: r => r.held, cell: r => r.held ? <Two top={money(r.held)} sub={`${r.heldCount} order${r.heldCount === 1 ? '' : 's'} on the way`} /> : <span className="ad-dim">None</span> },
-    { id: 'month', label: 'Paid this month', align: 'end', hideSm: true, sort: r => r.paidMonth, cell: r => r.paidMonth ? money(r.paidMonth) : <span className="ad-dim">None</span> },
+    { id: 'held', label: 'Held for them', align: 'end', sort: r => r.held, cell: r => r.held ? <Two top={money(r.held)} sub={`${r.heldCount} order${r.heldCount === 1 ? '' : 's'} on the way`} /> : <span className="hq-dim">None</span> },
+    { id: 'month', label: 'Paid this month', align: 'end', hideSm: true, sort: r => r.paidMonth, cell: r => r.paidMonth ? money(r.paidMonth) : <span className="hq-dim">None</span> },
     { id: 'paid', label: 'Paid in total', align: 'end', sort: r => r.paid, cell: r => money(r.paid) },
   ];
 
@@ -88,7 +88,7 @@ function RateDialog({ current, market, onClose }: { current: number | null; mark
       </>}>
       <p className="text-sm text-gray-600 mb-4">Shoppers who pick ZiG see prices at this rate. Leave it on the market rate unless it's wrong or out of date.</p>
       <label className="block">
-        <span className="ad-strong block mb-2">ZiG for one US dollar</span>
+        <span className="hq-strong block mb-2">ZiG for one US dollar</span>
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-gray-600 whitespace-nowrap">$1 =</span>
           <input className="pg-input" inputMode="decimal" autoFocus value={value} aria-invalid={!!error}

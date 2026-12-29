@@ -63,53 +63,53 @@ export function AdminEnquiries({ enquiries, setEnquiries, query }: {
       <SectionHead title="Enquiries"
         sub="Messages sent from the Contact page. Reply by email or WhatsApp, then mark them done." />
 
-      <div className="ad-toolbar">
+      <div className="hq-toolbar">
         <Tabs value={tab} onChange={v => { setTab(v); setOpenId(null); }} items={[
           { id: 'new', label: 'New', count: count('new') },
           { id: 'open', label: 'In progress', count: count('open') },
           { id: 'closed', label: 'Done', count: count('closed') },
           { id: 'all', label: 'All', count: enquiries.length },
         ]} />
-        <div className="ad-toolbar-end">
+        <div className="hq-toolbar-end">
           <div className="w-full sm:w-64"><SearchField small value={search} onChange={setSearch} placeholder="Search messages" /></div>
         </div>
       </div>
 
-      <div className={`ad-inbox${current ? ' is-reading' : ''}`}>
-        <div className="pg-card ad-table ad-inbox-list">
+      <div className={`hq-inbox${current ? ' is-reading' : ''}`}>
+        <div className="pg-card hq-table hq-inbox-list">
           {list.length === 0 ? (
             <Empty icon={Inbox} title={enquiries.length ? 'Nothing here' : 'No enquiries yet'}>
               {enquiries.length ? 'Try another tab or search.' : 'Messages sent from the Contact page will appear here.'}
             </Empty>
           ) : list.map(e => (
-            <button key={e.id} className={`ad-msg${e.id === openId ? ' is-current' : ''}${e.status === 'new' ? ' is-new' : ''}`} onClick={() => open(e)}>
-              <span className="ad-msg-top">
-                <span className="ad-strong truncate">{e.name}</span>
-                <span className="ad-muted shrink-0">{fmtDate(e.createdAt)}</span>
+            <button key={e.id} className={`hq-msg${e.id === openId ? ' is-current' : ''}${e.status === 'new' ? ' is-new' : ''}`} onClick={() => open(e)}>
+              <span className="hq-msg-top">
+                <span className="hq-strong truncate">{e.name}</span>
+                <span className="hq-muted shrink-0">{fmtDate(e.createdAt)}</span>
               </span>
-              <span className="ad-msg-topic">{e.topic}</span>
-              <span className="ad-muted ad-msg-snippet">{e.message}</span>
+              <span className="hq-msg-topic">{e.topic}</span>
+              <span className="hq-muted hq-msg-snippet">{e.message}</span>
             </button>
           ))}
         </div>
 
-        <div className="pg-card ad-inbox-read">
+        <div className="pg-card hq-inbox-read">
           {!current ? (
             <Empty icon={Mail} title="Pick a message">Choose one from the list to read it and reply.</Empty>
           ) : (
-            <div className="ad-read">
-              <button className="ad-back" onClick={() => setOpenId(null)}><ArrowLeft /> All messages</button>
-              <div className="ad-read-head">
+            <div className="hq-read">
+              <button className="hq-back" onClick={() => setOpenId(null)}><ArrowLeft /> All messages</button>
+              <div className="hq-read-head">
                 <div className="min-w-0">
                   <h3 className="pg-h4">{current.topic}</h3>
-                  <p className="ad-muted">From {current.name} · {fmtDate(current.createdAt)}</p>
+                  <p className="hq-muted">From {current.name} · {fmtDate(current.createdAt)}</p>
                 </div>
                 <Pill tone={ENQUIRY_LABEL[current.status].tone}>{ENQUIRY_LABEL[current.status].label}</Pill>
               </div>
 
-              <p className="ad-read-msg">{current.message}</p>
+              <p className="hq-read-msg">{current.message}</p>
 
-              <div className="ad-read-contact">
+              <div className="hq-read-contact">
                 <a className="pg-btn pg-btn-sm" href={`mailto:${current.email}?subject=${encodeURIComponent(`Re: ${current.topic} (Msika)`)}`}>
                   <Mail /> Reply to {current.email}
                 </a>
@@ -124,12 +124,12 @@ export function AdminEnquiries({ enquiries, setEnquiries, query }: {
                 <textarea className="pg-input" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. Called her, refund sent on 12 Dec" />
               </label>
 
-              <div className="ad-read-foot">
+              <div className="hq-read-foot">
                 {note !== current.note && <button className="pg-btn pg-btn-sm" onClick={() => change(current.id, { note }, 'Note saved')}>Save note</button>}
                 {current.status !== 'closed'
                   ? <button className="pg-btn pg-btn-green pg-btn-sm" onClick={() => change(current.id, { status: 'closed', note }, 'Marked as done')}>Mark as done</button>
                   : <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => change(current.id, { status: 'open' }, 'Reopened')}>Reopen</button>}
-                <button className="ad-link-danger" onClick={() => setDeleting(true)}><Trash2 /> Delete</button>
+                <button className="hq-link-danger" onClick={() => setDeleting(true)}><Trash2 /> Delete</button>
               </div>
             </div>
           )}
@@ -140,7 +140,7 @@ export function AdminEnquiries({ enquiries, setEnquiries, query }: {
         <Dialog title="Delete this enquiry?" onClose={() => setDeleting(false)}
           footer={<>
             <button className="pg-btn pg-btn-line" onClick={() => setDeleting(false)}>Cancel</button>
-            <button className="pg-btn ad-btn-danger" onClick={remove}>Delete</button>
+            <button className="pg-btn hq-btn-danger" onClick={remove}>Delete</button>
           </>}>
           <p>The message from {current.name} is removed for good. To keep a record, mark it as done instead.</p>
         </Dialog>

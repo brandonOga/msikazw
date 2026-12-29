@@ -517,12 +517,12 @@ export function BuyerDashboard() {
           link={{ label: 'Edit my details', onClick: () => go('profile') }} />
         <nav aria-label="Your account">
           {NAV.map(({ id, label, Icon }) => (
-            <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
-              <Icon aria-hidden="true" /><span>{label}</span>{!!badge[id] && <span className="ad-count">{badge[id]}</span>}
+            <button key={id} className="hq-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+              <Icon aria-hidden="true" /><span>{label}</span>{!!badge[id] && <span className="hq-count">{badge[id]}</span>}
             </button>
           ))}
         </nav>
-        <div className="by-side-foot"><Link to="/shop" className="ad-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link></div>
+        <div className="by-side-foot"><Link to="/shop" className="hq-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link></div>
       </aside>
 
       <BuyerBar />

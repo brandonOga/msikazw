@@ -88,14 +88,14 @@ export function AdminCategories() {
         sub="What shoppers browse by and sellers list under. Hiding a category takes it off the shop without touching its products."
         action={<button className="pg-btn" onClick={() => setEditing({ draft: blank(), isNew: true, oldName: '' })}><Plus /> Add category</button>} />
 
-      <div className="ad-toolbar">
+      <div className="hq-toolbar">
         <Tabs value={show} onChange={setShow} items={[
           { id: 'all', label: 'All', count: all.length },
           { id: 'visible', label: 'In the shop', count: all.filter(c => !c.hidden).length },
           { id: 'hidden', label: 'Hidden', count: all.filter(c => c.hidden).length },
         ]} />
-        <div className="ad-toolbar-end">
-          <select className="pg-input ad-select" value={group} onChange={e => setGroup(e.target.value)} aria-label="Group">
+        <div className="hq-toolbar-end">
+          <select className="pg-input hq-select" value={group} onChange={e => setGroup(e.target.value)} aria-label="Group">
             <option value="all">All groups</option>
             {CATEGORY_GROUPS.map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
           </select>
@@ -103,29 +103,29 @@ export function AdminCategories() {
         </div>
       </div>
 
-      <div className="pg-card ad-table">
+      <div className="pg-card hq-table">
         {list.length === 0 ? <Empty icon={LayoutGrid} title="No categories found">Try another search or filter.</Empty> : list.map(c => (
-          <div key={c.id} className="ad-row ad-cat-row">
-            <img src={c.image} alt="" className="ad-thumb" loading="lazy" />
+          <div key={c.id} className="hq-row hq-cat-row">
+            <img src={c.image} alt="" className="hq-thumb" loading="lazy" />
             <div className="min-w-0">
-              <p className="ad-strong truncate">{c.name}</p>
-              <p className="ad-muted truncate">{groupTitle(c.group)}{c.short !== c.name && ` · tile says “${c.short}”`}</p>
+              <p className="hq-strong truncate">{c.name}</p>
+              <p className="hq-muted truncate">{groupTitle(c.group)}{c.short !== c.name && ` · tile says “${c.short}”`}</p>
             </div>
-            <p className="ad-muted ad-hide-sm">{counts[c.name] ?? 0} products</p>
+            <p className="hq-muted hq-hide-sm">{counts[c.name] ?? 0} products</p>
             <Pill tone={c.hidden ? 'grey' : 'green'}>{c.hidden ? 'Hidden' : 'In the shop'}</Pill>
-            <div className="ad-actions">
+            <div className="hq-actions">
               <button onClick={() => move(c, -1)} disabled={busy} aria-label={`Move ${c.name} up`} title="Move up"><ArrowUp /></button>
               <button onClick={() => move(c, 1)} disabled={busy} aria-label={`Move ${c.name} down`} title="Move down"><ArrowDown /></button>
               <button onClick={() => toggleHidden(c)} disabled={busy} aria-label={c.hidden ? `Show ${c.name}` : `Hide ${c.name}`} title={c.hidden ? 'Show in the shop' : 'Hide from the shop'}>
                 {c.hidden ? <Eye /> : <EyeOff />}
               </button>
               <button onClick={() => setEditing({ draft: { ...c }, isNew: false, oldName: c.name })} aria-label={`Edit ${c.name}`} title="Edit"><Pencil /></button>
-              <button onClick={() => setRemoving(c)} className="ad-danger" aria-label={`Remove ${c.name}`} title="Remove"><Trash2 /></button>
+              <button onClick={() => setRemoving(c)} className="hq-danger" aria-label={`Remove ${c.name}`} title="Remove"><Trash2 /></button>
             </div>
           </div>
         ))}
       </div>
-      <p className="ad-note">Shoppers see these on <Link to="/all-categories" target="_blank">All categories</Link>, in the shop filters and in the footer. Sellers pick from them when listing a product.</p>
+      <p className="hq-note">Shoppers see these on <Link to="/all-categories" target="_blank">All categories</Link>, in the shop filters and in the footer. Sellers pick from them when listing a product.</p>
 
       {editing && (
         <Dialog title={editing.isNew ? 'Add a category' : `Edit ${editing.oldName}`} onClose={() => setEditing(null)} wide
@@ -165,7 +165,7 @@ function CategoryForm({ draft, onChange, renameNote }: { draft: Draft; onChange:
       <label className="pg-form-row">
         <span>Name</span>
         <input className="pg-input" value={draft.name} onChange={e => set('name', e.target.value)} placeholder="e.g. School Uniforms" autoFocus />
-        {renameNote && <small className="ad-muted">{renameNote}</small>}
+        {renameNote && <small className="hq-muted">{renameNote}</small>}
       </label>
       <label className="pg-form-row">
         <span>Short label <small>(on the tile)</small></span>
@@ -187,13 +187,13 @@ function CategoryForm({ draft, onChange, renameNote }: { draft: Draft; onChange:
       <label className="pg-form-row sm:col-span-2">
         <span>Photo link <small>(an image address starting with https://)</small></span>
         <div className="flex gap-3 items-center">
-          <img src={draft.image || FALLBACK_IMAGE} alt="" className="ad-thumb ad-thumb-lg" />
+          <img src={draft.image || FALLBACK_IMAGE} alt="" className="hq-thumb hq-thumb-lg" />
           <input className="pg-input" value={draft.image} onChange={e => set('image', e.target.value)} placeholder="https://images.unsplash.com/…" />
         </div>
       </label>
       <fieldset className="pg-form-row sm:col-span-2">
         <span>Icon</span>
-        <div className="ad-icons">
+        <div className="hq-icons">
           {Object.entries(CATEGORY_ICONS).map(([name, Icon]) => (
             <button key={name} type="button" aria-pressed={draft.icon === name} aria-label={name} title={name} onClick={() => set('icon', name)}><Icon /></button>
           ))}
@@ -211,7 +211,7 @@ function RemoveDialog({ category, products, others, onClose, onDone }: {
     <Dialog title={`Remove ${category.name}?`} onClose={onClose}
       footer={<>
         <button className="pg-btn pg-btn-line" onClick={onClose}>Cancel</button>
-        <button className="pg-btn ad-btn-danger" onClick={() => onDone(products > 0 ? target : null)}>Remove category</button>
+        <button className="pg-btn hq-btn-danger" onClick={() => onDone(products > 0 ? target : null)}>Remove category</button>
       </>}>
       {products > 0 ? (
         <div className="grid gap-4">
@@ -219,7 +219,7 @@ function RemoveDialog({ category, products, others, onClose, onDone }: {
           <select className="pg-input" value={target} onChange={e => setTarget(e.target.value)} aria-label="Move products to">
             {others.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
           </select>
-          <p className="ad-muted">To take it off the shop for now instead, use Hide. You can bring it back later.</p>
+          <p className="hq-muted">To take it off the shop for now instead, use Hide. You can bring it back later.</p>
         </div>
       ) : (
         <p>No products are listed in it. You can add it again later if you need it.</p>

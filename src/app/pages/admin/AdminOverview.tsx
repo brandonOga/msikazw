@@ -33,7 +33,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 function Delta({ c, neutral }: { c: Change; neutral?: boolean }) {
   const arrow = c.dir === 'up' ? '▲' : c.dir === 'down' ? '▼' : '';
   const tone = neutral || c.dir === 'flat' || c.dir === 'new' ? 'is-flat' : c.dir === 'up' ? 'is-up' : 'is-down';
-  return <span className={`ad-delta ${tone}`}>{arrow && <span aria-hidden="true">{arrow} </span>}{c.dir === 'down' ? 'down ' : c.dir === 'up' ? 'up ' : ''}{c.text}</span>;
+  return <span className={`hq-delta ${tone}`}>{arrow && <span aria-hidden="true">{arrow} </span>}{c.dir === 'down' ? 'down ' : c.dir === 'up' ? 'up ' : ''}{c.text}</span>;
 }
 
 export function AdminOverview({
@@ -76,7 +76,7 @@ export function AdminOverview({
     { label: 'Orders', Icon: ShoppingBag, onClick: () => go('orders'), value: (stats?.totalOrders ?? orders.length).toLocaleString(), sub: 'Placed on Msika',
       foot: <><b>{week.orders.curTotal}</b> this week · <Delta c={change(week.orders)} /></> },
     { label: 'Sellers', Icon: Store, onClick: () => go('stores'), value: String(stats?.approvedSellers ?? approved), sub: 'Shops open now',
-      foot: pending.length ? <span className="ad-delta is-warn">{plural(pending.length, 'waiting', 'waiting')} for review</span> : 'None waiting for review' },
+      foot: pending.length ? <span className="hq-delta is-warn">{plural(pending.length, 'waiting', 'waiting')} for review</span> : 'None waiting for review' },
     { label: 'Products', Icon: Package, onClick: () => go('products'), value: (stats?.activeListings ?? 0).toLocaleString(), sub: 'In stock now',
       foot: `${plural(liveCategories, 'category', 'categories')} live` },
     { label: 'Users', Icon: Users, onClick: () => go('users'), value: users.length.toLocaleString(), sub: 'Buyers, sellers and admins',
@@ -140,28 +140,28 @@ export function AdminOverview({
         action={<Link to="/" target="_blank" className="pg-btn pg-btn-sm"><ExternalLink /> View the site</Link>} />
 
       {!isSupabaseConfigured && (
-        <p className="ad-banner"><Info aria-hidden="true" /> This is a local preview without a database. Everything here is sample data, and changes are saved in this browser only.</p>
+        <p className="hq-banner"><Info aria-hidden="true" /> This is a local preview without a database. Everything here is sample data, and changes are saved in this browser only.</p>
       )}
 
       <StatCards stats={kpis} className="mb-5" />
 
-      <div className="ad-split">
-        <section className="ad-card" aria-labelledby="ad-attn-h">
-          <div className="ad-card-head">
-            <h3 id="ad-attn-h" className="pg-h4">Needs attention</h3>
+      <div className="hq-split">
+        <section className="hq-card" aria-labelledby="hq-attn-h">
+          <div className="hq-card-head">
+            <h3 id="hq-attn-h" className="pg-h4">Needs attention</h3>
             <p>Clears as you deal with each one</p>
           </div>
           {attention.length === 0 ? (
-            <div className="ad-allclear"><CheckCircle2 aria-hidden="true" /><div><b>All clear</b><p>Nothing needs you right now.</p></div></div>
+            <div className="hq-allclear"><CheckCircle2 aria-hidden="true" /><div><b>All clear</b><p>Nothing needs you right now.</p></div></div>
           ) : (
-            <ul className="ad-attn">
+            <ul className="hq-attn">
               {attention.map(a => (
                 <li key={a.key}>
                   <button onClick={a.onClick}>
-                    <span className="ad-attn-icon"><a.Icon aria-hidden="true" /></span>
-                    <span className="ad-attn-text"><b>{a.title}</b><small>{a.sub}</small></span>
+                    <span className="hq-attn-icon"><a.Icon aria-hidden="true" /></span>
+                    <span className="hq-attn-text"><b>{a.title}</b><small>{a.sub}</small></span>
                     <Pill tone={a.tone}>{a.pill}</Pill>
-                    <ChevronRight className="ad-attn-go" aria-hidden="true" />
+                    <ChevronRight className="hq-attn-go" aria-hidden="true" />
                   </button>
                 </li>
               ))}
@@ -169,12 +169,12 @@ export function AdminOverview({
           )}
         </section>
 
-        <section className="ad-card" aria-labelledby="ad-week-h">
-          <div className="ad-card-head">
-            <h3 id="ad-week-h" className="pg-h4">This week</h3>
+        <section className="hq-card" aria-labelledby="hq-week-h">
+          <div className="hq-card-head">
+            <h3 id="hq-week-h" className="pg-h4">This week</h3>
             <p>The last 7 days, compared with the 7 before</p>
           </div>
-          <dl className="ad-week">
+          <dl className="hq-week">
             {thisWeek.map(r => (
               <div key={r.label}>
                 <dt>{r.label}</dt>
@@ -185,8 +185,8 @@ export function AdminOverview({
         </section>
       </div>
 
-      <section className="ad-metrics" aria-label="Key numbers by day">
-        <div className="ad-metric-tabs" role="tablist">
+      <section className="hq-metrics" aria-label="Key numbers by day">
+        <div className="hq-metric-tabs" role="tablist">
           {metrics.map(x => (
             <button key={x.id} role="tab" aria-selected={metric === x.id} onClick={() => setMetric(x.id)}>
               <span>{x.label}</span>
@@ -195,28 +195,28 @@ export function AdminOverview({
             </button>
           ))}
         </div>
-        <div className="ad-metric-panel" role="tabpanel">
+        <div className="hq-metric-panel" role="tabpanel">
           <WeekChart cur={m.w.cur} prev={m.w.prev} labels={labels} format={m.fmt} name={m.label} />
         </div>
       </section>
 
-      <section className="ad-card" aria-labelledby="ad-feed-h">
-        <div className="ad-card-head">
-          <h3 id="ad-feed-h" className="pg-h4">Recent activity</h3>
+      <section className="hq-card" aria-labelledby="hq-feed-h">
+        <div className="hq-card-head">
+          <h3 id="hq-feed-h" className="pg-h4">Recent activity</h3>
           <p>The latest sellers, orders, messages and sign-ups</p>
         </div>
         {activity.length === 0 ? (
-          <div className="ad-allclear is-quiet">
+          <div className="hq-allclear is-quiet">
             <MessageSquare aria-hidden="true" />
             <div><b>Nothing yet</b><p>New sellers, orders, messages and sign-ups show up here as they happen.</p></div>
           </div>
         ) : (
-          <ul className="ad-feed">
+          <ul className="hq-feed">
             {activity.map(e => (
               <li key={e.key}>
                 <button onClick={() => go(e.to)}>
-                  <span className="ad-avatar" aria-hidden="true">{initials(e.who)}</span>
-                  <span className="ad-feed-text">{e.text}<small>{e.sub}</small></span>
+                  <span className="hq-avatar" aria-hidden="true">{initials(e.who)}</span>
+                  <span className="hq-feed-text">{e.text}<small>{e.sub}</small></span>
                   <time dateTime={e.iso}>{timeAgo(e.iso)}</time>
                 </button>
               </li>
@@ -225,7 +225,7 @@ export function AdminOverview({
         )}
       </section>
 
-      <div className="ad-quick">
+      <div className="hq-quick">
         <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => go('categories')}><ShoppingBag /> Manage categories</button>
         <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => go('products')}><Store /> Review products</button>
         <button className="pg-btn pg-btn-line pg-btn-sm" onClick={() => go('users')}><UserPlus /> See all users</button>

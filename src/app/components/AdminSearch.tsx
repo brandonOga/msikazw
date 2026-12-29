@@ -73,21 +73,21 @@ export function AdminSearch() {
   };
 
   return (
-    <div className="ad-search hidden md:block" ref={box}>
+    <div className="hq-search hidden md:block" ref={box}>
       <label>
         <Search className="w-4 h-4" aria-hidden="true" />
         <input ref={input} value={q} placeholder="Search sellers, users, products, messages"
           onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKeyDown}
-          role="combobox" aria-expanded={open} aria-controls="ad-search-list" aria-autocomplete="list"
-          aria-activedescendant={open && options[at] ? `ad-opt-${options[at].key}` : undefined} aria-label="Search the dashboard" />
+          role="combobox" aria-expanded={open} aria-controls="hq-search-list" aria-autocomplete="list"
+          aria-activedescendant={open && options[at] ? `hq-opt-${options[at].key}` : undefined} aria-label="Search the dashboard" />
         <kbd aria-hidden="true">Ctrl K</kbd>
       </label>
       {open && options.length > 0 && (
-        <div className="ad-search-list" id="ad-search-list" role="listbox">
+        <div className="hq-search-list" id="hq-search-list" role="listbox">
           {options.map((o, i) => (
             <div key={o.key}>
               {(i === 0 || options[i - 1].group !== o.group) && <p>{o.group}</p>}
-              <button id={`ad-opt-${o.key}`} role="option" aria-selected={i === at} tabIndex={-1}
+              <button id={`hq-opt-${o.key}`} role="option" aria-selected={i === at} tabIndex={-1}
                 onMouseEnter={() => setAt(i)} onClick={() => choose(o.url)}>
                 {o.group === 'Search' ? <Search aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
                 <span>{o.label}</span>
