@@ -512,35 +512,39 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.user) {
-        const profile = await authDb.getProfile(session.user.id);
-        if (profile) {
-          const u: User = {
-            id: profile.id,
-            name: profile.name,
-            phone: profile.phone || '',
-            email: session.user.email,
-            role: profile.role,
-            location: profile.location || undefined,
-            preferredPayment: profile.preferred_payment || undefined,
-            address: profile.address || undefined,
-          };
-          setUser(u);
-          save('user', u);
-          syncOrdersFromSupabase(profile.id);
-          syncCartFromSupabase(profile.id);
-          syncWishlistFromSupabase(profile.id);
-          syncSellerDataFromSupabase(profile.id);
-          syncQuotationsFromSupabase(profile.id);
-          syncPreOrdersFromSupabase(profile.id);
-          syncNotificationsFromSupabase(profile.id);
-        }
-      }
-      setAuthLoading(false);
-    });
+    let stopped = false;
+    const loadAccount = async (account: { id: string; email?: string }) => {
+      const profile = await authDb.getProfile(account.id);
+      if (!profile || stopped) return;
+      const u: User = {
+        id: profile.id,
+        name: profile.name,
+        phone: profile.phone || '',
+        email: account.email,
+        role: profile.role,
+        location: profile.location || undefined,
+        preferredPayment: profile.preferred_payment || undefined,
+        address: profile.address || undefined,
+      };
+      setUser(u);
+      save('user', u);
+      syncOrdersFromSupabase(profile.id);
+      syncCartFromSupabase(profile.id);
+      syncWishlistFromSupabase(profile.id);
+      syncSellerDataFromSupabase(profile.id);
+      syncQuotationsFromSupabase(profile.id);
+      syncPreOrdersFromSupabase(profile.id);
+      syncNotificationsFromSupabase(profile.id);
+    };
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    supabase.auth.getSession()
+      .then(({ data: { session } }) => session?.user && loadAccount(session.user))
+      .catch(err => console.error('[auth] could not load the account:', err))
+      .finally(() => { if (!stopped) setAuthLoading(false); });
+
+    // Never wait for a Supabase call in this callback: Supabase waits for the
+    // callback before it answers any call, so the whole page would hang.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
         setUser(null);
         save('user', null);
@@ -550,32 +554,12 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
         setOnboardingStatus('none');
         setSellerApplication(null);
       } else if (session?.user && event === 'SIGNED_IN') {
-        const profile = await authDb.getProfile(session.user.id);
-        if (profile) {
-          const u: User = {
-            id: profile.id,
-            name: profile.name,
-            phone: profile.phone || '',
-            email: session.user.email,
-            role: profile.role,
-            location: profile.location || undefined,
-            preferredPayment: profile.preferred_payment || undefined,
-            address: profile.address || undefined,
-          };
-          setUser(u);
-          save('user', u);
-          syncOrdersFromSupabase(profile.id);
-          syncCartFromSupabase(profile.id);
-          syncWishlistFromSupabase(profile.id);
-          syncSellerDataFromSupabase(profile.id);
-          syncQuotationsFromSupabase(profile.id);
-          syncPreOrdersFromSupabase(profile.id);
-          syncNotificationsFromSupabase(profile.id);
-        }
+        const account = session.user;
+        setTimeout(() => { void loadAccount(account); }, 0);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => { stopped = true; subscription.unsubscribe(); };
   }, []);
 
   // ── Auth actions ───────────────────────────────────────────────────────────
