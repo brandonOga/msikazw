@@ -304,6 +304,43 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     return () => { live = false; };
   }, [setRate]);
 
+  // ── One account's data never shows in another ───────────────────────────────
+  // Everything above is kept in the browser, so whoever logs in next on it
+  // would see the last person's shop, products and orders.
+  const clearAccountData = (basketToo: boolean) => {
+    setSellerDbId(null);
+    save('sellerDbId', null);
+    setOnboardingStatus('none');
+    setSellerApplication(null);
+    setSellerProducts([]);
+    setNotifications([]);
+    setPlacedOrders([]);
+    setQuotations([]);
+    setPreOrders([]);
+    if (!basketToo) return;
+    setCart([]);
+    setWishlist([]);
+    setRecentlyViewed([]);
+    setBackInStockIds([]);
+    setDisputes([]);
+    setProductReviews({});
+    localStorage.removeItem('msika_addresses');
+  };
+  /** Call before showing an account: starts clean unless this browser's data is already theirs. */
+  const openAccount = (id: string) => {
+    const owner = load<string | null>('dataOwner', null);
+    if (owner === id) return;
+    // Someone who was browsing without an account keeps their cart and saved items
+    clearAccountData(owner !== null);
+    save('dataOwner', id);
+  };
+  const closeAccount = () => {
+    setUser(null);
+    save('user', null);
+    clearAccountData(true);
+    save('dataOwner', null);
+  };
+
   // ── Sync helpers ────────────────────────────────────────────────────────────
   const syncOrdersFromSupabase = useCallback(async (userId: string) => {
     if (!isSupabaseConfigured) return;
@@ -516,6 +553,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     const loadAccount = async (account: { id: string; email?: string }) => {
       const profile = await authDb.getProfile(account.id);
       if (!profile || stopped) return;
+      openAccount(profile.id);
       const u: User = {
         id: profile.id,
         name: profile.name,
@@ -546,13 +584,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     // callback before it answers any call, so the whole page would hang.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
-        setUser(null);
-        save('user', null);
-        setSellerDbId(null);
-        save('sellerDbId', null);
-        setNotifications([]);
-        setOnboardingStatus('none');
-        setSellerApplication(null);
+        closeAccount();
       } else if (session?.user && event === 'SIGNED_IN') {
         const account = session.user;
         setTimeout(() => { void loadAccount(account); }, 0);
@@ -624,6 +656,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const loadUser = async (id: string, email?: string) => {
     const profile = await authDb.getProfile(id);
     if (!profile) return null;
+    openAccount(profile.id);
     const u: User = {
       id: profile.id,
       name: profile.name,
@@ -654,13 +687,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem('msika_addresses');
-    setUser(null);
-    save('user', null);
+    closeAccount();
     setIsCartOpen(false);
-    setNotifications([]);
-    setOnboardingStatus('none');
-    setSellerApplication(null);
     if (isSupabaseConfigured) authDb.signOut();
   };
 

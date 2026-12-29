@@ -58,3 +58,19 @@ test('signing in loads the account without making Supabase wait', async () => {
   expect(returned).toBeUndefined()
   await screen.findByText('Ada')
 })
+
+test("logging in as someone else never shows the last person's shop", async () => {
+  localStorage.clear()
+  const put = (k: string, v: unknown) => localStorage.setItem(`msika_${k}`, JSON.stringify(v))
+  put('dataOwner', 'someone-else')
+  put('sellerDbId', 'their-shop')
+  put('onboardingStatus', 'approved')
+  put('sellerProducts', [{ id: 'p1', name: 'Their product' }])
+  put('cart', [{ product: { id: 'p2' }, quantity: 1 }])
+  const Shop = () => { const s = useStore(); return <p>{[s.user?.name, s.sellerDbId, s.onboardingStatus, s.sellerProducts.length, s.cart.length].join('/')}</p> }
+  render(<StoreProvider><Shop /></StoreProvider>)
+  await act(async () => { m.notify!('SIGNED_IN', session) })
+  await screen.findByText('Ada//none/0/0')
+  // Signing in again as the same person keeps what is theirs
+  expect(JSON.parse(localStorage.getItem('msika_dataOwner')!)).toBe('u1')
+})

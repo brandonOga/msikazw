@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 const m = vi.hoisted(() => ({
-  store: { user: null as any, onboardingStatus: 'none', loginWithCode: vi.fn(), updateProfile: vi.fn(), submitSellerApplication: vi.fn() },
+  store: { user: null as any, onboardingStatus: 'none', logout: vi.fn(), loginWithCode: vi.fn(), updateProfile: vi.fn(), submitSellerApplication: vi.fn() },
   sendLoginCode: vi.fn(),
   fetchSellerByUserId: vi.fn(),
 }))
@@ -82,14 +82,26 @@ test('a seller answers four more questions and the shop is sent', async () => {
   expect(m.store.updateProfile).toHaveBeenCalledWith({ phone: '+263 771234567' })
 })
 
-test('a seller who already has a shop is taken to it', async () => {
+test('an email that already has a shop is told so, and can go to it or use another email', async () => {
   m.store.loginWithCode.mockResolvedValue({ error: null, isNew: false, id: 'u1', role: 'buyer' })
-  m.fetchSellerByUserId.mockResolvedValue({ id: 's1', status: 'pending' })
+  m.fetchSellerByUserId.mockResolvedValue({ id: 's1', status: 'pending', business_name: 'Tari Crafts' })
   open('/signup?role=seller')
   fill('Your name', 'Tari')
   fill('Email address', 'tari@example.test')
   click('Email me a code')
   await enterCode('123456')
+  await screen.findByText('You already have a shop')
+  screen.getByText('Tari Crafts')
+  expect(m.store.submitSellerApplication).not.toHaveBeenCalled()
+  click('Use a different email')
+  expect(m.store.logout).toHaveBeenCalled()
+  expect((screen.getByLabelText('Email address') as HTMLInputElement).value).toBe('')
+  fill('Your name', 'Tari')
+  fill('Email address', 'tari@example.test')
+  click('Email me a code')
+  await enterCode('123456')
+  await screen.findByText('You already have a shop')
+  click('Go to my shop')
   await screen.findByText('at seller-dashboard')
 })
 
