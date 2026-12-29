@@ -11,7 +11,8 @@ import {
   LayoutGrid, List, CheckCircle2,
   MoreVertical, Eye, Camera, MapPin, Phone, MessageCircle,
   Globe, Store, Star, BadgeCheck, ImageIcon, Upload, Lock,
-XCircle, MoreHorizontal, Tag, } from 'lucide-react';
+  XCircle, MoreHorizontal, Tag, Clock,
+} from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer,
@@ -753,17 +754,6 @@ export function SellerDashboard() {
     await quotationsDb.updateQuotationStatus(id, status);
   };
 
-  // Show a bottom toast once when seller lands on dashboard with pending status
-  useEffect(() => {
-    if (onboardingStatus === 'pending') {
-      toast('⏳ Application under review', {
-        description: 'Our team usually reviews within 1–2 business days. You\'ll be notified here when approved.',
-        duration: 6000,
-        position: 'bottom-center',
-      });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const [showWithdrawal, setShowWithdrawal] = useState(false);
   const [updatingOrder, setUpdatingOrder] = useState<Order | null>(null);
   const [fulfillmentOrder, setFulfillmentOrder] = useState<TrackOrderData | null>(null);
@@ -1006,11 +996,12 @@ export function SellerDashboard() {
         {/* ─ Tab content ─ */}
         <main className="by-main">
           {sellerPending && (
-            <div className="mb-5 rounded-2xl border border-[#FDE68A] bg-[#FEF9C3] p-4 text-sm text-[#92400E] flex items-start gap-3">
-              <span className="text-h4 leading-none">⏳</span>
-              <div>
-                <p className="font-semibold">Seller application under review</p>
-                <p className="mt-1 text-sm text-[#78350F]">Your store is not live yet. You can manage your profile, but product listings will only be available after approval.</p>
+            <div role="status" className="mb-5 rounded-2xl border border-[#FDE68A] bg-[#FEF9C3] p-4 text-sm text-[#92400E] flex items-start gap-3">
+              <Clock className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-semibold">Your shop is waiting for approval</p>
+                <p className="mt-1 text-[#78350F]">Msika checks every new shop, usually within 1 to 2 business days. Buyers can't see yours yet, and you can add products once it's approved. We'll email you either way.</p>
+                {tab !== 'profile' && <button type="button" onClick={() => setTab('profile')} className="mt-3 font-semibold underline underline-offset-2">Fill in your shop profile while you wait</button>}
               </div>
             </div>
           )}

@@ -17,7 +17,7 @@ import { CodeStep, TextField, cleanEmail, isEmail } from '../components/CodeStep
 //          description, address, pictures) is a checklist in their dashboard.
 // Someone already logged in starts at the shop questions.
 type Role = 'buyer' | 'seller';
-type Step = 'role' | 'you' | 'code' | 'shop' | 'contact' | 'done' | 'applied';
+type Step = 'role' | 'you' | 'code' | 'shop' | 'contact' | 'done' | 'exists';
 
 const STEPS: Record<Role, Step[]> = { buyer: ['you', 'code'], seller: ['you', 'code', 'shop', 'contact'] };
 const ZIM_CITIES = ['Harare', 'Bulawayo', 'Mutare', 'Gweru', 'Masvingo', 'Chitungwiza', 'Other'];
@@ -47,14 +47,14 @@ export function Onboarding() {
   const [params] = useSearchParams();
   const categories = useCategories();
   const { autoApproveSellers } = useSiteSettings();
-  const { user, onboardingStatus, loginWithCode, updateProfile, submitSellerApplication } = useStore();
+  const { user, onboardingStatus, logout, loginWithCode, updateProfile, submitSellerApplication } = useStore();
 
   // Fixed when the page opens: getting an account partway through mustn't renumber the steps
-  const [hadAccount] = useState(!!user);
+  const [hadAccount, setHadAccount] = useState(!!user);
   const asked = params.get('role');
   const [role, setRole] = useState<Role>(hadAccount || asked === 'seller' ? 'seller' : 'buyer');
   const [step, setStep] = useState<Step>(() => {
-    if (hadAccount) return onboardingStatus === 'pending' || onboardingStatus === 'approved' ? 'applied' : 'shop';
+    if (hadAccount) return onboardingStatus !== 'none' || user?.role === 'seller' ? 'exists' : 'shop';
     return asked === 'buyer' || asked === 'seller' ? 'you' : 'role';
   });
 
@@ -63,6 +63,7 @@ export function Onboarding() {
     return { name: '', email: '', shop: '', category: '', waCode, wa, city: ZIM_CITIES.includes(user?.location || '') ? user!.location! : '', agreed: false };
   });
   const [errors, setErrors] = useState<Errors>({});
+  const [existing, setExisting] = useState({ name: '', status: hadAccount ? onboardingStatus as string : '' });
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<Form>) => {
     setForm(f => ({ ...f, ...patch }));
@@ -122,24 +123,50 @@ export function Onboarding() {
       navigate(params.get('redirect') === 'checkout' ? '/checkout' : '/shop', { replace: true });
       return null;
     }
-    // Someone who signs up again with a shop already goes to that shop
-    if (!res.isNew && res.id && (res.role === 'seller' || await fetchSellerByUserId(res.id))) {
-      toast.success('You already have a shop, so we logged you in.');
-      navigate('/seller-dashboard', { replace: true });
+    // One shop per email: say so, rather than opening the old shop as if it were the new one
+    const shop = !res.isNew && res.id ? await fetchSellerByUserId(res.id) as { business_name?: string; status?: string } | null : null;
+    if (shop || (!res.isNew && res.role === 'seller')) {
+      setExisting({ name: shop?.business_name || '', status: shop?.status || '' });
+      goTo('exists');
       return null;
     }
     goTo('shop');
     return null;
   };
 
-  // ── Finished, or already applied ─────────────────────────────────────────
-  if (step === 'done' || step === 'applied') {
-    const open = step === 'done' ? autoApproveSellers : onboardingStatus === 'approved';
+  // ── This email already has a shop ────────────────────────────────────────
+  const useAnotherEmail = () => {
+    logout();
+    setHadAccount(false);
+    setRole('seller');
+    setForm({ name: '', email: '', shop: '', category: '', waCode: '+263', wa: '', city: '', agreed: false });
+    goTo('you');
+  };
+  if (step === 'exists') {
+    return (
+      <AuthShell title="Join the market">
+        <div className="w-14 h-14 rounded-full bg-brand-green-dark flex items-center justify-center mb-6"><Store className="w-7 h-7 text-white" aria-hidden="true" /></div>
+        <div role="status">
+          <h1 className="pg-h2 mb-3">You already have a shop</h1>
+          <p className="text-gray-600 mb-7">
+            <strong className="text-gray-900 break-words">{email || user?.email || 'Your account'}</strong> already has {existing.name ? <>the shop <strong className="text-gray-900">{existing.name}</strong></> : 'a shop'}
+            {{ pending: ', which is waiting for approval', approved: ', which is live', suspended: ', which is paused', rejected: ", which wasn't approved" }[existing.status] ?? ''}. {email ? "We logged you in and didn't make a new one. " : ''}Each email can have one shop.
+          </p>
+        </div>
+        <button onClick={() => navigate('/seller-dashboard', { replace: true })} className="pg-btn w-full">Go to my shop</button>
+        <button onClick={useAnotherEmail} className="pg-btn pg-btn-line w-full mt-3">Use a different email</button>
+      </AuthShell>
+    );
+  }
+
+  // ── Finished ─────────────────────────────────────────
+  if (step === 'done') {
+    const open = autoApproveSellers;
     return (
       <AuthShell title="Join the market">
         <div className="w-14 h-14 rounded-full bg-brand-green-dark flex items-center justify-center mb-6"><Check className="w-7 h-7 text-white" aria-hidden="true" /></div>
         <div role="status">
-          <h1 className="pg-h2 mb-3">{open ? 'Your shop is open' : step === 'done' ? "We've got your shop" : "We're checking your shop"}</h1>
+          <h1 className="pg-h2 mb-3">{open ? 'Your shop is open' : "We've got your shop"}</h1>
           <p className="text-gray-600 mb-7">
             {open ? 'Next, add your products and tell us where to send your money.'
               : "We check every new shop, usually within 1 to 2 business days, and we'll email you when yours opens. While you wait, add a logo and tell us where to send your money."}
