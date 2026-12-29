@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../supabase';
+import { loadLocalSeed } from '../localSeed';
+import { withAutoFlags } from '../productBadge';
 import { type Product, type Seller } from '../../app/data/mockData';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -8,6 +10,7 @@ interface UseProductsOptions {
   category?: string;
   sellerId?: string;   // Supabase UUID or legacy mock ID (s1, s2…)
   search?: string;
+  ids?: string[];      // only these products, including ones that have sold out
   limit?: number;
   page?: number;       // 0-based page index (used with limit for pagination)
   skip?: boolean;       // when true, don't fetch (e.g. query not ready yet)
@@ -30,6 +33,7 @@ interface UseSellersResult {
 // ── useProducts ───────────────────────────────────────────────────────────────
 
 const DEFAULT_PAGE_SIZE = 24;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export function useProducts(options: UseProductsOptions = {}): UseProductsResult {
   const [products, setProducts] = useState<Product[]>([]);
@@ -37,6 +41,8 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
   const [error, setError]       = useState<string | null>(null);
   const [hasMore, setHasMore]   = useState(false);
   const [tick, setTick]         = useState(0);
+
+  const idsKey = options.ids?.join();
 
   const refresh = () => setTick(t => t + 1);
 
@@ -52,22 +58,35 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
       setLoading(true);
       setError(null);
 
+      const pageSize = options.limit ?? DEFAULT_PAGE_SIZE;
+      const page = options.page ?? 0;
+      const from = page * pageSize;
+      const to   = from + pageSize - 1;
+
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setProducts([]); setLoading(false); }
+        const search = options.search?.toLowerCase();
+        const matches = (await loadLocalSeed()).products.filter(p =>
+          (options.ids ? options.ids.includes(p.id) : p.inStock)
+          && (!options.category || p.category === options.category)
+          && (!options.sellerId || p.sellerId === options.sellerId)
+          && (!search || p.name.toLowerCase().includes(search)));
+        if (!cancelled) {
+          setProducts(matches.slice(from, to + 1));
+          setHasMore(matches.length > to + 1);
+          setLoading(false);
+        }
         return;
       }
 
       try {
-        const pageSize = options.limit ?? DEFAULT_PAGE_SIZE;
-        const page = options.page ?? 0;
-        const from = page * pageSize;
-        const to   = from + pageSize - 1;
-
         let query = supabase
           .from('products')
           .select('*, sellers(business_name)', { count: 'exact' })
-          .eq('in_stock', true)
           .range(from, to);
+
+        // Ids saved in offline mode aren't UUIDs, and one would fail the whole query
+        if (options.ids) query = query.in('id', options.ids.filter(id => UUID.test(id)));
+        else query = query.eq('in_stock', true);
 
         if (options.category) query = query.eq('category', options.category);
         if (options.sellerId) query = query.eq('seller_id', options.sellerId);
@@ -93,7 +112,7 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
     load();
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options.category, options.search, options.sellerId, options.limit, options.page, options.skip, tick]);
+  }, [idsKey, options.category, options.search, options.sellerId, options.limit, options.page, options.skip, tick]);
 
   return { products, loading, error, hasMore, refresh };
 }
@@ -105,7 +124,7 @@ interface UseTrendingCategoriesResult {
   loading: boolean;
 }
 
-// Ranks categories by live in-stock product count — no hardcoded list.
+// Ranks categories by live in-stock product count - no hardcoded list.
 export function useTrendingCategories(limit: number = 6): UseTrendingCategoriesResult {
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,7 +136,11 @@ export function useTrendingCategories(limit: number = 6): UseTrendingCategoriesR
       setLoading(true);
 
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setCategories([]); setLoading(false); }
+        const { products } = await loadLocalSeed();
+        if (!cancelled) {
+          setCategories(rankCategories(products.filter(p => p.inStock).map(p => p.category), limit));
+          setLoading(false);
+        }
         return;
       }
 
@@ -130,16 +153,7 @@ export function useTrendingCategories(limit: number = 6): UseTrendingCategoriesR
         if (error || !data) {
           setCategories([]);
         } else {
-          const counts = data.reduce<Record<string, number>>((acc, row) => {
-            const cat = row.category as string;
-            if (cat) acc[cat] = (acc[cat] || 0) + 1;
-            return acc;
-          }, {});
-          const ranked = Object.entries(counts)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, limit)
-            .map(([name]) => name);
-          setCategories(ranked);
+          setCategories(rankCategories(data.map(row => row.category as string), limit));
         }
         setLoading(false);
       }
@@ -165,7 +179,8 @@ export function useProductById(id: string): { product: Product | null; loading: 
       setLoading(true);
 
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setProduct(null); setLoading(false); }
+        const { products } = await loadLocalSeed();
+        if (!cancelled) { setProduct(products.find(p => p.id === id) ?? null); setLoading(false); }
         return;
       }
 
@@ -201,7 +216,8 @@ export function useSellers(): UseSellersResult {
       setLoading(true);
 
       if (!isSupabaseConfigured) {
-        if (!cancelled) { setSellers([]); setLoading(false); }
+        const seed = await loadLocalSeed();
+        if (!cancelled) { setSellers([...seed.sellers].sort((a, b) => b.rating - a.rating)); setLoading(false); }
         return;
       }
 
@@ -245,9 +261,18 @@ export function useSellers(): UseSellersResult {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function dbRowToProduct(row: Record<string, unknown>): Product {
+function rankCategories(names: string[], limit: number): string[] {
+  const counts: Record<string, number> = {};
+  for (const name of names) if (name) counts[name] = (counts[name] || 0) + 1;
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([name]) => name);
+}
+
+export function dbRowToProduct(row: Record<string, unknown>): Product {
   const sellers = row.sellers as Record<string, string> | null;
-  return {
+  return withAutoFlags({
     id:             row.id as string,
     name:           row.name as string,
     description:    (row.description as string) || '',
@@ -267,7 +292,8 @@ function dbRowToProduct(row: Record<string, unknown>): Product {
     inStock:        row.in_stock !== false,
     deliveryBadge:  (row.delivery_badge as string) || 'Standard Delivery',
     paymentMethods: (row.payment_methods as string[]) || [],
-  };
+    createdAt:      row.created_at as string | undefined,
+  });
 }
 
 function dbRowToSeller(row: Record<string, unknown>): Seller {

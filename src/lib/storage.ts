@@ -48,7 +48,7 @@ export async function uploadProductImage(
 }
 
 // ── Upload a seller profile image (logo or banner) ────────────────────────────
-// userId must be the Supabase auth UID — RLS on product-images checks the first path segment
+// userId must be the Supabase auth UID - RLS on product-images checks the first path segment
 export async function uploadSellerImage(
   userId: string,
   type: 'logo' | 'banner',

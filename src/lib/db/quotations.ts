@@ -33,7 +33,10 @@ export async function fetchQuotations(userId: string): Promise<QuotationRequest[
 // Quotation requests made against this seller's products (requires the
 // "Seller can view quotations for their products" RLS policy).
 export async function fetchSellerQuotations(sellerId: string): Promise<QuotationRequest[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) {
+    const { loadLocalQuotations } = await import('../localSeed');
+    return loadLocalQuotations(sellerId);
+  }
 
   const { data, error } = await supabase
     .from('quotations')

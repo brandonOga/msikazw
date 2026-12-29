@@ -1,7 +1,7 @@
 export async function initSentry() {
   const dsn = import.meta.env.VITE_SENTRY_DSN
   if (!dsn) {
-    console.warn('Sentry DSN not configured — skipping init')
+    console.warn('Sentry DSN not configured - skipping init')
     return
   }
 
@@ -10,6 +10,6 @@ export async function initSentry() {
     Sentry.init({ dsn })
     console.log('Sentry initialized')
   } catch (err) {
-    console.warn('Sentry import failed — make sure @sentry/browser is installed', err)
+    console.warn('Sentry import failed - make sure @sentry/browser is installed', err)
   }
 }

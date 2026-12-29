@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Breadcrumbs } from '../components/Breadcrumbs';
 import {
   Package, ShieldCheck, Star, X, Loader2,
-  CheckCircle2, Truck,
+  CheckCircle2, Truck, RotateCcw,
 } from 'lucide-react';
 import { useStore, PlacedOrder, EscrowStatus } from '../context/StoreContext';
 import { useNavigate } from 'react-router';
@@ -10,6 +9,7 @@ import { toast } from 'sonner';
 import {
   MiniTracker, BuyerTrackingModal, TrackOrderData,
 } from '../components/OrderTracker';
+import { PageTitle } from '../components/page';
 
 // ─── Step label for mini display ──────────────────────────────────────────────
 const STEP_LABEL: Record<EscrowStatus, string> = {
@@ -23,13 +23,13 @@ const STEP_LABEL: Record<EscrowStatus, string> = {
 };
 
 const STEP_COLOR: Record<EscrowStatus, { text: string; bg: string }> = {
-  awaiting_payment:   { text: '#856404', bg: 'rgba(255,209,0,0.12)' },
+  awaiting_payment:   { text: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 12%, transparent)' },
   payment_confirmed:  { text: '#1e40af', bg: 'rgba(30,64,175,0.08)' },
-  funds_held:         { text: '#856404', bg: 'rgba(255,209,0,0.12)' },
+  funds_held:         { text: '#856404', bg: 'color-mix(in srgb, var(--color-brand-yellow) 12%, transparent)' },
   in_transit:         { text: '#0369a1', bg: 'rgba(3,105,161,0.08)' },
-  delivery_confirmed: { text: '#009739', bg: 'rgba(0,151,57,0.1)' },
-  released:           { text: '#009739', bg: 'rgba(0,151,57,0.1)' },
-  disputed:           { text: '#CE1126', bg: 'rgba(206,17,38,0.08)' },
+  delivery_confirmed: { text: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)' },
+  released:           { text: 'var(--color-brand-green)', bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)' },
+  disputed:           { text: 'var(--color-brand-red)', bg: 'color-mix(in srgb, var(--color-brand-red) 8%, transparent)' },
 };
 
 // ─── Rate & Review Modal ──────────────────────────────────────────────────────
@@ -70,14 +70,14 @@ function ReviewModal({ productName, onClose }: { productName: string; onClose: (
           {done ? (
             <div className="text-center py-4">
               <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 className="w-7 h-7 text-[#009739]" />
+                <CheckCircle2 className="w-7 h-7 text-brand-green" />
               </div>
               <p className="text-gray-900" style={{ fontWeight: 700 }}>Review submitted!</p>
-              <p className="text-sm text-gray-500 mt-1">Thank you for your feedback.</p>
+              <p className="text-sm text-gray-600 mt-1">Thank you for your feedback.</p>
             </div>
           ) : (
             <>
-              <p className="text-sm text-gray-500 mb-4 truncate">{productName}</p>
+              <p className="text-sm text-gray-600 mb-4 truncate">{productName}</p>
               <div className="flex gap-2 justify-center mb-5">
                 {[1, 2, 3, 4, 5].map(i => (
                   <button key={i} type="button"
@@ -86,17 +86,16 @@ function ReviewModal({ productName, onClose }: { productName: string; onClose: (
                     onClick={() => setRating(i)}
                     className="p-0 bg-transparent border-none cursor-pointer transition-transform hover:scale-110">
                     <Star className="w-9 h-9 transition-colors"
-                      fill={(hovered || rating) >= i ? '#FFD100' : 'none'}
-                      color={(hovered || rating) >= i ? '#FFD100' : '#d1d5db'} />
+                      fill={(hovered || rating) >= i ? 'var(--color-brand-yellow)' : 'none'}
+                      color={(hovered || rating) >= i ? 'var(--color-brand-yellow)' : 'var(--color-gray-300)'} />
                   </button>
                 ))}
               </div>
               <textarea value={comment} onChange={e => setComment(e.target.value)}
                 placeholder="Share your experience with other shoppers…" rows={3}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-[#009739] transition-colors bg-gray-50" />
+                className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 resize-none focus:outline-none focus:border-brand-black transition-colors bg-white" />
               <button onClick={submit} disabled={loading}
-                className="w-full mt-3 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm cursor-pointer border-none disabled:opacity-60 flex items-center justify-center gap-2 transition-colors"
-                style={{ fontWeight: 700 }}>
+                className="pg-btn w-full mt-3">
                 {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting…</> : 'Submit Review'}
               </button>
             </>
@@ -108,16 +107,18 @@ function ReviewModal({ productName, onClose }: { productName: string; onClose: (
 }
 
 // ─── Placed Order Card (from StoreContext) ────────────────────────────────────
-function PlacedOrderCard({ order }: { order: PlacedOrder }) {
+export type OrderAction = { id: string; label: string; Icon: React.ElementType; onClick: () => void; busy?: boolean };
+
+/** Everything a buyer can do with an order, shared by the order card and the dashboard table. */
+export function useOrderActions(order: PlacedOrder) {
   const { confirmDelivery, cancelOrder, reorder } = useStore();
-  const navigate = useNavigate();
   const [showTracker, setShowTracker] = useState(false);
   const [showReview, setShowReview] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
 
   const firstItem = order.items[0];
-  const sc = STEP_COLOR[order.escrowStatus] ?? STEP_COLOR.awaiting_payment;
-  const stepLabel = STEP_LABEL[order.escrowStatus] ?? 'Processing';
+  const stepLabel = order.status === 'cancelled' ? 'Cancelled' : STEP_LABEL[order.escrowStatus] ?? 'Processing';
+  const stepColor = STEP_COLOR[order.escrowStatus] ?? STEP_COLOR.awaiting_payment;
 
   const handleConfirmDelivery = async () => {
     setConfirmLoading(true);
@@ -144,7 +145,18 @@ function PlacedOrderCard({ order }: { order: PlacedOrder }) {
     paymentMethod: order.paymentMethod,
   };
 
-  return (
+  // Besides tracking, which is always there
+  const actions: OrderAction[] = [];
+  if (order.status === 'in_transit') actions.push({ id: 'confirm', label: 'Confirm delivery', Icon: CheckCircle2, onClick: handleConfirmDelivery, busy: confirmLoading });
+  if (order.status === 'delivered') {
+    actions.push({ id: 'rate', label: 'Rate order', Icon: Star, onClick: () => setShowReview(true) });
+    actions.push({ id: 'reorder', label: 'Reorder', Icon: RotateCcw, onClick: () => { reorder(order.id); toast.info('Reorder requested'); } });
+  }
+  if (order.status === 'pending' || order.status === 'confirmed') {
+    actions.push({ id: 'cancel', label: 'Cancel', Icon: X, onClick: () => { cancelOrder(order.id); toast.info('Cancellation requested'); } });
+  }
+
+  const modals = (
     <>
       {showTracker && (
         <BuyerTrackingModal
@@ -157,92 +169,62 @@ function PlacedOrderCard({ order }: { order: PlacedOrder }) {
       {showReview && firstItem && (
         <ReviewModal productName={firstItem.product.name} onClose={() => setShowReview(false)} />
       )}
+    </>
+  );
 
-      <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-        {/* Main row */}
-        <div className="px-5 py-4.5 flex items-center gap-4">
-          <div className="w-[52px] h-[52px] rounded-xl overflow-hidden bg-gray-100 shrink-0 cursor-pointer"
+  return { modals, actions, track: () => setShowTracker(true), stepLabel, stepColor };
+}
+
+export function PlacedOrderCard({ order }: { order: PlacedOrder }) {
+  const navigate = useNavigate();
+  const { modals, actions, track, stepLabel, stepColor: sc } = useOrderActions(order);
+  const firstItem = order.items[0];
+
+  return (
+    <>
+      {modals}
+      <div className="pg-card overflow-hidden">
+        <div className="p-5 flex flex-wrap sm:flex-nowrap items-center gap-4">
+          <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-100 shrink-0 cursor-pointer"
             onClick={() => firstItem && navigate(`/product/${firstItem.product.id}`)}>
             {firstItem && (
               <img src={firstItem.product.image} alt={firstItem.product.name}
                 className="w-full h-full object-cover" />
             )}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-gray-900 truncate" style={{ fontWeight: 600, fontSize: '0.92rem' }}>
+          <div className="flex-1 min-w-0 max-sm:basis-[60%]">
+            <p className="text-gray-900 sm:truncate" style={{ fontWeight: 700, fontSize: 'var(--text-base)' }}>
               {firstItem?.product.name}
               {order.items.length > 1 && (
-                <span className="text-gray-400 text-xs" style={{ fontWeight: 500 }}>
+                <span className="text-gray-600 text-sm" style={{ fontWeight: 500 }}>
                   {' '}+{order.items.length - 1} more
                 </span>
               )}
             </p>
-            <p className="text-gray-400 text-xs mt-0.5">
+            <p className="text-gray-600 text-sm mt-0.5">
               {firstItem?.product.sellerName} · {order.date}
             </p>
           </div>
-          <p className="shrink-0" style={{ fontWeight: 700, fontSize: '0.92rem', color: '#111' }}>
+          <p className="pg-num shrink-0 max-sm:mr-auto">
             ${order.total.toFixed(2)}
           </p>
-          <span className="shrink-0 px-3 py-1.5 rounded-full text-xs" style={{ background: sc.bg, color: sc.text, fontWeight: 700 }}>
+          <span className="shrink-0 px-3 py-1.5 rounded-full text-sm" style={{ background: sc.bg, color: sc.text, fontWeight: 700 }}>
             {stepLabel}
           </span>
         </div>
 
-        {/* Action bar */}
-        <div className="border-t border-[#EAEAEA] px-5 py-3 flex flex-wrap gap-2 items-center">
-          {/* Primary action: Track Order */}
-          <button onClick={() => setShowTracker(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#009739] hover:bg-[#007f30] text-white text-xs rounded-xl transition-colors border-none cursor-pointer"
-            style={{ fontWeight: 700 }}>
+        <div className="border-t border-gray-100 p-5 flex flex-wrap gap-2 items-center">
+          <button onClick={track} className="pg-btn pg-btn-sm">
             <Package className="w-3.5 h-3.5" /> Track Order
           </button>
-
-          {/* Escrow */}
-          <button onClick={() => navigate('/trust-center')}
-            className="flex items-center gap-1.5 px-3 py-2 text-[#009739] text-xs rounded-xl border cursor-pointer bg-white hover:bg-green-50 transition-colors"
-            style={{ borderColor: 'rgba(0,151,57,0.2)', fontWeight: 600 }}>
-            <ShieldCheck className="w-3.5 h-3.5" /> Escrow
+          <button onClick={() => navigate('/trust-center')} className="pg-btn pg-btn-line pg-btn-sm">
+            <ShieldCheck className="w-3.5 h-3.5" /> Buyer protection
           </button>
-
-          {/* Confirm delivery (if in transit) */}
-          {order.status === 'in_transit' && (
-            <button onClick={handleConfirmDelivery} disabled={confirmLoading}
-              className="flex items-center gap-1.5 px-3 py-2 bg-white text-[#009739] text-xs rounded-xl border cursor-pointer hover:bg-green-50 transition-colors disabled:opacity-60"
-              style={{ borderColor: 'rgba(0,151,57,0.3)', fontWeight: 600 }}>
-              {confirmLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-              Confirm Delivery
+          {actions.map(a => (
+            <button key={a.id} onClick={a.onClick} disabled={a.busy} className="pg-btn pg-btn-line pg-btn-sm">
+              {a.busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <a.Icon className="w-3.5 h-3.5" />} {a.label}
             </button>
-          )}
-
-          {/* Rate (if delivered) */}
-          {order.status === 'delivered' && (
-            <button onClick={() => setShowReview(true)}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-xl border-none cursor-pointer"
-              style={{ background: '#FFD100', color: '#111', fontWeight: 600 }}>
-              <Star className="w-3.5 h-3.5" /> Rate Order
-            </button>
-          )}
-
-          {/* Reorder */}
-          {order.status === 'delivered' && (
-            <button
-              onClick={() => { reorder(order.id); toast.info('Reorder requested'); }}
-              className="flex items-center gap-1.5 px-3 py-2 bg-white text-[#009739] text-xs rounded-xl border border-[#009739] cursor-pointer hover:bg-green-50 transition-colors"
-              style={{ fontWeight: 600 }}>
-              Reorder
-            </button>
-          )}
-
-          {/* Cancel */}
-          {(order.status === 'pending' || order.status === 'confirmed') && (
-            <button
-              onClick={() => { cancelOrder(order.id); toast.info('Cancellation requested'); }}
-              className="flex items-center gap-1.5 px-3 py-2 bg-white text-red-500 text-xs rounded-xl border border-red-100 cursor-pointer hover:bg-red-50 transition-colors"
-              style={{ fontWeight: 600 }}>
-              Cancel
-            </button>
-          )}
+          ))}
         </div>
       </div>
     </>
@@ -291,7 +273,7 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
         <ReviewModal productName={order.productName} onClose={() => setShowReview(false)} />
       )}
 
-      <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+      <div className="pg-card overflow-hidden">
         <div className="p-5">
           <div className="flex items-start gap-3.5">
             {/* Image */}
@@ -304,14 +286,14 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-gray-900 truncate" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                  <p className="text-gray-900 truncate" style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>
                     {order.productName}
                   </p>
-                  <p className="text-gray-400 text-xs mt-0.5">
+                  <p className="text-gray-600 text-sm mt-0.5">
                     {order.sellerName} · Qty {order.quantity} · {order.date}
                   </p>
                 </div>
-                <p style={{ fontWeight: 900, fontSize: '1rem', color: '#009739', flexShrink: 0 }}>
+                <p style={{ fontWeight: 900, fontSize: 'var(--text-base)', color: 'var(--color-brand-green)', flexShrink: 0 }}>
                   ${(order.price * order.quantity).toFixed(2)}
                 </p>
               </div>
@@ -320,11 +302,11 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
               <div className="mt-3">
                 <MiniTracker escrowStatus={escrowStatus} />
                 <div className="flex items-center justify-between mt-1.5">
-                  <span className="px-2 py-0.5 rounded-full text-xs" style={{ background: sc.bg, color: sc.text, fontWeight: 700 }}>
+                  <span className="px-2 py-0.5 rounded-full text-sm" style={{ background: sc.bg, color: sc.text, fontWeight: 700 }}>
                     {stepLabel}
                   </span>
                   {order.trackingNumber && (
-                    <span className="flex items-center gap-1 text-xs text-blue-600 font-mono" style={{ fontWeight: 500 }}>
+                    <span className="flex items-center gap-1 text-sm text-blue-600 font-mono" style={{ fontWeight: 500 }}>
                       <Truck className="w-3 h-3" /> {order.trackingNumber}
                     </span>
                   )}
@@ -335,23 +317,20 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
         </div>
 
         {/* Action bar */}
-        <div className="border-t border-[#EAEAEA] px-5 py-3 flex flex-wrap gap-2 items-center">
+        <div className="border-t border-gray-100 p-5 flex flex-wrap gap-2 items-center">
           <button onClick={() => setShowTracker(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#009739] hover:bg-[#007f30] text-white text-xs rounded-xl transition-colors border-none cursor-pointer"
-            style={{ fontWeight: 700 }}>
+            className="pg-btn pg-btn-sm">
             <Package className="w-3.5 h-3.5" /> Track Order
           </button>
 
           <button onClick={() => navigate('/trust-center')}
-            className="flex items-center gap-1.5 px-3 py-2 text-[#009739] text-xs rounded-xl border cursor-pointer bg-white hover:bg-green-50 transition-colors"
-            style={{ borderColor: 'rgba(0,151,57,0.2)', fontWeight: 600 }}>
-            <ShieldCheck className="w-3.5 h-3.5" /> Escrow
+            className="pg-btn pg-btn-line pg-btn-sm">
+            <ShieldCheck className="w-3.5 h-3.5" /> Buyer protection
           </button>
 
           {(escrowStatus === 'delivery_confirmed' || escrowStatus === 'released') && (
             <button onClick={() => setShowReview(true)}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-xl border-none cursor-pointer"
-              style={{ background: '#FFD100', color: '#111', fontWeight: 600 }}>
+              className="pg-btn pg-btn-line pg-btn-sm">
               <Star className="w-3.5 h-3.5" /> Rate Order
             </button>
           )}
@@ -365,17 +344,16 @@ function MockOrderCard({ order }: { order: { id: string; productName: string; pr
 function EmptyState({ tab }: { tab: string }) {
   const navigate = useNavigate();
   return (
-    <div className="bg-white border border-[#EAEAEA] rounded-2xl p-16 text-center" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+    <div className="pg-card p-16 text-center">
       <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-4">
         <Package className="w-8 h-8 text-gray-200" />
       </div>
-      <h3 className="text-gray-900 mb-2" style={{ fontWeight: 700, fontSize: '1rem' }}>No orders here</h3>
-      <p className="text-sm text-gray-400 mb-5 max-w-xs mx-auto">
+      <h3 className="pg-h3 mb-2">No orders here</h3>
+      <p className="text-sm text-gray-600 mb-5 max-w-xs mx-auto">
         {tab === 'active' ? 'No active orders right now.' : 'Your completed orders will show here.'}
       </p>
       <button onClick={() => navigate('/shop')}
-        className="px-5 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors"
-        style={{ fontWeight: 600 }}>
+        className="pg-btn">
         Browse products
       </button>
     </div>
@@ -389,14 +367,10 @@ export function Orders() {
   const isEmpty = allPlaced.length === 0;
 
   return (
-    <div className="bg-white min-h-screen">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
-
-        <Breadcrumbs className="mb-6" crumbs={[{ label: 'My Orders' }]} />
-
-        <h1 className="text-gray-900" style={{ fontWeight: 900, fontSize: '1.6rem' }}>My orders</h1>
-        <p className="text-sm text-gray-400 mt-1.5 mb-6">Track purchases from sellers across Zimbabwe.</p>
-
+    <div className="pg min-h-screen">
+      <PageTitle crumbs={[{ label: 'My orders' }]} title="My orders" sub="Follow everything you've bought, from payment to delivery." />
+      <div className="pg-wrap pb-24">
+        <div className="max-w-4xl">
         {isEmpty ? (
           <EmptyState tab="all" />
         ) : (
@@ -406,6 +380,7 @@ export function Orders() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

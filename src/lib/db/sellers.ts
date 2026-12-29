@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
 import type { Seller } from '../../app/data/mockData';
 import type { SellerApplication } from '../../app/context/StoreContext';
+import { changeLocalShop, loadLocalShop } from '../localSeed';
 
 export async function fetchSellers(): Promise<Seller[]> {
   if (!isSupabaseConfigured) return [];
@@ -16,7 +17,7 @@ export async function fetchSellers(): Promise<Seller[]> {
 }
 
 export async function fetchSellerById(id: string): Promise<Seller | null> {
-  if (!isSupabaseConfigured) return null;
+  if (!isSupabaseConfigured) return (await loadLocalShop(id)).shop;
 
   const { data, error } = await supabase
     .from('sellers')
@@ -51,39 +52,51 @@ export async function submitSellerApplication(
 
   const referenceNumber = `MSK-S${Date.now().toString().slice(-6)}`;
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('sellers')
     .insert({
       user_id: userId,
       business_name: app.businessName,
-      business_type: app.businessType,
       category: app.category,
-      description: app.description,
+      description: app.description || null,
       whatsapp: app.whatsapp,
       city: app.city,
-      address: app.address,
       reference_no: referenceNumber,
-      ecocash_phone: app.phone,
       logo_url: app.logoUrl ?? null,
       banner_url: app.bannerUrl ?? null,
-      bank_name: app.bankName ?? null,
-      bank_account: app.bankAccount ?? null,
-    })
-    .select()
-    .single();
+    });
 
   if (error) { console.error('[sellers] submitApplication:', error); return null; }
-
-  if (app.documents.length > 0) {
-    const docs = app.documents.map(name => ({ seller_id: data.id, name, url: '' }));
-    await supabase.from('seller_documents').insert(docs);
-  }
 
   return { referenceNumber };
 }
 
+/** Only the owner and admins can read these. Everything in `sellers` is public once a shop is approved. */
+export interface SellerPrivate { payoutPhone: string; bankName: string; bankAccount: string; address: string }
+
+/** Null means they couldn't be loaded, which is not the same as empty. */
+export async function fetchSellerPrivate(sellerId: string): Promise<SellerPrivate | null> {
+  if (!isSupabaseConfigured) return (await loadLocalShop(sellerId)).private;
+  const { data, error } = await supabase.from('seller_private').select('ecocash_phone, bank_name, bank_account, address').eq('seller_id', sellerId).maybeSingle();
+  if (error) { console.error('[sellers] fetchSellerPrivate:', error); return null; }
+  return { payoutPhone: data?.ecocash_phone || '', bankName: data?.bank_name || '', bankAccount: data?.bank_account || '', address: data?.address || '' };
+}
+
+export async function saveSellerPrivate(sellerId: string, p: SellerPrivate): Promise<boolean> {
+  if (!isSupabaseConfigured) { changeLocalShop(sellerId, { private: p }); return true; }
+  const { error } = await supabase.from('seller_private').upsert({
+    seller_id: sellerId, ecocash_phone: p.payoutPhone, bank_name: p.bankName, bank_account: p.bankAccount, address: p.address, updated_at: new Date().toISOString(),
+  });
+  if (error) console.error('[sellers] saveSellerPrivate:', error);
+  return !error;
+}
+
 export async function updateSeller(sellerId: string, updates: Partial<Seller>) {
-  if (!isSupabaseConfigured) return null;
+  if (!isSupabaseConfigured) {
+    if (!(await loadLocalShop(sellerId)).shop) return null;
+    changeLocalShop(sellerId, { shop: updates });
+    return (await loadLocalShop(sellerId)).shop;
+  }
 
   const { data, error } = await supabase
     .from('sellers')

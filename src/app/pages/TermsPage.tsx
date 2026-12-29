@@ -1,22 +1,20 @@
 import React from 'react';
-import { Link } from 'react-router';
+import { PageTitle } from '../components/page';
+import { feeLabel, useSiteSettings } from '../../lib/siteSettings';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="mb-8">
-    <h2 className="text-gray-900 mb-3" style={{ fontWeight: 700, fontSize: '1.05rem' }}>{title}</h2>
-    <div className="text-sm text-gray-600 leading-relaxed space-y-2">{children}</div>
+  <section className="mb-12">
+    <h2 className="pg-h3 mb-3">{title}</h2>
+    <div className="text-gray-700 leading-relaxed space-y-3 max-w-3xl">{children}</div>
   </section>
 );
 
-export const TermsPage = () => (
-  <div className="bg-white min-h-screen">
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-      <div className="mb-8">
-        <Link to="/" className="text-xs text-[#009739] hover:underline">← Home</Link>
-        <h1 className="text-3xl text-gray-900 mt-4 mb-2" style={{ fontWeight: 900 }}>Terms of Service</h1>
-        <p className="text-sm text-gray-400">Last updated: June 2026</p>
-      </div>
-
+export const TermsPage = () => {
+  const { platformFeePct, autoReleaseDays } = useSiteSettings();
+  return (
+  <div className="pg">
+    <PageTitle crumbs={[{ label: 'Terms of service' }]} title="Terms of service" sub="Last updated: June 2026" />
+    <div className="pg-wrap pb-24 max-w-5xl">
       <Section title="1. Acceptance of Terms">
         <p>By accessing or using Msika ("the Platform"), you agree to be bound by these Terms of Service. If you do not agree, please do not use the Platform.</p>
       </Section>
@@ -32,11 +30,11 @@ export const TermsPage = () => (
 
       <Section title="4. Seller Obligations">
         <p>Sellers must ensure that listings are accurate, products are as described, and orders are fulfilled in a timely manner. Sellers are responsible for the accuracy of product information, pricing, and availability.</p>
-        <p>Msika charges a 2% platform fee on each completed transaction, deducted before payout.</p>
+        <p>Msika charges a {feeLabel(platformFeePct)} platform fee on each completed transaction, deducted before payout.</p>
       </Section>
 
       <Section title="5. Buyer Obligations">
-        <p>Buyers must provide accurate delivery information and confirm receipt of orders within the agreed timeframe. Failure to confirm delivery may result in automatic release of escrow funds to the seller after 7 days.</p>
+        <p>Buyers must provide accurate delivery information and confirm receipt of orders within the agreed timeframe. Failure to confirm delivery may result in automatic release of escrow funds to the seller {autoReleaseDays} days after dispatch.</p>
       </Section>
 
       <Section title="6. Escrow & Payments">
@@ -61,8 +59,9 @@ export const TermsPage = () => (
       </Section>
 
       <Section title="11. Contact">
-        <p>For questions about these terms, contact us at <a href="mailto:legal@msika.co.zw" className="text-[#009739]">legal@msika.co.zw</a>.</p>
+        <p>For questions about these terms, contact us at <a href="mailto:legal@msika.co.zw" className="text-brand-green">legal@msika.co.zw</a>.</p>
       </Section>
     </div>
   </div>
-);
+  );
+};

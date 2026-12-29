@@ -21,7 +21,10 @@ export interface SellerOrderItem {
 }
 
 export async function fetchSellerOrders(sellerId: string): Promise<SellerOrderItem[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) {
+    const { loadLocalSellerOrders } = await import('../localSeed');
+    return loadLocalSellerOrders(sellerId);
+  }
 
   const { data, error } = await supabase
     .from('order_items')
@@ -131,6 +134,15 @@ export async function updateOrderStatus(
     .eq('id', orderId);
 
   if (error) console.error('[orders] updateOrderStatus:', error);
+}
+
+/** A seller accepts a paid order or marks it sent. Returns why not, or null. */
+export async function sellerSetOrderStatus(orderId: string, status: string): Promise<string | null> {
+  if (!isSupabaseConfigured) return null;
+  const { error } = await supabase.rpc('seller_set_order_status', { p_order: orderId, p_status: status });
+  if (!error) return null;
+  console.error('[orders] sellerSetOrderStatus:', error);
+  return /not next|not found/i.test(error.message) ? error.message : 'Please try again.';
 }
 
 // ── Disputes ─────────────────────────────────────────────────────────────────

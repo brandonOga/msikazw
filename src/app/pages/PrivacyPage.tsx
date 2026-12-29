@@ -1,22 +1,17 @@
 import React from 'react';
-import { Link } from 'react-router';
+import { PageTitle } from '../components/page';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="mb-8">
-    <h2 className="text-gray-900 mb-3" style={{ fontWeight: 700, fontSize: '1.05rem' }}>{title}</h2>
-    <div className="text-sm text-gray-600 leading-relaxed space-y-2">{children}</div>
+  <section className="mb-12">
+    <h2 className="pg-h3 mb-3">{title}</h2>
+    <div className="text-gray-700 leading-relaxed space-y-3 max-w-3xl">{children}</div>
   </section>
 );
 
 export const PrivacyPage = () => (
-  <div className="bg-white min-h-screen">
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-      <div className="mb-8">
-        <Link to="/" className="text-xs text-[#009739] hover:underline">← Home</Link>
-        <h1 className="text-3xl text-gray-900 mt-4 mb-2" style={{ fontWeight: 900 }}>Privacy Policy</h1>
-        <p className="text-sm text-gray-400">Last updated: June 2026</p>
-      </div>
-
+  <div className="pg">
+    <PageTitle crumbs={[{ label: 'Privacy policy' }]} title="Privacy policy" sub="Last updated: June 2026" />
+    <div className="pg-wrap pb-24 max-w-5xl">
       <Section title="1. Information We Collect">
         <p><strong>Account information:</strong> name, email address, phone number, and location when you register.</p>
         <p><strong>Transaction data:</strong> orders, payments, delivery details, and dispute history.</p>
@@ -47,7 +42,7 @@ export const PrivacyPage = () => (
       </Section>
 
       <Section title="7. Your Rights">
-        <p>You have the right to access, correct, or delete your personal data. To exercise these rights, log in to your account settings or contact us at <a href="mailto:privacy@msika.co.zw" className="text-[#009739]">privacy@msika.co.zw</a>.</p>
+        <p>You have the right to access, correct, or delete your personal data. To exercise these rights, log in to your account settings or contact us at <a href="mailto:privacy@msika.co.zw" className="text-brand-green">privacy@msika.co.zw</a>.</p>
       </Section>
 
       <Section title="8. Changes to This Policy">
@@ -55,7 +50,7 @@ export const PrivacyPage = () => (
       </Section>
 
       <Section title="9. Contact">
-        <p>Questions? Email <a href="mailto:privacy@msika.co.zw" className="text-[#009739]">privacy@msika.co.zw</a>.</p>
+        <p>Questions? Email <a href="mailto:privacy@msika.co.zw" className="text-brand-green">privacy@msika.co.zw</a>.</p>
       </Section>
     </div>
   </div>

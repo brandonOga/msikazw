@@ -1,21 +1,22 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { SearchField } from '../components/page';
 import { useStore } from '../context/StoreContext';
 import {
   LayoutDashboard, Package, ShoppingBag, Wallet, TrendingUp,
-  UserCircle, Plus, Edit2, Search, Bell, ChevronRight,
+  UserCircle, Plus, Edit2, Bell, ChevronRight,
   ArrowUpRight, Zap, Check, ShieldCheck, X, RefreshCw, Loader2,
-  Trash2, Truck, DollarSign, Menu,
+  Trash2, Truck, DollarSign,
   AlertCircle, ArrowRight, ExternalLink,
   LayoutGrid, List, CheckCircle2,
   MoreVertical, Eye, Camera, MapPin, Phone, MessageCircle,
-  Globe, Store, Star, BadgeCheck, ImageIcon, Upload,
-} from 'lucide-react';
+  Globe, Store, Star, BadgeCheck, ImageIcon, Upload, Lock,
+XCircle, MoreHorizontal, Tag, } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { categories } from '../data/mockData';
+import { useCategories } from '../../lib/categories';
 import { Product } from '../data/mockData';
 import { EscrowStatus, QuotationRequest } from '../context/StoreContext';
 import { toast } from 'sonner';
@@ -25,9 +26,15 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { fetchSellerOrders, type SellerOrderItem } from '../../lib/db/orders';
 import * as ordersDb from '../../lib/db/orders';
 import * as quotationsDb from '../../lib/db/quotations';
-import { fetchSellerById, updateSeller } from '../../lib/db/sellers';
-import { SELLER_HEADER_H } from '../DashboardLayout';
-import { AFRICAN_CODES } from '../components/PhoneInput';
+import { fetchSellerById, fetchSellerPrivate, saveSellerPrivate, updateSeller } from '../../lib/db/sellers';
+import { AccountBar, SideProfile } from '../components/BuyerBar';
+import { MsikaLogo } from '../components/MsikaLogo';
+import '../../styles/admin.css';
+import '../../styles/buyer.css';
+import { StatCards } from '../components/StatCards';
+import { PageHead } from '../components/PageHead';
+import { Pill } from './admin/ui';
+import { AFRICAN_CODES, joinPhone, splitPhone } from '../components/PhoneInput';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Tab = 'overview' | 'products' | 'orders' | 'payments' | 'analytics' | 'profile' | 'notifications' | 'quotations';
@@ -35,12 +42,12 @@ type Order = SellerOrderItem;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const ESCROW_META: Record<string, { bg: string; text: string; label: string; step: number }> = {
-  awaiting_payment:  { bg: '#FFF3CD', text: '#856404', label: 'Awaiting Payment', step: 0 },
+  awaiting_payment:  { bg: '#FFF3CD', text: 'var(--color-brand-black)', label: 'Awaiting Payment', step: 0 },
   payment_confirmed: { bg: '#CCE5FF', text: '#004085', label: 'Payment Confirmed', step: 1 },
-  funds_held:        { bg: 'rgba(255,209,0,0.15)', text: '#856404', label: 'Pack & Ship', step: 2 },
+  funds_held:        { bg: 'color-mix(in srgb, var(--color-brand-yellow) 15%, transparent)', text: 'var(--color-brand-black)', label: 'Pack & Ship', step: 2 },
   in_transit:        { bg: '#CCE5FF', text: '#004085', label: 'In Transit', step: 3 },
-  delivery_confirmed:{ bg: 'rgba(0,151,57,0.12)', text: '#009739', label: 'Delivered', step: 4 },
-  released:          { bg: 'rgba(0,151,57,0.15)', text: '#007f30', label: 'Paid Out', step: 5 },
+  delivery_confirmed:{ bg: 'color-mix(in srgb, var(--color-brand-green) 12%, transparent)', text: 'var(--color-brand-green)', label: 'Delivered', step: 4 },
+  released:          { bg: 'color-mix(in srgb, var(--color-brand-green) 15%, transparent)', text: 'var(--color-brand-green-dark)', label: 'Paid Out', step: 5 },
   disputed:          { bg: '#F8D7DA', text: '#842029', label: 'Disputed', step: -1 },
 };
 
@@ -57,7 +64,7 @@ function StatusBadge({ status }: { status: string }) {
   const m = ESCROW_META[status] ?? ESCROW_META.awaiting_payment;
   return (
     <span className="inline-flex items-center px-2.5 py-1 rounded-full whitespace-nowrap"
-      style={{ background: m.bg, color: m.text, fontSize: '0.68rem', fontWeight: 700 }}>
+      style={{ background: m.bg, color: m.text, fontSize: 'var(--text-xs)', fontWeight: 700 }}>
       {m.label}
     </span>
   );
@@ -81,19 +88,19 @@ function MediaUploader({
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
       className="rounded-xl border-2 border-dashed transition-colors overflow-hidden"
-      style={{ borderColor: dragOver ? '#009739' : '#D1D5DB', background: dragOver ? 'rgba(0,151,57,0.03)' : '#FAFAFA' }}
+      style={{ borderColor: dragOver ? 'var(--color-brand-green)' : 'var(--color-gray-300)', background: dragOver ? 'color-mix(in srgb, var(--color-brand-green) 3%, transparent)' : '#FAFAFA' }}
     >
       {images.length === 0 ? (
         <label className="flex flex-col items-center justify-center gap-3 py-10 cursor-pointer">
           <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-            {galleryUploading ? <Loader2 className="w-6 h-6 text-[#009739] animate-spin" /> : <ImageIcon className="w-6 h-6 text-gray-400" />}
+            {galleryUploading ? <Loader2 className="w-6 h-6 text-brand-green animate-spin" /> : <ImageIcon className="w-6 h-6 text-gray-500" />}
           </div>
           <div className="text-center">
             <p className="text-sm font-semibold text-gray-700">{galleryUploading ? 'Uploading…' : 'Add media'}</p>
-            <p className="text-xs text-gray-400 mt-0.5">or drop files to upload</p>
+            <p className="text-xs text-gray-600 mt-0.5">or drop files to upload</p>
           </div>
           {!galleryUploading && (
-            <span className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:border-[#009739] hover:text-[#009739] transition-colors">
+            <span className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:border-brand-green hover:text-brand-green transition-colors">
               Add files
             </span>
           )}
@@ -105,7 +112,7 @@ function MediaUploader({
             {images.map((url, idx) => (
               <div key={idx} className="relative rounded-lg overflow-hidden bg-gray-100 group" style={{ aspectRatio: '1' }}>
                 <img src={url} alt="" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-                {idx === 0 && <span className="absolute top-1 left-1 bg-gray-900/70 text-white rounded px-1.5 py-0.5 text-[9px] font-bold leading-none">Featured</span>}
+                {idx === 0 && <span className="absolute top-1 left-1 bg-gray-900/70 text-white rounded px-1.5 py-0.5 text-xs font-bold leading-none">Featured</span>}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center gap-1.5 opacity-0 group-hover:opacity-100">
                   {idx > 0 && <button type="button" onClick={() => moveImage(idx, idx - 1)} className="w-6 h-6 rounded-full bg-white/90 text-gray-700 flex items-center justify-center border-none text-xs font-bold">‹</button>}
                   <button type="button" onClick={() => removeGalleryImage(idx)} className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center border-none"><X className="w-3 h-3" /></button>
@@ -115,11 +122,11 @@ function MediaUploader({
             ))}
           </div>
           {images.length < 8 ? (
-            <label className="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-dashed border-gray-300 text-xs font-semibold text-gray-500 hover:border-[#009739] hover:text-[#009739] cursor-pointer transition-colors bg-white">
+            <label className="pg-btn pg-btn-line pg-btn-sm w-full">
               {galleryUploading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />Uploading…</> : <><Upload className="w-3.5 h-3.5" />Add more</>}
               <input type="file" accept="image/*" multiple className="hidden" onChange={handleGalleryUpload} disabled={galleryUploading} />
             </label>
-          ) : <p className="text-xs text-gray-400 text-center">Maximum 8 images reached</p>}
+          ) : <p className="text-xs text-gray-600 text-center">Maximum 8 images reached</p>}
         </div>
       )}
     </div>
@@ -133,7 +140,7 @@ function Toggle({ checked, label, onToggle }: { checked: boolean; label: string;
       onClick={onToggle}
     >
       <span className="text-sm text-gray-700">{label}</span>
-      <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: checked ? '#009739' : '#d1d5db' }}>
+      <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: checked ? 'var(--color-brand-green)' : 'var(--color-gray-300)' }}>
         <div className="w-4 h-4 rounded-full bg-white absolute top-0.5 shadow-sm transition-all duration-200" style={{ left: checked ? '22px' : '2px' }} />
       </div>
     </div>
@@ -143,6 +150,7 @@ function Toggle({ checked, label, onToggle }: { checked: boolean; label: string;
 function ProductModal({ product, onSave, onClose, userId }: {
   product?: Product; onSave: (d: Omit<Product, 'id'>) => void; onClose: () => void; userId?: string;
 }) {
+  const categories = useCategories();
   const isEdit = !!product;
   const [form, setForm] = useState({
     name: product?.name || '', description: product?.description || '',
@@ -152,7 +160,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
     deliveryBadge: product?.deliveryBadge || 'Same-Day Delivery',
     paymentMethods: product?.paymentMethods || ['EcoCash'],
     sellerId: '', sellerName: '',
-    rating: product?.rating || 4.5, reviewCount: product?.reviewCount || 0,
+    rating: product?.rating || 0, reviewCount: product?.reviewCount || 0,
     reviews: product?.reviews || [], images: product?.images || [],
     tags: product?.tags?.join(', ') || '',
   });
@@ -240,13 +248,13 @@ function ProductModal({ product, onSave, onClose, userId }: {
 
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200 rounded-t-2xl shrink-0">
-          <h2 className="text-base font-bold text-gray-900">{isEdit ? 'Edit product' : 'Add product'}</h2>
+          <h2 className="pg-h3">{isEdit ? 'Edit product' : 'Add product'}</h2>
           <div className="flex items-center gap-2">
-            <button onClick={onClose} className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-gray-600 bg-white hover:bg-gray-50 transition-colors cursor-pointer">
+            <button onClick={onClose} className="pg-btn pg-btn-line pg-btn-sm">
               Discard
             </button>
             <button onClick={handleSave} disabled={saving}
-              className="px-4 py-2 rounded-lg bg-[#009739] hover:bg-[#007f30] text-white text-sm font-bold cursor-pointer border-none disabled:opacity-60 flex items-center gap-2 transition-colors">
+              className="pg-btn pg-btn-sm">
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {saving ? 'Saving…' : isEdit ? 'Save' : 'Save'}
             </button>
@@ -261,7 +269,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
             <div className="space-y-4">
 
               {/* Title & Description */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+              <div className="pg-card p-5 space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                     Title<span className="text-red-500 ml-0.5">*</span>
@@ -271,7 +279,7 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     value={form.name}
                     onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setErrors(er => ({ ...er, name: '' })); }}
                     placeholder="e.g. Wireless Earbuds Pro"
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] transition-colors bg-white ${errors.name ? 'border-red-400' : 'border-gray-200'}`}
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green transition-colors bg-white ${errors.name ? 'border-red-400' : 'border-gray-200'}`}
                   />
                   {errors.name && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.name}</p>}
                 </div>
@@ -284,38 +292,38 @@ function ProductModal({ product, onSave, onClose, userId }: {
                     onChange={e => { setForm(f => ({ ...f, description: e.target.value })); setErrors(er => ({ ...er, description: '' })); }}
                     placeholder="Describe your product…"
                     rows={4}
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-200'}`}
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green bg-white resize-none transition-colors ${errors.description ? 'border-red-400' : 'border-gray-200'}`}
                   />
                   {errors.description && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.description}</p>}
                 </div>
               </div>
 
               {/* Media */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
+              <div className="pg-card p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-semibold text-gray-900">Media</h3>
-                  {form.images.length > 0 && <span className="text-xs text-gray-400">{form.images.length}/8 · first is featured</span>}
+                  <h3 className="pg-h3">Media</h3>
+                  {form.images.length > 0 && <span className="text-xs text-gray-600">{form.images.length}/8 · first is featured</span>}
                 </div>
                 <MediaUploader
                   images={form.images} dragOver={dragOver} setDragOver={setDragOver} handleDrop={handleDrop}
                   galleryUploading={galleryUploading} handleGalleryUpload={handleGalleryUpload}
                   removeGalleryImage={removeGalleryImage} moveImage={moveImage}
                 />
-                <p className="text-xs text-gray-400 mt-2">JPG, PNG, WebP · Max 5 MB each</p>
+                <p className="text-xs text-gray-600 mt-2">JPG, PNG, WebP · Max 5 MB each</p>
               </div>
 
               {/* Pricing */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 className="text-sm font-semibold text-gray-900 mb-4">Pricing</h3>
+              <div className="pg-card p-5">
+                <h3 className="pg-h3 mb-4">Pricing</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5">Price (USD)<span className="text-red-500 ml-0.5">*</span></label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-600">$</span>
                       <input type="number" value={form.price} min="0" step="0.01"
                         onChange={e => { setForm(f => ({ ...f, price: e.target.value })); setErrors(er => ({ ...er, price: '' })); }}
                         placeholder="0.00"
-                        className={`w-full pl-7 pr-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-200'}`}
+                        className={`w-full pl-7 pr-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green bg-white transition-colors ${errors.price ? 'border-red-400' : 'border-gray-200'}`}
                       />
                     </div>
                     {errors.price && <p className="text-xs text-red-500 mt-1">{errors.price}</p>}
@@ -323,25 +331,25 @@ function ProductModal({ product, onSave, onClose, userId }: {
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5">Compare-at price</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-600">$</span>
                       <input type="number" value={form.originalPrice} min="0" step="0.01"
                         onChange={e => setForm(f => ({ ...f, originalPrice: e.target.value }))}
                         placeholder="0.00"
-                        className="w-full pl-7 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white transition-colors"
+                        className="w-full pl-7 pr-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                       />
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">Shows a strikethrough original price</p>
+                    <p className="text-xs text-gray-600 mt-1">Shows a strikethrough original price</p>
                   </div>
                 </div>
               </div>
 
               {/* Shipping */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 className="text-sm font-semibold text-gray-900 mb-4">Shipping</h3>
+              <div className="pg-card p-5">
+                <h3 className="pg-h3 mb-4">Shipping</h3>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery option</label>
                   <select value={form.deliveryBadge} onChange={e => setForm(f => ({ ...f, deliveryBadge: e.target.value }))}
-                    className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white">
+                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white">
                     {['Same-Day Delivery', 'Free Delivery', 'Home Delivery', 'Standard Delivery'].map(d => <option key={d}>{d}</option>)}
                   </select>
                 </div>
@@ -352,34 +360,34 @@ function ProductModal({ product, onSave, onClose, userId }: {
             <div className="space-y-4">
 
               {/* Status */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Status</h3>
+              <div className="pg-card p-4">
+                <h3 className="pg-h3 mb-3">Status</h3>
                 <div>
                   <div
                     className="flex items-center gap-2 cursor-pointer"
                     onClick={() => setForm(f => ({ ...f, inStock: !f.inStock }))}
                   >
-                    <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: form.inStock ? '#009739' : '#d1d5db' }}>
+                    <div className="w-10 h-5 rounded-full transition-colors relative shrink-0" style={{ background: form.inStock ? 'var(--color-brand-green)' : 'var(--color-gray-300)' }}>
                       <div className="w-4 h-4 rounded-full bg-white absolute top-0.5 shadow-sm transition-all duration-200" style={{ left: form.inStock ? '22px' : '2px' }} />
                     </div>
-                    <span className="text-sm font-medium" style={{ color: form.inStock ? '#009739' : '#6b7280' }}>
+                    <span className="text-sm font-medium" style={{ color: form.inStock ? '#fff' : 'var(--color-gray-600)' }}>
                       {form.inStock ? 'Active' : 'Draft'}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-1.5 ml-12">
+                  <p className="text-xs text-gray-600 mt-1.5 ml-12">
                     {form.inStock ? 'Visible to customers' : 'Hidden from store'}
                   </p>
                 </div>
               </div>
 
               {/* Organization */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Organization</h3>
+              <div className="pg-card p-4 space-y-3">
+                <h3 className="pg-h3">Organization</h3>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Category<span className="text-red-500 ml-0.5">*</span></label>
                   <select value={form.category}
                     onChange={e => { setForm(f => ({ ...f, category: e.target.value })); setErrors(er => ({ ...er, category: '' })); }}
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white ${errors.category ? 'border-red-400' : 'border-gray-200'}`}>
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:border-brand-green bg-white ${errors.category ? 'border-red-400' : 'border-gray-200'}`}>
                     <option value="">Select category…</option>
                     {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                   </select>
@@ -390,21 +398,16 @@ function ProductModal({ product, onSave, onClose, userId }: {
                   <input type="text" value={form.tags}
                     onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
                     placeholder="wireless, electronics…"
-                    className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#009739] bg-white transition-colors"
+                    className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white transition-colors"
                   />
-                  <p className="text-xs text-gray-400 mt-1">Comma-separated</p>
+                  <p className="text-xs text-gray-600 mt-1">Comma-separated</p>
                 </div>
               </div>
 
               {/* Product badges */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Badges</h3>
-                <p className="text-xs text-gray-400 mb-3">Shown on product cards and the product page</p>
-                <Toggle checked={form.isNew} label="New arrival" onToggle={() => setForm(f => ({ ...f, isNew: !f.isNew }))} />
-                <Toggle checked={form.isDeal} label="Hot deal" onToggle={() => setForm(f => ({ ...f, isDeal: !f.isDeal }))} />
-                <div className="pt-2">
-                  <p className="text-xs text-gray-400">For Best Seller or Trending, add the tag <span className="font-mono bg-gray-100 px-1 rounded">bestseller</span> or <span className="font-mono bg-gray-100 px-1 rounded">trending</span></p>
-                </div>
+              <div className="pg-card p-4">
+                <h3 className="pg-h3 mb-1">Badges</h3>
+                <p className="text-xs text-gray-600">Added automatically. New products show "New" for 30 days, an original price above the price shows the discount, and reviews earn Trending, Best seller and Top rated.</p>
               </div>
 
             </div>
@@ -424,7 +427,7 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
 
   const STEPS = [
     { value: 'awaiting_payment', label: 'Awaiting Payment', sub: 'Buyer has not paid yet' },
-    { value: 'payment_confirmed', label: 'Payment Confirmed', sub: 'Funds received in escrow — prepare order' },
+    { value: 'payment_confirmed', label: 'Payment Confirmed', sub: 'Funds received in escrow. Prepare the order' },
     { value: 'funds_held', label: 'Pack & Ship', sub: 'Order is packed, ready for dispatch' },
     { value: 'in_transit', label: 'In Transit / Dispatched', sub: 'Shipped via DHL or InDrive' },
     { value: 'delivery_confirmed', label: 'Delivered', sub: 'Buyer confirmed receipt' },
@@ -444,10 +447,10 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.55)' }}>
       <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#EAEAEA]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
           <div>
-            <p className="text-gray-900" style={{ fontWeight: 700 }}>Update Order Status</p>
-            <p className="text-xs text-gray-400 mt-0.5">#{order.orderId}</p>
+            <h3 className="pg-h3">Update Order Status</h3>
+            <p className="text-xs text-gray-600 mt-0.5">#{order.orderId}</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 cursor-pointer border-none bg-transparent"><X className="w-4 h-4 text-gray-500" /></button>
         </div>
@@ -457,7 +460,7 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
           <img src={order.productImage} alt={order.productName} className="w-10 h-10 rounded-lg object-cover shrink-0" />
           <div className="min-w-0">
             <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 600 }}>{order.productName}</p>
-            <p className="text-xs text-gray-400">Qty {order.quantity} · {order.deliveryMethod}</p>
+            <p className="text-xs text-gray-600">Qty {order.quantity} · {order.deliveryMethod}</p>
           </div>
           <StatusBadge status={currentStatus} />
         </div>
@@ -472,22 +475,22 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
               <button key={step.value} onClick={() => setStatus(step.value)}
                 className="w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left cursor-pointer border"
                 style={{
-                  borderColor: isSelected ? '#009739' : '#e5e7eb',
+                  borderColor: isSelected ? 'var(--color-brand-green)' : 'var(--color-gray-200)',
                   background: isSelected ? '#f0faf4' : isPast ? '#fafafa' : '#fff',
                 }}>
                 <div className="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all"
-                  style={{ borderColor: isSelected ? '#009739' : isPast ? '#009739' : '#d1d5db', background: isPast ? '#009739' : 'transparent' }}>
+                  style={{ borderColor: isSelected ? 'var(--color-brand-green)' : isPast ? 'var(--color-brand-green)' : 'var(--color-gray-300)', background: isPast ? 'var(--color-brand-green)' : 'transparent' }}>
                   {isPast ? <Check className="w-3 h-3 text-white" />
-                    : isSelected ? <div className="w-2 h-2 rounded-full bg-[#009739]" /> : null}
+                    : isSelected ? <div className="w-2 h-2 rounded-full bg-brand-green" /> : null}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm" style={{ fontWeight: isSelected || isCurrent ? 700 : 500, color: isPast ? '#6b7280' : '#111' }}>
+                  <p className="text-sm" style={{ fontWeight: isSelected || isCurrent ? 700 : 500, color: isPast ? 'var(--color-gray-500)' : 'var(--color-brand-black)' }}>
                     {step.label}
                   </p>
-                  <p className="text-[11px] text-gray-400">{step.sub}</p>
+                  <p className="text-xs text-gray-600">{step.sub}</p>
                 </div>
                 {isCurrent && !isSelected && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-600" style={{ fontWeight: 700 }}>Current</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-600" style={{ fontWeight: 700 }}>Current</span>
                 )}
               </button>
             );
@@ -497,8 +500,7 @@ function OrderUpdateModal({ order, currentStatus, onUpdate, onClose }: {
         <div className="px-5 pb-5 flex gap-2">
           <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm cursor-pointer bg-white" style={{ fontWeight: 600 }}>Cancel</button>
           <button onClick={save} disabled={saving || status === currentStatus}
-            className="flex-1 py-2.5 rounded-xl bg-[#009739] hover:bg-[#007f30] text-white text-sm cursor-pointer border-none disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
-            style={{ fontWeight: 700 }}>
+            className="pg-btn flex-1">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {saving ? 'Updating…' : 'Save status'}
           </button>
@@ -524,26 +526,26 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.55)' }}>
       <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#EAEAEA]">
-          <p className="text-gray-900" style={{ fontWeight: 700 }}>Withdraw to EcoCash</p>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+          <h3 className="pg-h3">Withdraw to EcoCash</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 cursor-pointer border-none bg-transparent"><X className="w-4 h-4 text-gray-500" /></button>
         </div>
         <div className="px-5 py-5">
           {step === 'done' ? (
             <div className="text-center py-4">
               <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 className="w-7 h-7 text-[#009739]" />
+                <CheckCircle2 className="w-7 h-7 text-brand-green" />
               </div>
-              <p className="text-gray-900 mb-1" style={{ fontWeight: 700 }}>Withdrawal sent!</p>
-              <p className="text-sm text-gray-500 mb-4">Funds arrive in your EcoCash within 2 minutes.</p>
-              <button onClick={onClose} className="px-5 py-2 bg-[#009739] text-white rounded-xl text-sm border-none cursor-pointer" style={{ fontWeight: 600 }}>Done</button>
+              <h3 className="pg-h3 mb-1">Withdrawal sent!</h3>
+              <p className="text-sm text-gray-600 mb-4">Funds arrive in your EcoCash within 2 minutes.</p>
+              <button onClick={onClose} className="pg-btn pg-btn-sm">Done</button>
             </div>
           ) : step === 'confirm' ? (
             <div className="space-y-4">
               <div className="bg-green-50 border border-green-200 rounded-xl p-4 space-y-2">
-                {[['Amount', formatPrice(+amount), '#009739'], ['To', '+263 77x xxx xxx', '#111'], ['Via', 'EcoCash Mobile Money', '#111'], ['Arrives', 'Within 2 minutes', '#111']].map(([k, v, c]) => (
+                {[['Amount', formatPrice(+amount), 'var(--color-brand-green)'], ['To', '+263 77x xxx xxx', 'var(--color-brand-black)'], ['Via', 'EcoCash Mobile Money', 'var(--color-brand-black)'], ['Arrives', 'Within 2 minutes', 'var(--color-brand-black)']].map(([k, v, c]) => (
                   <div key={k} className="flex justify-between text-xs">
-                    <span className="text-gray-500">{k}</span>
+                    <span className="text-gray-600">{k}</span>
                     <span style={{ fontWeight: 600, color: c }}>{v}</span>
                   </div>
                 ))}
@@ -551,8 +553,7 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
               <div className="flex gap-2">
                 <button onClick={() => setStep('form')} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm cursor-pointer" style={{ fontWeight: 600 }}>Back</button>
                 <button onClick={confirm} disabled={loading}
-                  className="flex-1 py-2.5 rounded-xl bg-[#009739] text-white text-sm cursor-pointer border-none disabled:opacity-60 flex items-center justify-center gap-2"
-                  style={{ fontWeight: 700 }}>
+                  className="pg-btn flex-1">
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}{loading ? 'Sending…' : 'Confirm'}
                 </button>
               </div>
@@ -560,13 +561,13 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
           ) : (
             <div className="space-y-4">
               <div className="bg-gray-50 rounded-xl p-4 text-center">
-                <p className="text-xs text-gray-500 mb-1">Available balance</p>
-                <p style={{ fontSize: '2rem', fontWeight: 900, color: '#009739' }}>{formatPrice(balance)}</p>
+                <p className="text-xs text-gray-600 mb-1">Available balance</p>
+                <p style={{ fontSize: 'var(--text-number)', fontWeight: 900, color: 'var(--color-brand-green)' }}>{formatPrice(balance)}</p>
               </div>
               <div>
                 <label className="block text-xs text-gray-600 mb-1.5" style={{ fontWeight: 600 }}>Amount to withdraw (USD)</label>
                 <input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" max={balance}
-                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#009739] bg-gray-50" />
+                  className="w-full px-3 py-2.5 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-black bg-white" />
                 <div className="flex gap-2 mt-2">
                   {[25, 50, 100].map(v => (
                     <button key={v} onClick={() => setAmount(String(Math.min(v, balance)))}
@@ -578,7 +579,7 @@ function WithdrawalModal({ balance, onClose, formatPrice }: { balance: number; o
                 </div>
               </div>
               <button onClick={() => { if (!amount || +amount <= 0 || +amount > balance) { toast.error('Enter a valid amount'); return; } setStep('confirm'); }}
-                className="w-full py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl text-sm border-none cursor-pointer transition-colors" style={{ fontWeight: 700 }}>
+                className="pg-btn w-full">
                 Continue
               </button>
             </div>
@@ -594,7 +595,7 @@ function ChartTooltip({ active, payload, label, prefix = '$' }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white border border-gray-200 rounded-xl px-3 py-2.5 shadow-lg">
-      <p className="text-xs text-gray-400 mb-1">{label}</p>
+      <p className="text-xs text-gray-600 mb-1">{label}</p>
       {payload.map((p: any) => (
         <p key={p.dataKey} className="text-sm" style={{ fontWeight: 700, color: p.color }}>
           {prefix}{typeof p.value === 'number' ? p.value.toLocaleString() : p.value}
@@ -606,13 +607,14 @@ function ChartTooltip({ active, payload, label, prefix = '$' }: any) {
 
 // ─── Main SellerDashboard ─────────────────────────────────────────────────────
 export function SellerDashboard() {
+  const categories = useCategories();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const {
     user, formatPrice, currency, toggleCurrency, sellerDbId,
     sellerProducts, addSellerProduct, updateSellerProduct, toggleProductStock, removeSellerProduct,
     notifications, unreadCount, markAllRead, markNotificationRead, addNotification,
-    onboardingStatus, updateProfile,
+    onboardingStatus, updateProfile, sellerApplication,
   } = useStore();
 
   const VALID_TABS: Tab[] = ['overview', 'products', 'orders', 'payments', 'analytics', 'profile', 'notifications', 'quotations'];
@@ -643,34 +645,64 @@ export function SellerDashboard() {
   const [settingsLocation, setSettingsLocation] = useState('');
   const [settingsDescription, setSettingsDescription] = useState('');
   const [settingsCategory, setSettingsCategory] = useState<string[]>([]);
-  const [catDropOpen, setCatDropOpen] = useState(false);
   const [settingsWebsite, setSettingsWebsite] = useState('');
   const [settingsLogo, setSettingsLogo] = useState('');
   const [settingsBanner, setSettingsBanner] = useState('');
+  const [settingsAddress, setSettingsAddress] = useState('');
+  const [settingsBankName, setSettingsBankName] = useState('');
+  const [settingsBankAccount, setSettingsBankAccount] = useState('');
   const [settingsSaving, setSettingsSaving] = useState(false);
+  // What was last loaded or saved, to tell when there are unsaved changes
+  const profileNow = JSON.stringify([settingsName, whatsappCode, settingsWhatsapp, ecocashCode, settingsEcocash, settingsLocation, settingsDescription, settingsCategory, settingsLogo, settingsBanner, settingsAddress, settingsBankName, settingsBankAccount]);
+  const [profileSaved, setProfileSaved] = useState<string | null>(null);
+  const applyProfile = (json: string) => {
+    const [n, wc, w, ec, e, l, d, cat, logo, banner, addr, bank, acct] = JSON.parse(json);
+    setSettingsName(n); setWhatsappCode(wc); setSettingsWhatsapp(w); setEcocashCode(ec); setSettingsEcocash(e);
+    setSettingsLocation(l); setSettingsDescription(d); setSettingsCategory(cat); setSettingsLogo(logo); setSettingsBanner(banner);
+    setSettingsAddress(addr); setSettingsBankName(bank); setSettingsBankAccount(acct);
+  };
+  const profileChanged = profileSaved !== null && profileSaved !== profileNow;
+  // What the shop still needs, from what is saved rather than what is being typed. Null until loaded.
+  const [todo, setTodo] = useState<string[] | null>(null);
+  const missing = (v: { payout: string; description: string; address: string; logo: string }) => [
+    !v.payout && 'Where to send your money',
+    !v.description && 'A description of your shop',
+    !v.address && 'Your address',
+    !v.logo && 'A logo',
+  ].filter((x): x is string => !!x);
 
   // Load seller profile for settings
   useEffect(() => {
+    if (!isSupabaseConfigured && sellerApplication) {
+      // Local preview: show what was just typed at sign-up
+      const [code, number] = splitPhone(sellerApplication.whatsapp);
+      const snap = JSON.stringify([sellerApplication.businessName, code, number, '+263', '', sellerApplication.city, '', [sellerApplication.category], '', '', '', '', '']);
+      applyProfile(snap); setProfileSaved(snap);
+      setTodo(missing({ payout: '', description: '', address: '', logo: '' }));
+      return;
+    }
     if (!sellerDbId) return;
-    fetchSellerById(sellerDbId).then(seller => {
+    Promise.all([fetchSellerById(sellerDbId), fetchSellerPrivate(sellerDbId)]).then(([seller, payout]) => {
       if (!seller) return;
-      setSettingsName(seller.name ?? '');
+      const [payCode, payNumber] = payout ? splitPhone(payout.payoutPhone) : ['+263', ''];
+      if (payout) setTodo(missing({ payout: payout.payoutPhone, description: seller.description, address: payout.address, logo: seller.logo }));
       const wa = seller.whatsapp ?? '';
       const waMatch = wa.match(/^(\+\d{1,4})\s*(.*)/);
-      if (waMatch) { setWhatsappCode(waMatch[1]); setSettingsWhatsapp(waMatch[2]); }
-      else setSettingsWhatsapp(wa);
-      setSettingsLocation(seller.location ?? '');
-      setSettingsDescription(seller.description ?? '');
-      setSettingsCategory(seller.category ? seller.category.split(',').map((s: string) => s.trim()).filter(Boolean) : []);
-      setSettingsLogo(seller.logo ?? '');
-      setSettingsBanner(seller.banner ?? '');
+      const snap = JSON.stringify([
+        seller.name ?? '', waMatch ? waMatch[1] : '+263', waMatch ? waMatch[2] : wa, payCode, payNumber,
+        seller.location ?? '', seller.description ?? '',
+        seller.category ? seller.category.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+        seller.logo ?? '', seller.banner ?? '', payout?.address ?? '', payout?.bankName ?? '', payout?.bankAccount ?? '',
+      ]);
+      applyProfile(snap); setProfileSaved(snap);
     });
   }, [sellerDbId]);
 
   const saveSettings = async () => {
     if (!sellerDbId) return;
     setSettingsSaving(true);
-    await updateSeller(sellerDbId, {
+    const payout = joinPhone(ecocashCode, settingsEcocash);
+    const saved = await updateSeller(sellerDbId, {
       name: settingsName,
       whatsapp: settingsWhatsapp ? `${whatsappCode} ${settingsWhatsapp}` : '',
       location: settingsLocation,
@@ -679,15 +711,23 @@ export function SellerDashboard() {
       logo: settingsLogo,
       banner: settingsBanner,
     });
+    // Left alone if they never loaded, so a failed load can't wipe them
+    const savedPrivate = !!saved && !!todo && await saveSellerPrivate(sellerDbId, {
+      payoutPhone: payout, bankName: settingsBankName.trim(), bankAccount: settingsBankAccount.trim(), address: settingsAddress.trim(),
+    });
     setSettingsSaving(false);
+    if (!saved) { toast.error("Your changes weren't saved", { description: 'Check your connection and try again.' }); return; }
+    if (!savedPrivate) { toast.error("Your address and payment details weren't saved", { description: 'The rest was. Reload the page and try again.' }); return; }
+    setTodo(missing({ payout, description: settingsDescription.trim(), address: settingsAddress.trim(), logo: settingsLogo }));
+    setProfileSaved(profileNow);
     // Keep header avatar in sync with the store logo
     if (settingsLogo) updateProfile({ avatar: settingsLogo });
-    toast.success('Profile saved!');
+    toast.success('Your shop is saved', { description: 'Buyers see the changes on your shop page now.' });
   };
 
   // Load seller orders from DB
   useEffect(() => {
-    if (!sellerDbId || !isSupabaseConfigured) return;
+    if (!sellerDbId) { setOrdersLoading(false); return; }
     setOrdersLoading(true);
     fetchSellerOrders(sellerDbId)
       .then(orders => { setSellerOrders(orders); setOrdersLoading(false); })
@@ -696,7 +736,7 @@ export function SellerDashboard() {
 
   // Load quotation requests for this seller's products
   useEffect(() => {
-    if (!sellerDbId || !isSupabaseConfigured) return;
+    if (!sellerDbId) { setQuotationsLoading(false); return; }
     setQuotationsLoading(true);
     quotationsDb.fetchSellerQuotations(sellerDbId)
       .then(qs => { setSellerQuotations(qs); setQuotationsLoading(false); })
@@ -711,11 +751,6 @@ export function SellerDashboard() {
   const respondToQuotation = async (id: string, status: QuotationRequest['status']) => {
     setSellerQuotations(prev => prev.map(q => (q.id === id ? { ...q, status } : q)));
     await quotationsDb.updateQuotationStatus(id, status);
-    fetch('/api/notify-quotation-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: 'status_change', quotationId: id, status }),
-    }).catch(() => {});
   };
 
   // Show a bottom toast once when seller lands on dashboard with pending status
@@ -733,17 +768,35 @@ export function SellerDashboard() {
   const [updatingOrder, setUpdatingOrder] = useState<Order | null>(null);
   const [fulfillmentOrder, setFulfillmentOrder] = useState<TrackOrderData | null>(null);
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
+  // Phones: the sections that aren't in the tab bar open in a sheet
+  const [showMore, setShowMore] = useState(false);
+  useEffect(() => {
+    if (!showMore) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowMore(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [showMore]);
   const sellerPending = onboardingStatus === 'pending';
+  const sellerRejected = onboardingStatus === 'rejected';
   const sellerApproved = onboardingStatus === 'approved';
 
   // Persistent order status overrides (Pending → Processing → Delivered flow)
   const [orderStatuses, setOrderStatuses] = useState<Record<string, string>>({});
   const getStatus = (id: string, def: string) => orderStatuses[id] ?? def;
-  const updateOrderStatus = (orderId: string, status: string) => {
+  const updateOrderStatus = async (orderId: string, status: string) => {
+    const before = orderStatuses[orderId];
     setOrderStatuses(prev => ({ ...prev, [orderId]: status }));
-    const label = ESCROW_META[status]?.label ?? status;
-    addNotification({ type: 'order', title: 'Order Updated', body: `Order #${orderId} moved to "${label}"` });
-    ordersDb.updateOrderStatus(orderId, { escrow_status: status as SellerOrderItem['escrowStatus'] });
+    if (!isSupabaseConfigured) {
+      const label = ESCROW_META[status]?.label ?? status;
+      addNotification({ type: 'order', title: 'Order Updated', body: `Order #${orderId} moved to "${label}"` });
+      return;
+    }
+    // The database checks it's your order and the next step, then tells (and emails) the buyer
+    const error = await ordersDb.sellerSetOrderStatus(orderId, status);
+    if (error) {
+      setOrderStatuses(prev => { const next = { ...prev }; if (before) next[orderId] = before; else delete next[orderId]; return next; });
+      toast.error("That order couldn't be updated", { description: error });
+    }
   };
 
   const openFulfillment = (order: Order) => {
@@ -772,9 +825,14 @@ export function SellerDashboard() {
 
   const allOrders = sellerOrders;
   const totalSales = allOrders.reduce((s, o) => s + o.price * o.quantity, 0);
+  // Average across the seller's reviewed products; null until someone leaves a review.
+  const reviewTotal = sellerProducts.reduce((n, p) => n + p.reviewCount, 0);
+  const storeRating = reviewTotal > 0
+    ? (sellerProducts.reduce((n, p) => n + p.rating * p.reviewCount, 0) / reviewTotal).toFixed(1)
+    : null;
   const platformFee = totalSales * 0.02;
   const netEarnings = totalSales - platformFee;
-  // Available balance is only funds actually released (escrow cleared) —
+  // Available balance is only funds actually released (escrow cleared) -
   // netEarnings above includes orders still held in escrow.
   const releasedOrders = allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released');
   const releasedNet = releasedOrders.reduce((s, o) => s + o.price * o.quantity * 0.98, 0);
@@ -843,12 +901,12 @@ export function SellerDashboard() {
   const quickAction = (order: Order) => {
     const s = getStatus(order.orderId, order.escrowStatus);
     const next = STATUS_FLOW[STATUS_FLOW.indexOf(s) + 1];
-    if (!next || s === 'released' || s === 'awaiting_payment') return null;
+    // A seller accepts a paid order and sends it; the buyer's confirmation releases the payment
     const LABELS: Record<string, string> = {
       payment_confirmed: 'Accept Order',
       funds_held: 'Mark Dispatched',
-      delivery_confirmed: 'Release Funds',
     };
+    if (!next || !LABELS[s]) return null;
     return { label: LABELS[s], next };
   };
 
@@ -856,28 +914,28 @@ export function SellerDashboard() {
 
   const NAV: { id: Tab; icon: React.ElementType; label: string; badge?: number; badgeColor?: string }[] = [
     { id: 'overview',  icon: LayoutDashboard, label: 'Overview' },
-    { id: 'products',  icon: Package,         label: 'Products', badge: outOfStockCount > 0 ? outOfStockCount : undefined, badgeColor: '#856404' },
-    { id: 'orders',    icon: ShoppingBag,     label: 'Orders',   badge: needsActionCount > 0 ? needsActionCount : undefined, badgeColor: '#CE1126' },
-    { id: 'quotations', icon: MessageCircle,  label: 'Quotations', badge: pendingQuotationsCount > 0 ? pendingQuotationsCount : undefined, badgeColor: '#9333ea' },
-    { id: 'payments',  icon: Wallet,          label: 'Payments', badge: paymentsBadge > 0 ? paymentsBadge : undefined, badgeColor: '#009739' },
+    { id: 'products',  icon: Package,         label: 'Products', badge: outOfStockCount > 0 ? outOfStockCount : undefined, badgeColor: 'var(--color-brand-black)' },
+    { id: 'orders',    icon: ShoppingBag,     label: 'Orders',   badge: needsActionCount > 0 ? needsActionCount : undefined, badgeColor: 'var(--color-brand-red)' },
+    { id: 'quotations', icon: MessageCircle,  label: 'Quotations', badge: pendingQuotationsCount > 0 ? pendingQuotationsCount : undefined, badgeColor: 'var(--color-brand-green-dark)' },
+    { id: 'payments',  icon: Wallet,          label: 'Payments', badge: paymentsBadge > 0 ? paymentsBadge : undefined, badgeColor: 'var(--color-brand-green)' },
     { id: 'analytics',     icon: TrendingUp,      label: 'Analytics' },
-    { id: 'notifications', icon: Bell,            label: 'Notifications', badge: unreadCount > 0 ? unreadCount : undefined, badgeColor: '#CE1126' },
+    { id: 'notifications', icon: Bell,            label: 'Notifications', badge: unreadCount > 0 ? unreadCount : undefined, badgeColor: 'var(--color-brand-red)' },
   ];
 
   const TAB_LABELS: Record<Tab, string> = {
     overview: 'Overview', products: 'Products', orders: 'Orders', quotations: 'Quotations',
-    payments: 'Payments', analytics: 'Analytics', profile: 'Profile', notifications: 'Notifications',
+    payments: 'Payments', analytics: 'Analytics', profile: 'Shop profile', notifications: 'Notifications',
   };
 
   // Matches the admin dashboard's filter-pill styling exactly, for visual
   // consistency between the two dashboards' tab content.
   const filterTabCls = (active: boolean) =>
-    `px-3 py-1.5 rounded-lg text-xs cursor-pointer border transition-all ${
-      active ? 'bg-white border-[#EAEAEA] text-gray-900 shadow-sm' : 'bg-transparent border-transparent text-gray-500 hover:text-gray-700'
+    `px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+      active ? 'bg-brand-black text-white' : 'text-gray-600 hover:text-brand-black'
     }`;
 
   return (
-    <div className="flex min-h-screen bg-white overflow-x-hidden">
+    <div className="by has-rail has-tabs">
 
       {showWithdrawal && <WithdrawalModal balance={netEarnings} onClose={() => setShowWithdrawal(false)} formatPrice={formatPrice} />}
       {fulfillmentOrder && (
@@ -899,118 +957,88 @@ export function SellerDashboard() {
         />
       )}
 
-      {/* ─────────────── Sidebar ─────────────────────────────────────────────── */}
-      {/* Mobile overlay */}
-      {showMobileSidebar && (
-        <div className="fixed inset-0 z-20 bg-black/50 md:hidden" onClick={() => setShowMobileSidebar(false)} />
-      )}
-      <style>{`
-        @media (min-width: 768px) { .seller-sidebar { transform: translateX(0) !important; } }
-      `}</style>
-      <aside
-        className="seller-sidebar fixed left-0 flex flex-col z-30 border-r border-[#EAEAEA] transition-transform duration-300 bg-white"
-        style={{
-          top: SELLER_HEADER_H,
-          height: `calc(100vh - ${SELLER_HEADER_H}px)`,
-          width: 256,
-          transform: showMobileSidebar ? 'translateX(0)' : 'translateX(-100%)',
-        }}
-      >
-        {/* Close button for mobile */}
-        <button
-          onClick={() => setShowMobileSidebar(false)}
-          className="md:hidden absolute top-4 right-3 p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10 border-none bg-transparent cursor-pointer"
-          aria-label="Close sidebar"
-        >
-          <X style={{ width: 16, height: 16 }} />
-        </button>
+      {/* ─────────────── Sidebar ───────────────────────────────────────────────
+           The same frame as the buyer dashboard (buyer.css): a full-height menu with
+           the logo and your shop on top, and the account bar beside it. On phones the
+           menu slides in. */}
+      {showMobileSidebar && <div className="by-scrim" onClick={() => setShowMobileSidebar(false)} />}
+      <aside className={`by-side${showMobileSidebar ? ' is-open' : ''}`}>
+        <Link to="/" className="by-logo" aria-label="Msika home"><MsikaLogo size="md" /></Link>
+        <button type="button" onClick={() => setShowMobileSidebar(false)} className="by-side-close" aria-label="Close the menu"><X aria-hidden="true" /></button>
 
-        {/* Seller profile */}
-        <div className="px-5 py-5 border-b border-[#EAEAEA]">
-          <p className="text-gray-900 truncate" style={{ fontSize: '0.9rem', fontWeight: 800 }}>{user?.name ?? 'My Store'}</p>
-          <p style={{ fontSize: '0.7rem', color: '#009739', fontWeight: 600 }} className="mt-0.5">Seller</p>
-        </div>
+        <SideProfile
+          picture={settingsLogo || undefined}
+          name={settingsName || sellerApplication?.businessName || user?.name || 'Your shop'}
+          detail={user?.name}
+          status={sellerApproved ? 'Live on Msika' : sellerPending ? 'Under review' : sellerRejected ? 'Not approved' : 'Not open yet'}
+          tone={sellerApproved ? 'live' : sellerPending ? 'wait' : 'off'}
+          link={sellerApproved && sellerDbId
+            ? { label: 'View your shop', onClick: () => navigate(`/store/${sellerDbId}`) }
+            : { label: 'Edit shop profile', onClick: () => { setTab('profile'); setShowMobileSidebar(false); } }}
+        />
 
-        {/* Nav items */}
-        <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
-          {NAV.map(({ id, icon: Icon, label, badge, badgeColor }) => {
-            const active = tab === id;
-            return (
-              <button key={id} onClick={() => { setTab(id); setShowMobileSidebar(false); }}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
-                style={{
-                  background: active ? 'rgba(0,151,57,0.08)' : 'transparent',
-                  color: active ? '#009739' : '#6b7280',
-                  fontWeight: active ? 700 : 500,
-                }}>
-                <Icon style={{ width: 16, height: 16 }} className="shrink-0" />
-                {label}
-                {badge != null && (
-                  <span className="ml-auto px-2 py-0.5 rounded-full text-white min-w-[20px] text-center"
-                    style={{ background: badgeColor, fontSize: '0.6rem', fontWeight: 700 }}>
-                    {badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          <div className="mt-2 pt-2 border-t border-[#EAEAEA]">
-            <button onClick={() => setTab('profile')}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
-              style={{
-                background: tab === 'profile' ? 'rgba(0,151,57,0.08)' : 'transparent',
-                color: tab === 'profile' ? '#009739' : '#6b7280',
-                fontWeight: tab === 'profile' ? 700 : 500,
-              }}>
-              <UserCircle style={{ width: 16, height: 16 }} className="shrink-0" />
-              Profile
+        <nav aria-label="Your shop">
+          {NAV.map(({ id, icon: Icon, label, badge }) => (
+            <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} title={label}
+              aria-label={badge != null ? `${label}, ${badge}` : label}
+              onClick={() => { setTab(id); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
+              <Icon aria-hidden="true" /><span>{label}</span>{badge != null && <span className="ad-count">{badge}</span>}
             </button>
-            <button onClick={() => navigate(sellerDbId ? `/store/${sellerDbId}` : '/shop')}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all w-full text-left cursor-pointer border-none text-sm"
-              style={{ color: '#9ca3af', fontWeight: 500 }}>
-              <ExternalLink style={{ width: 16, height: 16 }} className="shrink-0" />
-              Visit storefront
-            </button>
-          </div>
+          ))}
+          <div className="by-side-sep" />
+          <button className="ad-nav-item" aria-current={tab === 'profile' ? 'page' : undefined} title="Shop profile" aria-label="Shop profile"
+            onClick={() => { setTab('profile'); setShowMobileSidebar(false); window.scrollTo({ top: 0 }); }}>
+            <UserCircle aria-hidden="true" /><span>Shop profile</span>
+          </button>
         </nav>
 
-        {/* Currency toggle */}
-        <div className="px-4 py-4 border-t border-[#EAEAEA]">
-          <button onClick={toggleCurrency}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer border-none transition-all"
-            style={{ background: '#f9fafb', border: '1px solid #e5e7eb' }}>
-            <span style={{ fontSize: '0.72rem', color: '#9ca3af', fontWeight: 500 }}>Currency</span>
-            <span className="flex items-center gap-1.5" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#009739' }}>
-              {currency} <RefreshCw className="w-3 h-3" />
-            </span>
+        <div className="by-side-foot">
+          <button className="ad-nav-item" onClick={toggleCurrency} title={`Prices in ${currency}`} aria-label={`Prices in ${currency}. Switch currency`}>
+            <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="ad-count">{currency}</span>
           </button>
+          <Link to="/shop" className="ad-nav-item" title="Keep shopping" aria-label="Keep shopping"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
         </div>
       </aside>
 
-      {/* ─────────────── Main Content ─────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 bg-white md:ml-64 ml-0">
-
-        {/* Mobile sidebar toggle — the only thing that lived in the removed header with no other access point */}
-        <div className="md:hidden px-4 py-3 border-b border-[#EAEAEA]">
-          <button
-            onClick={() => setShowMobileSidebar(true)}
-            className="p-2 rounded-lg text-gray-600 hover:bg-gray-50 border border-[#EAEAEA] bg-white cursor-pointer"
-            aria-label="Open navigation"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        </div>
+      <div className="min-w-0">
+        <AccountBar side="seller" onMenu={() => setShowMobileSidebar(true)} />
 
         {/* ─ Tab content ─ */}
-        <main className="flex-1 px-4 md:px-8 py-6 md:py-8 min-w-0">
+        <main className="by-main">
           {sellerPending && (
             <div className="mb-5 rounded-2xl border border-[#FDE68A] bg-[#FEF9C3] p-4 text-sm text-[#92400E] flex items-start gap-3">
-              <span className="text-xl leading-none">⏳</span>
+              <span className="text-h4 leading-none">⏳</span>
               <div>
                 <p className="font-semibold">Seller application under review</p>
                 <p className="mt-1 text-sm text-[#78350F]">Your store is not live yet. You can manage your profile, but product listings will only be available after approval.</p>
               </div>
+            </div>
+          )}
+
+          {sellerRejected && (
+            <div role="status" className="mb-5 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#991B1B] flex items-start gap-3">
+              <XCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-semibold">Your seller application wasn't approved</p>
+                <p className="mt-1 text-[#7F1D1D]">
+                  {sellerApplication?.reviewNotes
+                    ? <>Our team said: <q>{sellerApplication.reviewNotes}</q></>
+                    : 'Our team couldn’t approve your shop this time.'}
+                  {' '}Your shop isn't live, and you can't list products. You can still shop on Msika as usual.
+                </p>
+                <button type="button" onClick={() => navigate('/contact')} className="mt-3 font-semibold underline underline-offset-2">Talk to us about applying again</button>
+              </div>
+            </div>
+          )}
+
+          {!sellerRejected && !!todo?.length && tab === 'overview' && (
+            <div className="pg-card mb-6 p-6">
+              <h2 className="pg-h3">Finish setting up your shop</h2>
+              <p className="text-sm text-gray-600 mt-1 mb-4">Shops with these filled in are easier for buyers to trust.</p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-gray-900">
+                {todo.map(t => <li key={t} className="flex items-center gap-3"><span className="w-5 h-5 shrink-0 rounded-full border-2 border-gray-300" aria-hidden="true" />{t}</li>)}
+              </ul>
+              <button onClick={() => setTab('profile')} className="pg-btn pg-btn-sm mt-5">Add these now</button>
             </div>
           )}
 
@@ -1019,46 +1047,26 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'overview' && (
             <div className="flex flex-col gap-6">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.overview}</h2>
+              <PageHead title={TAB_LABELS.overview} sub="How your shop is doing, and what's waiting on you." />
 
               {/* KPI cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { label: 'Total Revenue', value: formatPrice(totalSales), icon: DollarSign, color: '#009739', bg: 'rgba(0,151,57,0.08)', delta: '+12%' },
-                  { label: 'Net Earnings', value: formatPrice(netEarnings), icon: Wallet, color: '#009739', bg: 'rgba(0,151,57,0.08)', delta: '+12%' },
-                  { label: 'Active Orders', value: String(needsActionCount), icon: ShoppingBag, color: '#856404', bg: 'rgba(255,209,0,0.12)', delta: null },
-                  { label: 'Products Listed', value: String(sellerProducts.length), icon: Package, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)', delta: null },
-                ].map(stat => {
-                  const Icon = stat.icon;
-                  return (
-                    <div key={stat.label} className="bg-white border border-[#EAEAEA] rounded-2xl p-5 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: stat.bg }}>
-                          <Icon className="w-4 h-4" style={{ color: stat.color }} />
-                        </div>
-                        {stat.delta && (
-                          <span className="flex items-center gap-0.5 px-2 py-0.5 rounded-full" style={{ background: 'rgba(0,151,57,0.08)', fontSize: '0.65rem', fontWeight: 700, color: '#009739' }}>
-                            <ArrowUpRight className="w-3 h-3" />{stat.delta}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1.3rem' }}>{stat.value}</p>
-                      <p className="text-gray-400 mt-0.5" style={{ fontSize: '0.75rem' }}>{stat.label}</p>
-                    </div>
-                  );
-                })}
-              </div>
+              <StatCards stats={[
+                { label: 'Sales', value: formatPrice(totalSales), sub: `From ${allOrders.length} order${allOrders.length === 1 ? '' : 's'}`, Icon: TrendingUp, onClick: () => setTab('analytics') },
+                { label: 'You earn', value: formatPrice(netEarnings), sub: 'After the 2% Msika fee', Icon: Wallet, onClick: () => setTab('payments') },
+                { label: 'Orders to handle', value: needsActionCount, sub: needsActionCount ? 'Waiting on you' : 'Nothing waiting', Icon: ShoppingBag, onClick: () => setTab('orders') },
+                { label: 'Products', value: sellerProducts.length, sub: outOfStockCount ? `${outOfStockCount} sold out` : 'All in stock', Icon: Package, onClick: () => setTab('products') },
+              ]} />
 
               {/* Revenue sparkline + quick actions */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-full">
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 max-w-full">
                 {/* Sparkline */}
-                <div className="md:col-span-2 bg-white border border-[#EAEAEA] rounded-2xl p-6 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                <div className="pg-card xl:col-span-2 p-6 min-w-0">
                   <div className="flex items-center justify-between mb-5">
                     <div>
-                      <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Revenue Trend</p>
-                      <p className="text-gray-400 text-xs mt-0.5">Last 6 months</p>
+                      <h3 className="pg-h3">Revenue Trend</h3>
+                      <p className="text-gray-600 text-xs mt-0.5">Last 6 months</p>
                     </div>
-                    <button onClick={() => setTab('analytics')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                    <button onClick={() => setTab('analytics')} className="flex items-center gap-1 text-brand-green bg-transparent border-none cursor-pointer p-0" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>
                       Full report <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1066,51 +1074,54 @@ export function SellerDashboard() {
                     <AreaChart data={REVENUE_DATA} margin={{ top: 0, right: 0, bottom: 0, left: -30 }}>
                       <defs>
                         <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#009739" stopOpacity={0.15} />
-                          <stop offset="95%" stopColor="#009739" stopOpacity={0} />
+                          <stop offset="5%" stopColor="var(--color-brand-green)" stopOpacity={0.15} />
+                          <stop offset="95%" stopColor="var(--color-brand-green)" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
-                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--color-gray-100)" vertical={false} />
+                      <XAxis dataKey="month" tick={{ fontSize: 13, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 13, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} />
                       <Tooltip content={<ChartTooltip />} />
-                      <Area type="monotone" dataKey="revenue" stroke="#009739" strokeWidth={2.5} fill="url(#revGrad)" dot={{ fill: '#009739', r: 3, strokeWidth: 0 }} />
+                      <Area type="monotone" dataKey="revenue" stroke="var(--color-brand-green)" strokeWidth={2.5} fill="url(#revGrad)" dot={{ fill: 'var(--color-brand-green)', r: 3, strokeWidth: 0 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
 
                 {/* Quick actions */}
-                <div className="bg-white border border-[#EAEAEA] rounded-2xl p-5 flex flex-col gap-3" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                  <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Quick Actions</p>
+                <div className="pg-card p-5 flex flex-col gap-3">
+                  <h3 className="pg-h3">Quick Actions</h3>
+                  {/* A row of four below wide screens, a list beside the chart on them */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-1 gap-1">
                   {[
-                    { label: sellerApproved ? 'Add Product' : 'Awaiting approval', icon: Plus, color: sellerApproved ? '#009739' : '#9CA3AF', bg: sellerApproved ? 'rgba(0,151,57,0.08)' : 'rgba(229,231,235,0.3)', action: () => {
+                    { label: sellerApproved ? 'Add Product' : sellerRejected ? 'Not approved' : 'Awaiting approval', icon: Plus, action: () => {
                       if (!sellerApproved) {
-                        toast.error('You can only add products after your seller application is approved.');
+                        toast.error(sellerRejected ? "Your seller application wasn't approved, so you can't add products." : 'You can only add products after your seller application is approved.');
                       } else {
                         navigate('/seller/products/new');
                       }
                     } },
-                    { label: 'Withdraw Funds', icon: Zap, color: '#856404', bg: 'rgba(255,209,0,0.12)', action: () => setShowWithdrawal(true) },
-                    { label: 'View Orders', icon: ShoppingBag, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)', action: () => setTab('orders') },
-                    { label: 'Analytics', icon: TrendingUp, color: '#CE1126', bg: 'rgba(206,17,38,0.08)', action: () => setTab('analytics') },
-                  ].map(({ label, icon: Icon, color, bg, action }) => (
+                    { label: 'Withdraw Funds', icon: Zap, action: () => setShowWithdrawal(true) },
+                    { label: 'View Orders', icon: ShoppingBag, action: () => setTab('orders') },
+                    { label: 'Analytics', icon: TrendingUp, action: () => setTab('analytics') },
+                  ].map(({ label, icon: Icon, action }) => (
                     <button key={label} onClick={action}
                       className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors text-left cursor-pointer border-none bg-transparent w-full">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: bg }}>
-                        <Icon className="w-4 h-4" style={{ color }} />
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gray-100">
+                        <Icon className="w-5 h-5" />
                       </div>
                       <span className="text-gray-700 text-sm" style={{ fontWeight: 600 }}>{label}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-gray-300 ml-auto" />
+                      <ChevronRight className="w-3.5 h-3.5 text-gray-300 ml-auto shrink-0 hidden xl:block" />
                     </button>
                   ))}
+                  </div>
                 </div>
               </div>
 
               {/* Recent orders */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <div className="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
-                  <p className="text-gray-900" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Recent Orders</p>
-                  <button onClick={() => setTab('orders')} className="flex items-center gap-1 text-[#009739] bg-transparent border-none cursor-pointer p-0" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              <div className="pg-card overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                  <h3 className="pg-h3">Recent Orders</h3>
+                  <button onClick={() => setTab('orders')} className="flex items-center gap-1 text-brand-green bg-transparent border-none cursor-pointer p-0" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>
                     View all <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1119,27 +1130,28 @@ export function SellerDashboard() {
                     const status = getStatus(order.orderId, order.escrowStatus);
                     const qa = quickAction(order);
                     return (
-                      <div key={order.id} className="px-6 py-4 flex items-center gap-4">
+                      <div key={order.id} className="px-6 py-4 flex flex-wrap items-center gap-x-4 gap-y-3">
                         <img src={order.productImage || ''} alt={order.productName || ''} className="w-10 h-10 rounded-xl object-cover shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-gray-900 truncate" style={{ fontSize: '0.85rem', fontWeight: 600 }}>{order.productName || `Order #${order.orderId}`}</p>
-                          <p className="text-gray-400" style={{ fontSize: '0.72rem' }}>#{order.orderId} · {order.date}</p>
+                        <div className="flex-1 min-w-[180px]">
+                          <p className="text-gray-900 truncate" style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>{order.productName || `Order #${order.orderId}`}</p>
+                          <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>#{order.orderId} · {order.date}</p>
                         </div>
+                        {/* Wraps under the name when the row is narrow */}
+                        <div className="flex items-center gap-3 ml-auto">
                         <StatusBadge status={status} />
-                        <span className="text-gray-900 shrink-0" style={{ fontWeight: 700, fontSize: '0.88rem' }}>{formatPrice(order.price * order.quantity)}</span>
+                        <span className="text-gray-900 shrink-0" style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>{formatPrice(order.price * order.quantity)}</span>
                         {qa ? (
                           <button onClick={() => { updateOrderStatus(order.orderId, qa.next); toast.success(`Order #${order.orderId} → ${ESCROW_META[qa.next]?.label}`); }}
-                            className="shrink-0 px-2.5 py-1 rounded-lg text-xs text-white border-none cursor-pointer bg-[#009739] hover:bg-[#007f30] transition-colors"
-                            style={{ fontWeight: 700 }}>
+                            className="pg-btn pg-btn-sm shrink-0">
                             {qa.label}
                           </button>
                         ) : (
                           <button onClick={() => openFulfillment(order)}
-                            className="shrink-0 px-2.5 py-1 rounded-lg text-xs text-white border-none cursor-pointer transition-colors"
-                            style={{ background: '#009739', fontWeight: 700 }}>
+                            className="pg-btn pg-btn-sm shrink-0">
                             Track
                           </button>
                         )}
+                        </div>
                       </div>
                     );
                   })}
@@ -1153,26 +1165,17 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'products' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.products}</h2>
+              <PageHead title={TAB_LABELS.products} sub="Everything in your shop. Open one to edit it, or add a new one." />
 
               {/* Stats strip */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-w-0 max-w-full">
-                {[
-                  { label: 'Total', value: sellerProducts.length, color: '#111' },
-                  { label: 'In Stock', value: inStockCount, color: '#009739' },
-                  { label: 'Out of Stock', value: outOfStockCount, color: '#CE1126' },
-                  { label: 'Active Deals', value: sellerProducts.filter(p => p.isDeal).length, color: '#856404' },
-                ].map(s => (
-                  <div key={s.label} className="bg-white border border-[#EAEAEA] rounded-2xl px-5 py-4 flex items-center gap-3 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                    <div className="flex-1">
-                      <p style={{ fontSize: '1.5rem', fontWeight: 900, color: s.color }}>{s.value}</p>
-                      <p className="text-gray-400" style={{ fontSize: '0.75rem' }}>{s.label}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <StatCards stats={[
+                { label: 'Products', value: sellerProducts.length, sub: 'Listed in your shop', Icon: Package, onClick: () => setProductFilter('all') },
+                { label: 'In stock', value: inStockCount, sub: 'Buyers can order these', Icon: CheckCircle2, onClick: () => setProductFilter('inStock') },
+                { label: 'Sold out', value: outOfStockCount, sub: outOfStockCount ? 'Restock to sell again' : 'Nothing sold out', Icon: AlertCircle, onClick: () => setProductFilter('outOfStock') },
+                { label: 'On deal', value: sellerProducts.filter(p => p.isDeal).length, sub: 'Shown with a discount', Icon: Tag },
+              ]} />
 
-              {/* Filter pills + search — matches the admin dashboard's Stores/Users header row */}
+              {/* Filter pills + search - matches the admin dashboard's Stores/Users header row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
                   {([
@@ -1186,60 +1189,53 @@ export function SellerDashboard() {
                   ))}
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                  <div className="flex items-center gap-2 border border-[#EAEAEA] rounded-xl px-3 py-2 bg-white flex-1 min-w-0">
-                    <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                    <input placeholder="Search products…" value={productSearch}
-                      onChange={e => setProductSearch(e.target.value)}
-                      className="bg-transparent border-none outline-none text-sm text-gray-900 placeholder-gray-400 w-full min-w-0"
-                    />
-                  </div>
+                  <div className="flex-1 min-w-0 sm:w-64"><SearchField small value={productSearch} onChange={setProductSearch} placeholder="Search products" /></div>
                   <div className="flex rounded-lg border border-gray-200 overflow-hidden shrink-0">
                     {(['list', 'grid'] as const).map(v => (
                       <button key={v} onClick={() => setProductView(v)}
                         className="p-2 transition-colors cursor-pointer border-none"
-                        style={{ background: productView === v ? '#f3f4f6' : '#fff', color: productView === v ? '#111' : '#9ca3af' }}>
+                        style={{ background: productView === v ? 'var(--color-gray-100)' : '#fff', color: productView === v ? 'var(--color-brand-black)' : 'var(--color-gray-400)' }}>
                         {v === 'list' ? <List className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
                       </button>
                     ))}
                   </div>
                   <button onClick={() => navigate('/seller/products/new')}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-[#009739] hover:bg-[#007f30] text-white rounded-lg text-xs border-none cursor-pointer transition-colors shrink-0"
-                    style={{ fontWeight: 700 }}>
+                    className="pg-btn pg-btn-sm shrink-0 by-hide-sm">
                     <Plus className="w-3.5 h-3.5" /> Add
                   </button>
                 </div>
               </div>
 
               {/* Table */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+              <div className="pg-card overflow-hidden">
                 {filteredProducts.length === 0 ? (
                   <div className="px-6 py-16 text-center">
                     <Package className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                    <p className="text-gray-500 text-sm mb-3">No products found.</p>
+                    <p className="text-gray-600 text-sm mb-3">No products found.</p>
                     <button onClick={() => { setProductSearch(''); navigate('/seller/products/new'); }}
-                      className="px-4 py-2 bg-[#009739] text-white rounded-xl text-sm border-none cursor-pointer" style={{ fontWeight: 600 }}>
+                      className="pg-btn pg-btn-sm">
                       Add Product
                     </button>
                   </div>
                 ) : productView === 'grid' ? (
                   <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredProducts.map(p => (
-                      <div key={p.id} className="border border-[#EAEAEA] rounded-2xl overflow-hidden hover:shadow-md transition-shadow" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                      <div key={p.id} className="pg-card overflow-hidden hover:shadow-md transition-shadow">
                         <div className="relative" style={{ height: 140 }}>
                           <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
                           <div className="absolute top-2 right-2 flex gap-1">
-                            {!p.inStock && <span className="px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 text-[10px]" style={{ fontWeight: 700 }}>Out</span>}
-                            {p.isDeal && <span className="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px]" style={{ fontWeight: 700 }}>Deal</span>}
+                            {!p.inStock && <span className="px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 text-xs" style={{ fontWeight: 700 }}>Out</span>}
+                            {p.isDeal && <span className="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-xs" style={{ fontWeight: 700 }}>Deal</span>}
                           </div>
                         </div>
                         <div className="p-3">
-                          <p className="text-gray-900 truncate" style={{ fontSize: '0.82rem', fontWeight: 700 }}>{p.name}</p>
-                          <p className="text-gray-400" style={{ fontSize: '0.7rem' }}>{p.category}</p>
+                          <p className="text-gray-900 truncate" style={{ fontSize: 'var(--text-xs)', fontWeight: 700 }}>{p.name}</p>
+                          <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>{p.category}</p>
                           <div className="flex items-center justify-between mt-2">
-                            <span style={{ color: '#009739', fontWeight: 800, fontSize: '0.9rem' }}>{formatPrice(p.price)}</span>
+                            <span style={{ color: 'var(--color-brand-green)', fontWeight: 800, fontSize: 'var(--text-sm)' }}>{formatPrice(p.price)}</span>
                             <div className="flex gap-1">
-                              <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 cursor-pointer border-none bg-transparent"><Edit2 className="w-3.5 h-3.5" /></button>
-                              <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 cursor-pointer border-none bg-transparent"><Trash2 className="w-3.5 h-3.5" /></button>
+                              <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer border-none bg-transparent"><Edit2 className="w-3.5 h-3.5" /></button>
+                              <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 cursor-pointer border-none bg-transparent"><Trash2 className="w-3.5 h-3.5" /></button>
                             </div>
                           </div>
                         </div>
@@ -1253,22 +1249,22 @@ export function SellerDashboard() {
                         <img src={p.image} alt={p.name} className="w-12 h-12 rounded-xl object-cover shrink-0" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="text-gray-900 truncate" style={{ fontSize: '0.85rem', fontWeight: 600 }}>{p.name}</p>
-                            {p.isDeal && <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 text-[10px]" style={{ fontWeight: 700 }}>Deal</span>}
-                            {p.isNew && <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 text-[10px]" style={{ fontWeight: 700 }}>New</span>}
+                            <p className="text-gray-900 truncate" style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>{p.name}</p>
+                            {p.isDeal && <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 text-xs" style={{ fontWeight: 700 }}>Deal</span>}
+                            {p.isNew && <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 text-xs" style={{ fontWeight: 700 }}>New</span>}
                           </div>
-                          <p className="text-gray-400" style={{ fontSize: '0.72rem' }}>{p.category}</p>
+                          <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>{p.category}</p>
                         </div>
                         <button onClick={() => { toggleProductStock(p.id); toast.success(`${p.name} marked ${p.inStock ? 'out of stock' : 'in stock'}`); }}
                           className="flex items-center gap-1.5 px-2.5 py-1 rounded-full cursor-pointer border-none transition-colors"
-                          style={{ background: p.inStock ? 'rgba(0,151,57,0.08)' : '#f3f4f6', color: p.inStock ? '#009739' : '#6b7280', fontSize: '0.72rem', fontWeight: 600 }}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? 'bg-[#009739]' : 'bg-gray-400'}`} />
+                          style={{ background: p.inStock ? 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)' : 'var(--color-gray-100)', color: p.inStock ? '#fff' : 'var(--color-gray-600)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? 'bg-brand-green' : 'bg-gray-400'}`} />
                           {p.inStock ? 'In stock' : 'Out of stock'}
                         </button>
-                        <span style={{ fontWeight: 800, color: '#009739', fontSize: '0.9rem', minWidth: 72, textAlign: 'right' }}>{formatPrice(p.price)}</span>
+                        <span style={{ fontWeight: 800, color: 'var(--color-brand-green)', fontSize: 'var(--text-sm)', minWidth: 72, textAlign: 'right' }}>{formatPrice(p.price)}</span>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer border-none bg-transparent"><Edit2 className="w-4 h-4" /></button>
-                          <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors cursor-pointer border-none bg-transparent"><Trash2 className="w-4 h-4" /></button>
+                          <button onClick={() => navigate(`/seller/products/${p.id}/edit`)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors cursor-pointer border-none bg-transparent"><Edit2 className="w-4 h-4" /></button>
+                          <button onClick={() => { removeSellerProduct(p.id); toast.success('Product removed'); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition-colors cursor-pointer border-none bg-transparent"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </div>
                     ))}
@@ -1283,14 +1279,14 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'orders' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.orders}</h2>
+              <PageHead title={TAB_LABELS.orders} sub="Orders from buyers. Msika holds the payment until the buyer gets their order, then pays you." />
               {ordersLoading && (
-                <div className="flex items-center justify-center py-12 gap-2 text-gray-400">
+                <div className="flex items-center justify-center py-12 gap-2 text-gray-500">
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  <span style={{ fontSize: '0.85rem' }}>Loading orders…</span>
+                  <span style={{ fontSize: 'var(--text-sm)' }}>Loading orders…</span>
                 </div>
               )}
-              {/* Filter tabs — matches the admin dashboard's Orders tab styling */}
+              {/* Filter tabs - matches the admin dashboard's Orders tab styling */}
               <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
                 {[
                   { value: 'all', label: `All (${allOrders.length})` },
@@ -1307,11 +1303,11 @@ export function SellerDashboard() {
               </div>
 
               {/* Order list */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+              <div className="pg-card overflow-hidden">
                 {filteredOrders.length === 0 ? (
                   <div className="py-16 text-center">
                     <ShoppingBag className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                    <p className="text-gray-400 text-sm">No orders in this stage.</p>
+                    <p className="text-gray-600 text-sm">No orders in this stage.</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-gray-50">
@@ -1326,19 +1322,19 @@ export function SellerDashboard() {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-3 flex-wrap">
                                 <div>
-                                  <p className="text-gray-900" style={{ fontSize: '0.9rem', fontWeight: 700 }}>{order.productName}</p>
-                                  <p className="text-gray-400 mt-0.5" style={{ fontSize: '0.72rem' }}>
+                                  <p className="text-gray-900" style={{ fontSize: 'var(--text-sm)', fontWeight: 700 }}>{order.productName}</p>
+                                  <p className="text-gray-600 mt-0.5" style={{ fontSize: 'var(--text-xs)' }}>
                                     #{order.orderId} &nbsp;·&nbsp; Qty {order.quantity} &nbsp;·&nbsp; {order.deliveryMethod} &nbsp;·&nbsp; {order.date}
                                   </p>
                                   {order.trackingNumber && (
-                                    <p className="mt-1 flex items-center gap-1" style={{ fontSize: '0.72rem', color: '#009739', fontWeight: 600 }}>
+                                    <p className="mt-1 flex items-center gap-1" style={{ fontSize: 'var(--text-xs)', color: 'var(--color-brand-green)', fontWeight: 600 }}>
                                       <Truck className="w-3 h-3" /> {order.trackingNumber}
                                     </p>
                                   )}
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
                                   <StatusBadge status={status} />
-                                  <span className="text-gray-900" style={{ fontWeight: 800, fontSize: '0.95rem' }}>{formatPrice(order.price * order.quantity)}</span>
+                                  <span className="text-gray-900" style={{ fontWeight: 800, fontSize: 'var(--text-base)' }}>{formatPrice(order.price * order.quantity)}</span>
                                 </div>
                               </div>
 
@@ -1349,33 +1345,33 @@ export function SellerDashboard() {
                                   const filled = idx <= currentIdx;
                                   return (
                                     <React.Fragment key={s}>
-                                      <div className="w-2 h-2 rounded-full shrink-0 transition-all" style={{ background: filled ? '#009739' : '#e5e7eb' }} />
+                                      <div className="w-2 h-2 rounded-full shrink-0 transition-all" style={{ background: filled ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
                                       {idx < STATUS_FLOW.length - 1 && (
-                                        <div className="h-0.5 flex-1 transition-all" style={{ background: idx < currentIdx ? '#009739' : '#e5e7eb' }} />
+                                        <div className="h-0.5 flex-1 transition-all" style={{ background: idx < currentIdx ? 'var(--color-brand-green)' : 'var(--color-gray-200)' }} />
                                       )}
                                     </React.Fragment>
                                   );
                                 })}
                               </div>
                               <div className="flex items-center justify-between mt-1">
-                                <span className="text-[11px] text-gray-400">Awaiting Payment</span>
-                                <span className="text-[11px] text-gray-400">Paid Out</span>
+                                <span className="text-xs text-gray-600">Awaiting Payment</span>
+                                <span className="text-xs text-gray-600">Paid Out</span>
                               </div>
                             </div>
                           </div>
 
                           {/* Actions */}
-                          <div className="flex items-center gap-2 mt-4 pl-[72px]">
+                          <div className="by-order-acts flex flex-wrap items-center gap-2 mt-4 pl-[72px]">
                             {qa && (
                               <button onClick={() => { updateOrderStatus(order.orderId, qa.next); }}
-                                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs border-none cursor-pointer transition-colors"
-                                style={{ background: '#009739', fontWeight: 700 }}>
+                                className="by-order-next flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs border-none cursor-pointer transition-colors"
+                                style={{ background: 'var(--color-brand-green)', fontWeight: 700 }}>
                                 <ArrowRight className="w-3 h-3" /> {qa.label}
                               </button>
                             )}
                             <button onClick={() => openFulfillment(order)}
                               className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs border-none cursor-pointer transition-colors"
-                              style={{ background: 'rgba(0,151,57,0.08)', color: '#009739', fontWeight: 700 }}>
+                              style={{ background: 'color-mix(in srgb, var(--color-brand-green) 8%, transparent)', color: 'var(--color-brand-green)', fontWeight: 700 }}>
                               <Eye className="w-3 h-3" /> Fulfillment
                             </button>
                             <button onClick={() => setUpdatingOrder(order)}
@@ -1384,7 +1380,7 @@ export function SellerDashboard() {
                               <MoreVertical className="w-3 h-3" /> Update Status
                             </button>
                             {status === 'released' && (
-                              <span className="flex items-center gap-1 text-xs text-[#009739]" style={{ fontWeight: 600 }}>
+                              <span className="flex items-center gap-1 text-xs text-brand-green" style={{ fontWeight: 600 }}>
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Funds paid to your EcoCash
                               </span>
                             )}
@@ -1403,18 +1399,16 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'payments' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.payments}</h2>
+              <PageHead title={TAB_LABELS.payments} sub="What you have earned, what is still held, and what you can withdraw." />
               {/* Wallet card */}
-              <div className="rounded-2xl p-7 text-white overflow-hidden relative" style={{ background: 'linear-gradient(135deg, #009739 0%, #006e2a 100%)' }}>
-                <div className="absolute right-0 top-0 w-64 h-64 rounded-full opacity-10" style={{ background: '#FFD100', transform: 'translate(30%, -40%)' }} />
+              <div className="rounded-[20px] p-7 text-white overflow-hidden relative bg-brand-green-dark">
                 <div className="relative z-10">
-                  <p className="text-white/60 mb-2" style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Available Balance</p>
-                  <p className="text-white mb-1" style={{ fontSize: '2.8rem', fontWeight: 900, lineHeight: 1 }}>{formatPrice(releasedNet)}</p>
-                  <p className="text-white/50" style={{ fontSize: '0.8rem' }}>EcoCash · +263 77x xxx xxx</p>
+                  <p className="text-white mb-2" style={{ fontSize: 'var(--text-xs)', fontWeight: 600 }}>Available Balance</p>
+                  <p className="pg-h1 mb-2">{formatPrice(releasedNet)}</p>
+                  <p className="text-white" style={{ fontSize: 'var(--text-xs)' }}>EcoCash · {joinPhone(ecocashCode, settingsEcocash) || 'add your number in your profile'}</p>
                   <div className="flex gap-3 mt-5">
                     <button onClick={() => setShowWithdrawal(true)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all cursor-pointer border-none"
-                      style={{ background: 'white', color: '#009739', fontSize: '0.82rem', fontWeight: 700 }}>
+                      className="pg-btn">
                       <Zap className="w-4 h-4" /> Withdraw to EcoCash
                     </button>
                   </div>
@@ -1422,45 +1416,50 @@ export function SellerDashboard() {
               </div>
 
               {/* Earnings breakdown */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
-                {[
-                  { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after platform fee', color: '#111' },
-                  { label: 'Pending payout', value: formatPrice(pendingPayoutNet), sub: 'Still held in escrow', color: '#C98A2D' },
-                  { label: 'Available balance', value: formatPrice(releasedNet), sub: 'Ready to withdraw', color: '#009739' },
-                ].map(s => (
-                  <div key={s.label} className="bg-white border border-[#EAEAEA] rounded-2xl p-5" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 900, color: s.color }}>{s.value}</p>
-                    <p className="text-gray-900 mt-0.5" style={{ fontSize: '0.82rem', fontWeight: 600 }}>{s.label}</p>
-                    <p className="text-gray-400" style={{ fontSize: '0.72rem' }}>{s.sub}</p>
-                  </div>
-                ))}
-              </div>
+              <StatCards stats={[
+                { label: 'Total earnings', value: formatPrice(netEarnings), sub: 'Lifetime, after the Msika fee', Icon: TrendingUp },
+                { label: 'Waiting to be paid', value: formatPrice(pendingPayoutNet), sub: 'Held until buyers get their orders', Icon: ShieldCheck },
+                { label: 'Ready to withdraw', value: formatPrice(releasedNet), sub: 'Yours to send to EcoCash', Icon: Wallet },
+              ]} />
 
-              <p className="text-gray-500" style={{ fontSize: '0.82rem' }}>
-                Payout method: EcoCash {settingsEcocash ? `+263 ${settingsEcocash}` : ''}
+              <p className="text-gray-600" style={{ fontSize: 'var(--text-xs)' }}>
+                Payout method: EcoCash {joinPhone(ecocashCode, settingsEcocash)}
               </p>
 
-              {/* Payout history */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <div className="grid grid-cols-3 px-6 py-3 bg-gray-50 border-b border-[#EAEAEA]">
-                  {['Date', 'Amount', 'Status'].map(h => (
-                    <p key={h} className="text-gray-400" style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</p>
-                  ))}
-                </div>
+              {/* Payout history: the same table as the buyer's orders */}
+              <section className="by-card by-flush">
+                <div className="by-card-head"><h2 className="pg-h4">Payouts</h2></div>
                 {releasedOrders.length === 0 ? (
-                  <p className="px-6 py-8 text-center text-gray-400" style={{ fontSize: '0.85rem' }}>No payouts yet.</p>
+                  <p className="by-card-note">No payouts yet. You're paid once a buyer confirms their order arrived.</p>
                 ) : (
-                  <div className="divide-y divide-gray-50">
-                    {releasedOrders.map(order => (
-                      <div key={order.id} className="grid grid-cols-3 px-6 py-3.5 items-center">
-                        <p className="text-gray-600" style={{ fontSize: '0.82rem' }}>{order.date}</p>
-                        <p className="text-gray-900" style={{ fontSize: '0.85rem', fontWeight: 700 }}>{formatPrice(order.price * order.quantity * 0.98)}</p>
-                        <p style={{ fontSize: '0.82rem', fontWeight: 600, color: '#009739' }}>Paid</p>
-                      </div>
-                    ))}
+                  <div className="by-table by-payouts" role="table" aria-label="Payouts">
+                    <div className="by-tr by-th" role="row">
+                      <span role="columnheader">Order</span>
+                      <span role="columnheader">Date</span>
+                      <span role="columnheader" className="by-num">You got</span>
+                      <span role="columnheader">Status</span>
+                    </div>
+                    {releasedOrders.map(order => {
+                      const amount = formatPrice(order.price * order.quantity * 0.98);
+                      return (
+                        <div key={order.id} className="by-tr" role="row">
+                          <div role="cell" className="by-cell-main">
+                            {order.productImage ? <img src={order.productImage} alt="" className="by-thumb" /> : <span className="by-thumb"><Package aria-hidden="true" /></span>}
+                            <span>
+                              <b>{order.productName || `Order #${order.orderId}`}</b>
+                              <small className="by-mono">Order #{order.orderId}</small>
+                              <small className="by-sm-only">{order.date} · {amount}</small>
+                            </span>
+                          </div>
+                          <div role="cell" className="by-cell-meta">{order.date}</div>
+                          <div role="cell" className="by-cell-meta by-num">{amount}</div>
+                          <div role="cell" className="by-cell-status"><Pill tone="green">Paid to EcoCash</Pill></div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
-              </div>
+              </section>
             </div>
           )}
 
@@ -1469,34 +1468,23 @@ export function SellerDashboard() {
           ══════════════════════════════════════════════════ */}
           {tab === 'analytics' && (
             <div className="flex flex-col gap-5">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.analytics}</h2>
-              {/* KPI row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0 max-w-full">
-                {[
-                  { label: 'Total sales', value: String(allOrders.length), icon: ShoppingBag, color: '#009739', bg: 'rgba(0,151,57,0.08)' },
-                  { label: 'Orders completed', value: String(allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released').length), icon: CheckCircle2, color: '#009739', bg: 'rgba(0,151,57,0.08)' },
-                  { label: 'Avg. order value', value: formatPrice(totalSales / Math.max(allOrders.length, 1)), icon: DollarSign, color: '#4f46e5', bg: 'rgba(79,70,229,0.08)' },
-                ].map(({ label, value, icon: Icon, color, bg }) => (
-                  <div key={label} className="bg-white border border-[#EAEAEA] rounded-2xl p-5 min-w-0" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-4" style={{ background: bg }}>
-                      <Icon className="w-4 h-4" style={{ color }} />
-                    </div>
-                    <p className="text-gray-900" style={{ fontWeight: 900, fontSize: '1.3rem' }}>{value}</p>
-                    <p className="text-gray-500" style={{ fontSize: '0.78rem', fontWeight: 600 }}>{label}</p>
-                  </div>
-                ))}
-              </div>
+              <PageHead title={TAB_LABELS.analytics} sub="Your sales over time, and what sells best." />
+              <StatCards stats={[
+                { label: 'Orders', value: allOrders.length, sub: 'Placed with your shop', Icon: ShoppingBag, onClick: () => setTab('orders') },
+                { label: 'Completed', value: allOrders.filter(o => getStatus(o.orderId, o.escrowStatus) === 'released').length, sub: 'Delivered and paid out', Icon: CheckCircle2 },
+                { label: 'Average order', value: formatPrice(totalSales / Math.max(allOrders.length, 1)), sub: 'What a buyer spends with you', Icon: DollarSign },
+              ]} />
 
               {/* Weekly sales chart */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl p-6" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-900 mb-5" style={{ fontWeight: 700, fontSize: '0.9rem' }}>Sales, last 7 days</p>
+              <div className="pg-card p-6">
+                <h3 className="pg-h3 mb-5">Sales, last 7 days</h3>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={WEEKLY_SALES_DATA} margin={{ top: 5, right: 5, bottom: 0, left: -25 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 13, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 13, fill: 'var(--color-gray-400)' }} axisLine={false} tickLine={false} allowDecimals={false} />
                     <Tooltip content={<ChartTooltip />} />
-                    <Bar dataKey="sales" radius={[6, 6, 0, 0]} fill="#009739" maxBarSize={36} />
+                    <Bar dataKey="sales" radius={[6, 6, 0, 0]} fill="var(--color-brand-green)" maxBarSize={36} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1506,223 +1494,185 @@ export function SellerDashboard() {
           {/* ══════════════════════════════════════════════════
               PROFILE
           ══════════════════════════════════════════════════ */}
-          {tab === 'profile' && (
-            <div className="max-w-3xl flex flex-col gap-6">
-              <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.profile}</h2>
+          {tab === 'profile' && (() => {
+            const steps = ['A logo', 'A description of your shop', 'Your address', 'Where to send your money'];
+            const pickImage = (kind: 'logo' | 'banner') => async (e: React.ChangeEvent<HTMLInputElement>) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file || !sellerDbId) return;
+              const label = kind === 'logo' ? 'logo' : 'cover photo';
+              const toastId = toast.loading(`Uploading your ${label}…`);
+              const { url, error } = await uploadSellerImage(user!.id, kind, file);
+              toast.dismiss(toastId);
+              if (error || !url) { toast.error(error ?? `Your ${label} didn't upload`); return; }
+              if (kind === 'logo') setSettingsLogo(url); else setSettingsBanner(url);
+              toast.success(`New ${label} added`, { description: 'Save your changes to show it to buyers.' });
+            };
+            const toggleCategory = (name: string) => setSettingsCategory(prev => prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]);
+            const status = sellerPending ? { cls: 'is-wait', label: 'Waiting for approval' } : sellerRejected ? { cls: 'is-bad', label: 'Not approved' } : { cls: 'is-live', label: 'Live on Msika' };
+            const images = 'image/jpeg,image/png,image/webp,image/gif';
+            return (
+            <form noValidate onSubmit={e => { e.preventDefault(); if (profileChanged) saveSettings(); }}>
+              <PageHead title={TAB_LABELS.profile} sub="What buyers see on your shop page. Your address and payment details stay private.">
+                {sellerDbId && (
+                  <a href={`/store/${sellerDbId}`} target="_blank" rel="noopener noreferrer" className="pg-btn pg-btn-line pg-btn-sm no-underline">
+                    <ExternalLink aria-hidden="true" /> View your shop
+                  </a>
+                )}
+              </PageHead>
 
-              {/* ── Cover + Avatar card ── */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                {/* Cover image */}
-                <div className="relative h-44 bg-gradient-to-br from-[#009739]/20 to-[#009739]/5 overflow-hidden group">
-                  {settingsBanner ? (
-                    <img src={settingsBanner} alt="Cover" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Store className="w-12 h-12 text-[#009739]/20" />
-                    </div>
-                  )}
-                  <label className="absolute inset-0 flex items-center justify-center gap-2 bg-black/0 group-hover:bg-black/30 transition-all cursor-pointer">
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={async e => {
-                      const file = e.target.files?.[0];
-                      if (!file || !sellerDbId) return;
-                      const toastId = toast.loading('Uploading cover photo…');
-                      const { url, error } = await uploadSellerImage(user!.id, 'banner', file);
-                      toast.dismiss(toastId);
-                      if (error || !url) { toast.error(error ?? 'Failed to upload cover photo'); return; }
-                      setSettingsBanner(url);
-                      toast.success('Cover photo ready — click Save Profile to apply');
-                    }} />
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 px-3 py-1.5 bg-white/90 rounded-lg text-gray-800 text-xs" style={{ fontWeight: 600 }}>
-                      <Camera className="w-3.5 h-3.5" /> Change cover
-                    </span>
-                  </label>
-                </div>
-
-                {/* Avatar row */}
-                <div className="px-6 pb-6">
-                  <div className="flex items-end justify-between -mt-10 mb-4">
-                    <div className="relative group">
-                      <div className="w-20 h-20 rounded-2xl border-4 border-white shadow-md overflow-hidden bg-[#009739] flex items-center justify-center shrink-0">
-                        {settingsLogo ? (
-                          <img src={settingsLogo} alt="Logo" className="w-full h-full object-cover" />
-                        ) : (
-                          <span className="text-white text-2xl" style={{ fontWeight: 800 }}>
-                            {settingsName.charAt(0) || user?.name.charAt(0) || 'S'}
-                          </span>
-                        )}
-                      </div>
-                      <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 rounded-2xl transition-all cursor-pointer">
-                        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={async e => {
-                          const file = e.target.files?.[0];
-                          if (!file || !sellerDbId) return;
-                          const toastId = toast.loading('Uploading logo…');
-                          const { url, error } = await uploadSellerImage(user!.id, 'logo', file);
-                          toast.dismiss(toastId);
-                          if (error || !url) { toast.error(error ?? 'Failed to upload logo'); return; }
-                          setSettingsLogo(url);
-                          toast.success('Logo ready — click Save Profile to apply');
-                        }} />
-                        <Camera className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="by-shop">
+                {/* How the shop looks to buyers, as you type */}
+                <aside className="by-shop-aside">
+                  <section className="by-card by-shop-preview" aria-label="Preview of your shop">
+                    <div className="by-shop-cover">
+                      {settingsBanner ? <img src={settingsBanner} alt="" /> : <Store aria-hidden="true" />}
+                      <label className="by-shop-imgbtn">
+                        <input type="file" accept={images} className="sr-only" onChange={pickImage('banner')} />
+                        <Camera aria-hidden="true" /> {settingsBanner ? 'Change cover' : 'Add a cover photo'}
                       </label>
                     </div>
-
-                    <a
-                      href={`/store/${sellerDbId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 px-4 py-2 border border-[#009739] text-[#009739] rounded-xl text-xs no-underline hover:bg-[#009739] hover:text-white transition-colors"
-                      style={{ fontWeight: 600 }}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" /> View store
-                    </a>
-                  </div>
-
-                  {/* Quick stats strip */}
-                  <div className="flex items-center gap-6 mb-1">
-                    <div>
-                      <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{settingsName || user?.name}</p>
-                      <p className="text-gray-400 flex items-center gap-1" style={{ fontSize: '0.78rem' }}>
-                        <BadgeCheck className="w-3.5 h-3.5 text-[#009739]" /> Verified seller
-                      </p>
+                    <div className="by-shop-id">
+                      <label className="by-shop-logo" title="Change your logo">
+                        <input type="file" accept={images} className="sr-only" onChange={pickImage('logo')} aria-label="Change your logo" />
+                        {settingsLogo ? <img src={settingsLogo} alt="" /> : <span>{(settingsName || user?.name || 'S').charAt(0).toUpperCase()}</span>}
+                        <i aria-hidden="true"><Camera /></i>
+                      </label>
+                      <span className={`by-shop-status ${status.cls}`}>{status.label}</span>
                     </div>
-                    <div className="ml-auto flex items-center gap-4 text-center">
-                      <div>
-                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>{sellerProducts.length}</p>
-                        <p className="text-gray-400" style={{ fontSize: '0.7rem' }}>Products</p>
-                      </div>
-                      <div>
-                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>{allOrders.length}</p>
-                        <p className="text-gray-400" style={{ fontSize: '0.7rem' }}>Orders</p>
-                      </div>
-                      <div className="flex items-center gap-0.5">
-                        <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
-                        <p className="text-gray-900" style={{ fontWeight: 800, fontSize: '1rem' }}>4.8</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ── Store info ── */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl p-6" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-900 mb-5" style={{ fontWeight: 700, fontSize: '0.95rem' }}>Store Information</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Store Name</label>
-                    <div className="relative">
-                      <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input type="text" value={settingsName} onChange={e => setSettingsName(e.target.value)}
-                        placeholder="e.g. TechHaven ZW"
-                        className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
-                        style={{ fontSize: '0.85rem' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Categories</label>
-                    <div className="relative">
-                      <button
-                        type="button"
-                        onClick={() => setCatDropOpen(o => !o)}
-                        className="w-full px-3 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-left flex items-center justify-between cursor-pointer"
-                        style={{ fontSize: '0.85rem' }}
-                      >
-                        <span className={settingsCategory.length ? 'text-gray-900' : 'text-gray-400'}>
-                          {settingsCategory.length ? settingsCategory.join(', ') : 'Select categories…'}
-                        </span>
-                        <svg className={`w-4 h-4 text-gray-400 transition-transform ${catDropOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                      </button>
-                      {catDropOpen && (
-                        <div className="absolute z-30 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-y-auto" style={{ maxHeight: 220 }}>
-                          {categories.map(c => {
-                            const selected = settingsCategory.includes(c.name);
-                            return (
-                              <label key={c.name} className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={selected}
-                                  onChange={() => setSettingsCategory(prev =>
-                                    selected ? prev.filter(x => x !== c.name) : [...prev, c.name]
-                                  )}
-                                  className="w-4 h-4 rounded accent-[#009739] cursor-pointer"
-                                />
-                                <span className="flex items-center gap-1.5" style={{ fontSize: '0.85rem', color: '#374151' }}>
-                                  <c.icon className="w-3.5 h-3.5 text-gray-400" /> {c.name}
-                                </span>
-                              </label>
-                            );
-                          })}
-                        </div>
+                    <div className="by-shop-body">
+                      <h3 className="pg-h4 flex items-center gap-1.5">
+                        {settingsName || 'Your shop name'}
+                        {!sellerPending && !sellerRejected && <BadgeCheck className="w-4 h-4 text-brand-green shrink-0" aria-label="Verified seller" />}
+                      </h3>
+                      {settingsLocation && <p className="by-shop-loc"><MapPin aria-hidden="true" /> {settingsLocation}</p>}
+                      {!!settingsCategory.length && (
+                        <div className="by-shop-tags">{settingsCategory.map(c => <span key={c}>{c}</span>)}</div>
                       )}
+                      <p className={`by-shop-desc${settingsDescription ? '' : ' is-empty'}`}>
+                        {settingsDescription || 'Your description shows here. Tell buyers what you sell and why they should buy from you.'}
+                      </p>
+                      <dl className="by-shop-stats">
+                        <div><dt>Products</dt><dd>{sellerProducts.length}</dd></div>
+                        <div><dt>Orders</dt><dd>{allOrders.length}</dd></div>
+                        <div><dt>Rating</dt><dd>{storeRating ? <><Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" aria-hidden="true" /> {storeRating}</> : 'None yet'}</dd></div>
+                      </dl>
                     </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Location</label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input type="text" value={settingsLocation} onChange={e => setSettingsLocation(e.target.value)}
-                        placeholder="e.g. Harare CBD, Zimbabwe"
-                        className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
-                        style={{ fontSize: '0.85rem' }} />
+                  </section>
+
+                  {!!todo?.length && !sellerRejected && (
+                    <section className="by-card">
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <h3 className="pg-h4">Finish setting up</h3>
+                        <span className="text-sm font-semibold text-gray-600">{steps.length - todo.length} of {steps.length}</span>
+                      </div>
+                      <div className="by-shop-meter" aria-hidden="true"><span style={{ width: `${((steps.length - todo.length) / steps.length) * 100}%` }} /></div>
+                      <ul className="by-shop-steps">
+                        {steps.map(s => {
+                          const done = !todo.includes(s);
+                          return <li key={s} className={done ? 'is-done' : ''}>{done ? <CheckCircle2 aria-hidden="true" /> : <span aria-hidden="true" />}{s}<span className="sr-only">{done ? ' (done)' : ' (not done yet)'}</span></li>;
+                        })}
+                      </ul>
+                      <p className="by-hint">Shops with all of these get more trust from buyers.</p>
+                    </section>
+                  )}
+                </aside>
+
+                <div className="by-shop-forms">
+                  <section className="by-card">
+                    <div className="by-form-head"><span><Store aria-hidden="true" /></span><div><h3 className="pg-h4">About your shop</h3><p>The name, what you sell, and a few words about it.</p></div></div>
+                    <div className="by-field">
+                      <label htmlFor="set-name">Shop name</label>
+                      <input id="set-name" className="pg-input" value={settingsName} onChange={e => setSettingsName(e.target.value)} placeholder="e.g. TechHaven ZW" />
                     </div>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>Store Description</label>
-                    <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)}
-                      rows={3}
-                      placeholder="Tell buyers what makes your store unique…"
-                      className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50 resize-none"
-                      style={{ fontSize: '0.85rem' }} />
-                  </div>
+                    <div className="by-field">
+                      <span className="by-label" id="set-cats">What you sell</span>
+                      {!!settingsCategory.length && (
+                        <ul className="by-shop-chips" aria-labelledby="set-cats">
+                          {settingsCategory.map(name => (
+                            <li key={name}>
+                              <button type="button" className="is-on" onClick={() => toggleCategory(name)} aria-label={`Remove ${name}`}>
+                                {name} <X aria-hidden="true" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <select className="pg-input mt-2" aria-labelledby="set-cats" value="" onChange={e => { if (e.target.value) toggleCategory(e.target.value); }}>
+                        <option value="">{settingsCategory.length ? 'Add another category…' : 'Choose a category…'}</option>
+                        {categories.filter(c => !settingsCategory.includes(c.name)).map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                      </select>
+                      <p className="by-hint">Pick every category your products are in. Buyers find you through them.</p>
+                    </div>
+                    <div className="by-field">
+                      <label htmlFor="set-desc">Description</label>
+                      <textarea id="set-desc" className="pg-input" rows={4} value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)}
+                        placeholder="e.g. New and refurbished phones with a 3-month warranty. Collect in Harare CBD or we deliver." />
+                      <p className="by-hint">Two or three sentences: what you sell, and what makes you different.</p>
+                    </div>
+                  </section>
+
+                  <section className="by-card">
+                    <div className="by-form-head"><span><MapPin aria-hidden="true" /></span><div><h3 className="pg-h4">Where you are</h3><p>Buyers see your town. Only Msika sees your full address.</p></div></div>
+                    <div className="by-shop-fields">
+                      <div>
+                        <label className="by-label" htmlFor="set-town">Town or area</label>
+                        <input id="set-town" className="pg-input" value={settingsLocation} onChange={e => setSettingsLocation(e.target.value)} placeholder="e.g. Avondale, Harare" />
+                      </div>
+                      <div>
+                        <label className="by-label" htmlFor="set-address">Shop or pick-up address</label>
+                        <input id="set-address" className="pg-input" value={settingsAddress} onChange={e => setSettingsAddress(e.target.value)} placeholder="12 Samora Machel Ave, Harare" />
+                        <p className="by-hint flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Private. Used for deliveries and checks.</p>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className="by-card">
+                    <div className="by-form-head"><span><Wallet aria-hidden="true" /></span><div><h3 className="pg-h4">Contact and getting paid</h3><p>How buyers reach you, and where Msika sends your money.</p></div></div>
+                    <div className="by-shop-fields">
+                      <div>
+                        <label className="by-label" htmlFor="set-wa">WhatsApp number</label>
+                        <div className="by-phone flex gap-2">
+                          <select aria-label="WhatsApp country code" value={whatsappCode} onChange={e => setWhatsappCode(e.target.value)} className="bg-white px-2 shrink-0" style={{ width: 104 }}>
+                            {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
+                          </select>
+                          <input id="set-wa" type="tel" className="flex-1 min-w-0 bg-white" value={settingsWhatsapp} onChange={e => setSettingsWhatsapp(e.target.value)} placeholder="77 123 4567" />
+                        </div>
+                        <p className="by-hint">Buyers tap this to message you.</p>
+                      </div>
+                      <div>
+                        <label className="by-label" htmlFor="set-eco">EcoCash number</label>
+                        <div className="by-phone flex gap-2">
+                          <select aria-label="EcoCash country code" value={ecocashCode} onChange={e => setEcocashCode(e.target.value)} className="bg-white px-2 shrink-0" style={{ width: 104 }}>
+                            {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
+                          </select>
+                          <input id="set-eco" type="tel" className="flex-1 min-w-0 bg-white" value={settingsEcocash} onChange={e => setSettingsEcocash(e.target.value)} placeholder="77 123 4567" />
+                        </div>
+                        <p className="by-hint flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Private. Your payouts go here.</p>
+                      </div>
+                      <div>
+                        <label className="by-label" htmlFor="set-bank">Bank <span className="font-normal text-gray-500">(optional)</span></label>
+                        <input id="set-bank" className="pg-input" value={settingsBankName} onChange={e => setSettingsBankName(e.target.value)} placeholder="e.g. CBZ" />
+                      </div>
+                      <div>
+                        <label className="by-label" htmlFor="set-account">Account number <span className="font-normal text-gray-500">(optional)</span></label>
+                        <input id="set-account" className="pg-input" value={settingsBankAccount} onChange={e => setSettingsBankAccount(e.target.value)} inputMode="numeric" autoComplete="off" />
+                      </div>
+                    </div>
+                  </section>
                 </div>
               </div>
 
-              {/* ── Contact & payments ── */}
-              <div className="bg-white border border-[#EAEAEA] rounded-2xl p-6" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-900 mb-5" style={{ fontWeight: 700, fontSize: '0.95rem' }}>Contact & Payments</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>EcoCash Number</label>
-                    <div className="flex gap-2">
-                      <select value={ecocashCode} onChange={e => setEcocashCode(e.target.value)}
-                        className="border border-gray-200 rounded-xl bg-gray-50 text-gray-900 focus:outline-none focus:border-[#009739] transition-colors px-2"
-                        style={{ fontSize: '0.85rem', width: 90, flexShrink: 0 }}>
-                        {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
-                      </select>
-                      <input type="tel" value={settingsEcocash} onChange={e => setSettingsEcocash(e.target.value)}
-                        placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
-                        style={{ fontSize: '0.85rem' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-500 mb-1.5" style={{ fontSize: '0.75rem', fontWeight: 600 }}>WhatsApp Number</label>
-                    <div className="flex gap-2">
-                      <select value={whatsappCode} onChange={e => setWhatsappCode(e.target.value)}
-                        className="border border-gray-200 rounded-xl bg-gray-50 text-gray-900 focus:outline-none focus:border-[#009739] transition-colors px-2"
-                        style={{ fontSize: '0.85rem', width: 90, flexShrink: 0 }}>
-                        {AFRICAN_CODES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.code}</option>)}
-                      </select>
-                      <input type="tel" value={settingsWhatsapp} onChange={e => setSettingsWhatsapp(e.target.value)}
-                        placeholder="77 123 4567"
-                        className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-[#009739] transition-colors bg-gray-50"
-                        style={{ fontSize: '0.85rem' }} />
-                    </div>
-                  </div>
+              <div className={`by-savebar${profileChanged ? ' is-on' : ''}`}>
+                <p>{profileChanged ? "You have changes that aren't saved yet." : 'Everything is saved.'}</p>
+                <div>
+                  {profileChanged && <button type="button" className="pg-btn pg-btn-line pg-btn-sm" onClick={() => applyProfile(profileSaved!)}>Undo changes</button>}
+                  <button type="submit" className="pg-btn pg-btn-sm" disabled={settingsSaving || !profileChanged}>{settingsSaving && <Loader2 className="animate-spin" aria-hidden="true" />}Save changes</button>
                 </div>
               </div>
-
-              {/* ── Save button ── */}
-              <div className="flex items-center justify-between bg-white border border-[#EAEAEA] rounded-2xl px-6 py-4" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                <p className="text-gray-400" style={{ fontSize: '0.78rem' }}>Changes are visible to buyers on your store page.</p>
-                <button onClick={saveSettings} disabled={settingsSaving}
-                  className="px-6 py-2.5 bg-[#009739] hover:bg-[#007f30] text-white rounded-xl transition-colors border-none cursor-pointer disabled:opacity-60 flex items-center gap-2"
-                  style={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                  {settingsSaving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : 'Save Profile'}
-                </button>
-              </div>
-
-            </div>
-          )}
+            </form>
+            );
+          })()}
 
           {/* ══════════════════════════════════════════════════
               NOTIFICATIONS
@@ -1735,23 +1685,18 @@ export function SellerDashboard() {
             });
             const typeBadge = (type: string) => {
               switch (type) {
-                case 'order':     return { bg: 'rgba(0,151,57,0.1)',  color: '#009739', label: 'Order' };
+                case 'order':     return { bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)',  color: 'var(--color-brand-green)', label: 'Order' };
                 case 'system':    return { bg: 'rgba(59,130,246,0.1)', color: '#2563eb', label: 'System' };
                 case 'promo':     return { bg: 'rgba(245,158,11,0.1)', color: '#d97706', label: 'Promo' };
-                case 'quotation': return { bg: 'rgba(147,51,234,0.1)', color: '#9333ea', label: 'Quotation' };
-                default:          return { bg: '#f3f4f6', color: '#6b7280', label: type };
+                case 'quotation': return { bg: 'rgba(147,51,234,0.1)', color: 'var(--color-brand-green-dark)', label: 'Quotation' };
+                default:          return { bg: 'var(--color-gray-100)', color: 'var(--color-gray-500)', label: type };
               }
             };
             return (
               <div>
-                <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                  <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.notifications}</h2>
-                  <button onClick={markAllRead}
-                    className="text-xs px-3 py-1.5 rounded-lg border border-[#EAEAEA] text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
-                    style={{ fontWeight: 600 }}>
-                    Mark all read
-                  </button>
-                </div>
+                <PageHead title={TAB_LABELS.notifications} sub="Updates about your orders, quotes and shop.">
+                  <button onClick={markAllRead} className="pg-btn pg-btn-line pg-btn-sm">Mark all read</button>
+                </PageHead>
                 <div className="flex gap-2 mb-6 flex-wrap">
                   {([
                     { id: 'all',    label: 'All' },
@@ -1763,7 +1708,7 @@ export function SellerDashboard() {
                   ] as const).map(f => (
                     <button key={f.id} onClick={() => setNotifFilter(f.id)}
                       className="px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer border-none"
-                      style={{ background: notifFilter === f.id ? '#009739' : '#f3f4f6', color: notifFilter === f.id ? '#fff' : '#6b7280', fontWeight: notifFilter === f.id ? 700 : 500 }}>
+                      style={{ background: notifFilter === f.id ? 'var(--color-brand-green)' : 'var(--color-gray-100)', color: notifFilter === f.id ? '#fff' : 'var(--color-gray-500)', fontWeight: notifFilter === f.id ? 700 : 500 }}>
                       {f.label}
                     </button>
                   ))}
@@ -1771,11 +1716,11 @@ export function SellerDashboard() {
                 {filtered.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-20 text-center">
                     <Bell className="w-10 h-10 text-gray-300 mb-3" />
-                    <p className="text-gray-900" style={{ fontWeight: 700 }}>No notifications</p>
-                    <p className="text-sm text-gray-400 mt-1">{notifFilter === 'unread' ? "You're all caught up." : "Nothing here yet."}</p>
+                    <h3 className="pg-h3">No notifications</h3>
+                    <p className="text-sm text-gray-600 mt-1">{notifFilter === 'unread' ? "You're all caught up." : "Nothing here yet."}</p>
                   </div>
                 ) : (
-                  <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                  <div className="pg-card overflow-hidden">
                     {filtered.map((n, idx) => {
                       const badge = typeBadge(n.type);
                       const goesTo: Tab | null = n.type === 'quotation' ? 'quotations' : n.type === 'order' ? 'orders' : null;
@@ -1786,15 +1731,15 @@ export function SellerDashboard() {
                             if (goesTo) setTab(goesTo);
                           }}
                           className="w-full flex items-start gap-4 px-5 py-4 text-left cursor-pointer bg-transparent border-none hover:bg-gray-50 transition-colors"
-                          style={{ background: n.read ? '#fff' : 'rgba(0,151,57,0.03)', borderBottom: idx < filtered.length - 1 ? '1px solid #f3f4f6' : 'none' }}>
-                          <div className="w-2 h-2 rounded-full shrink-0" style={{ background: n.read ? '#d1d5db' : '#009739', marginTop: 6 }} />
+                          style={{ background: n.read ? '#fff' : 'color-mix(in srgb, var(--color-brand-green) 3%, transparent)', borderBottom: idx < filtered.length - 1 ? '1px solid var(--color-gray-100)' : 'none' }}>
+                          <div className="w-2 h-2 rounded-full shrink-0" style={{ background: n.read ? 'var(--color-gray-300)' : 'var(--color-brand-green)', marginTop: 6 }} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                               <p className="text-sm text-gray-900 truncate" style={{ fontWeight: n.read ? 500 : 700 }}>{n.title}</p>
-                              <span className="px-2 py-0.5 rounded-full shrink-0" style={{ fontSize: '0.65rem', fontWeight: 700, background: badge.bg, color: badge.color }}>{badge.label}</span>
+                              <span className="px-2 py-0.5 rounded-full shrink-0" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: badge.bg, color: badge.color }}>{badge.label}</span>
                             </div>
-                            <p className="text-sm text-gray-500 leading-relaxed">{n.body}</p>
-                            <p className="text-xs text-gray-400 mt-1">{n.time}</p>
+                            <p className="text-sm text-gray-600 leading-relaxed">{n.body}</p>
+                            <p className="text-xs text-gray-600 mt-1">{n.time}</p>
                           </div>
                           {goesTo && <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />}
                         </button>
@@ -1813,8 +1758,8 @@ export function SellerDashboard() {
             const QUOTE_STATUS_META: Record<string, { bg: string; color: string; label: string }> = {
               pending:  { bg: 'rgba(217,119,6,0.1)',  color: '#d97706', label: 'Pending' },
               replied:  { bg: 'rgba(37,99,235,0.1)',  color: '#2563eb', label: 'Replied' },
-              accepted: { bg: 'rgba(0,151,57,0.1)',   color: '#009739', label: 'Accepted' },
-              declined: { bg: '#f3f4f6',              color: '#6b7280', label: 'Declined' },
+              accepted: { bg: 'color-mix(in srgb, var(--color-brand-green) 10%, transparent)',   color: 'var(--color-brand-green)', label: 'Accepted' },
+              declined: { bg: 'var(--color-gray-100)',              color: 'var(--color-gray-500)', label: 'Declined' },
             };
             const waLink = (phone: string, productName: string) =>
               `https://wa.me/${phone.replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hi! Following up on your quote request for "${productName}".`)}`;
@@ -1822,16 +1767,11 @@ export function SellerDashboard() {
 
             return (
               <div>
-                <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                  <h2 className="text-gray-900" style={{ fontSize: '1.4rem', fontWeight: 800 }}>{TAB_LABELS.quotations}</h2>
-                  <button onClick={refreshQuotations}
-                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-[#EAEAEA] text-gray-600 hover:bg-gray-50 cursor-pointer bg-white transition-colors"
-                    style={{ fontWeight: 600 }}>
-                    <RefreshCw className="w-3.5 h-3.5" /> Refresh
-                  </button>
-                </div>
+                <PageHead title={TAB_LABELS.quotations} sub="Buyers asking for a price. Reply with your best offer.">
+                  <button onClick={refreshQuotations} className="pg-btn pg-btn-line pg-btn-sm"><RefreshCw aria-hidden="true" /> Refresh</button>
+                </PageHead>
 
-                {/* Filters — matches the seller dashboard's Notifications tab styling */}
+                {/* Filters - matches the seller dashboard's Notifications tab styling */}
                 <div className="flex gap-2 mb-6 flex-wrap">
                   {([
                     { id: 'all' as const, label: `All (${sellerQuotations.length})` },
@@ -1842,7 +1782,7 @@ export function SellerDashboard() {
                   ]).map(f => (
                     <button key={f.id} onClick={() => setQuotationFilter(f.id)}
                       className="px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer border-none"
-                      style={{ background: quotationFilter === f.id ? '#009739' : '#f3f4f6', color: quotationFilter === f.id ? '#fff' : '#6b7280', fontWeight: quotationFilter === f.id ? 700 : 500 }}>
+                      style={{ background: quotationFilter === f.id ? 'var(--color-brand-green)' : 'var(--color-gray-100)', color: quotationFilter === f.id ? '#fff' : 'var(--color-gray-500)', fontWeight: quotationFilter === f.id ? 700 : 500 }}>
                       {f.label}
                     </button>
                   ))}
@@ -1856,40 +1796,40 @@ export function SellerDashboard() {
                   <div className="flex flex-col items-center justify-center py-20 text-center">
                     <MessageCircle className="w-10 h-10 text-gray-300 mb-3" />
                     <p className="text-gray-900" style={{ fontWeight: 700 }}>{quotationFilter === 'all' ? 'No quotation requests yet' : 'No quotations match this filter'}</p>
-                    <p className="text-sm text-gray-400 mt-1">{quotationFilter === 'all' ? 'Buyers who request a custom quote on your products will show up here.' : 'Try a different filter.'}</p>
+                    <p className="text-sm text-gray-600 mt-1">{quotationFilter === 'all' ? 'Buyers who request a custom quote on your products will show up here.' : 'Try a different filter.'}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {filteredQuotations.map(q => {
                       const meta = QUOTE_STATUS_META[q.status] || QUOTE_STATUS_META.pending;
                       return (
-                        <div key={q.id} className="bg-white border border-[#EAEAEA] rounded-2xl p-5" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                        <div key={q.id} className="pg-card p-5">
                           <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
                             <div className="flex items-center gap-3 min-w-0">
                               {q.productImage && <img src={q.productImage} alt={q.productName} className="w-12 h-12 rounded-lg object-cover shrink-0 bg-gray-100" />}
                               <div className="min-w-0">
                                 <p className="text-sm text-gray-900 truncate" style={{ fontWeight: 700 }}>{q.productName}</p>
-                                <p className="text-xs text-gray-400">Qty: {q.quantity} · {q.date}</p>
+                                <p className="text-xs text-gray-600">Qty: {q.quantity} · {q.date}</p>
                               </div>
                             </div>
-                            <span className="px-2.5 py-1 rounded-full shrink-0" style={{ fontSize: '0.65rem', fontWeight: 700, background: meta.bg, color: meta.color }}>{meta.label}</span>
+                            <span className="px-2.5 py-1 rounded-full shrink-0" style={{ fontSize: 'var(--text-xs)', fontWeight: 700, background: meta.bg, color: meta.color }}>{meta.label}</span>
                           </div>
 
                           <div className="mb-3">
                             <p className="text-sm text-gray-900" style={{ fontWeight: 600 }}>{q.buyerName}</p>
-                            {q.message && <p className="text-sm text-gray-500 mt-0.5 leading-relaxed">"{q.message}"</p>}
+                            {q.message && <p className="text-sm text-gray-600 mt-0.5 leading-relaxed">"{q.message}"</p>}
                           </div>
 
                           <div className="flex items-center gap-2 flex-wrap">
                             {q.buyerPhone && (
                               <>
                                 <a href={`tel:${q.buyerPhone}`}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-[#EAEAEA] text-gray-700 hover:bg-gray-50 transition-colors no-underline"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors no-underline"
                                   style={{ fontWeight: 600 }}>
                                   <Phone className="w-3.5 h-3.5" /> Call
                                 </a>
                                 <a href={waLink(q.buyerPhone, q.productName)} target="_blank" rel="noopener noreferrer"
-                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-[#EAEAEA] text-gray-700 hover:bg-gray-50 transition-colors no-underline"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors no-underline"
                                   style={{ fontWeight: 600 }}>
                                   <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                                 </a>
@@ -1898,8 +1838,7 @@ export function SellerDashboard() {
                             {q.status === 'pending' && (
                               <>
                                 <button onClick={() => respondToQuotation(q.id, 'replied')}
-                                  className="px-3 py-1.5 rounded-lg text-xs bg-[#009739] hover:bg-[#007f30] text-white transition-colors cursor-pointer border-none"
-                                  style={{ fontWeight: 600 }}>
+                                  className="pg-btn pg-btn-sm">
                                   Mark as Replied
                                 </button>
                                 <button onClick={() => respondToQuotation(q.id, 'declined')}
@@ -1921,6 +1860,73 @@ export function SellerDashboard() {
 
         </main>
       </div>
+
+      {/* ── Phones: add a product from anywhere on the Products tab ── */}
+      {tab === 'products' && (
+        <button type="button" className="by-fab" onClick={() => navigate('/seller/products/new')}>
+          <Plus aria-hidden="true" /> Add product
+        </button>
+      )}
+
+      {/* ── Phones: the four sections used most, and More for the rest ── */}
+      {(() => {
+        const more: Tab[] = ['quotations', 'analytics', 'notifications', 'profile'];
+        const moreBadge = more.reduce((n, id) => n + (NAV.find(x => x.id === id)?.badge ?? 0), 0);
+        const bar: { id: Tab; short: string; Icon: React.ElementType }[] = [
+          { id: 'overview', short: 'Home', Icon: LayoutDashboard },
+          { id: 'orders', short: 'Orders', Icon: ShoppingBag },
+          { id: 'products', short: 'Products', Icon: Package },
+          { id: 'payments', short: 'Payments', Icon: Wallet },
+        ];
+        const go = (id: Tab) => { setTab(id); setShowMore(false); window.scrollTo({ top: 0 }); };
+        return (
+          <>
+            <nav className="by-tabs" aria-label="Your shop">
+              {bar.map(({ id, short, Icon }) => {
+                const badge = NAV.find(x => x.id === id)?.badge;
+                return (
+                  <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)} aria-label={badge ? `${short}, ${badge}` : undefined}>
+                    <span><Icon aria-hidden="true" />{!!badge && <b>{badge > 9 ? '9+' : badge}</b>}</span>{short}
+                  </button>
+                );
+              })}
+              <button aria-current={more.includes(tab) ? 'page' : undefined} aria-expanded={showMore} onClick={() => setShowMore(o => !o)} aria-label={moreBadge ? `More, ${moreBadge}` : 'More'}>
+                <span><MoreHorizontal aria-hidden="true" />{moreBadge > 0 && <b>{moreBadge > 9 ? '9+' : moreBadge}</b>}</span>More
+              </button>
+            </nav>
+            {showMore && (
+              <>
+                <div className="by-scrim" onClick={() => setShowMore(false)} />
+                <div className="by-sheet" role="dialog" aria-modal="true" aria-labelledby="by-more-h">
+                  <div className="by-sheet-head">
+                    <h2 id="by-more-h" className="pg-h4">More</h2>
+                    <button type="button" className="by-side-close" style={{ position: 'static' }} onClick={() => setShowMore(false)} aria-label="Close"><X aria-hidden="true" /></button>
+                  </div>
+                  <nav aria-label="More of your shop">
+                    {more.map(id => {
+                      const item = NAV.find(x => x.id === id);
+                      const Icon = item?.icon ?? UserCircle;
+                      return (
+                        <button key={id} className="ad-nav-item" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+                          <Icon aria-hidden="true" /><span>{TAB_LABELS[id]}</span>{item?.badge != null && <span className="ad-count">{item.badge}</span>}
+                        </button>
+                      );
+                    })}
+                    <div className="by-side-sep" />
+                    <button className="ad-nav-item" onClick={toggleCurrency} aria-label={`Prices in ${currency}. Switch currency`}>
+                      <RefreshCw aria-hidden="true" /><span>Prices in</span><span className="ad-count">{currency}</span>
+                    </button>
+                    {sellerApproved && sellerDbId && (
+                      <Link to={`/store/${sellerDbId}`} className="ad-nav-item"><ExternalLink aria-hidden="true" /><span>View your shop</span></Link>
+                    )}
+                    <Link to="/shop" className="ad-nav-item"><ShoppingBag aria-hidden="true" /><span>Keep shopping</span></Link>
+                  </nav>
+                </div>
+              </>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }

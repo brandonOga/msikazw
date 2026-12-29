@@ -13,24 +13,23 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ crumbs, className = '' }: BreadcrumbsProps) {
   return (
-    <nav aria-label="Breadcrumb" className={`flex items-center gap-1 flex-wrap ${className}`}>
+    <nav aria-label="Breadcrumb" className={`pg-crumbs flex items-center gap-1.5 flex-wrap ${className}`}>
       <Link
         to="/"
-        className="flex items-center text-gray-400 hover:text-[#009739] transition-colors shrink-0"
+        className="flex items-center shrink-0"
         aria-label="Home"
       >
-        <Home className="w-3.5 h-3.5" />
+        <Home className="w-4 h-4" />
       </Link>
 
       {crumbs.map((crumb, i) => {
         const isLast = i === crumbs.length - 1;
         return (
           <span key={i} className="flex items-center gap-1 min-w-0">
-            <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             {isLast || !crumb.href ? (
               <span
-                className="text-gray-800 truncate max-w-[200px]"
-                style={{ fontSize: '0.78rem', fontWeight: isLast ? 600 : 400 }}
+                className="truncate max-w-[220px]"
                 aria-current={isLast ? 'page' : undefined}
               >
                 {crumb.label}
@@ -38,8 +37,7 @@ export function Breadcrumbs({ crumbs, className = '' }: BreadcrumbsProps) {
             ) : (
               <Link
                 to={crumb.href}
-                className="text-gray-500 hover:text-[#009739] transition-colors truncate max-w-[200px]"
-                style={{ fontSize: '0.78rem' }}
+                className="truncate max-w-[220px]"
               >
                 {crumb.label}
               </Link>

@@ -1,5 +1,5 @@
 -- ============================================================
--- Msika Marketplace — Seed Data
+-- Msika Marketplace - Seed Data
 -- Run AFTER schema.sql in: Supabase Dashboard → SQL Editor
 -- ============================================================
 
@@ -61,7 +61,7 @@ VALUES
   ('aaaaaaaa-0000-0000-0000-000000000004',
    '00000000-0000-0000-0000-000000000000',
    'SneakerHeadz ZW', 'Sneakers & Shoes',
-   'Authentic sneakers and shoes. Nike, Adidas, Jordan — all verified original. Free delivery in Harare for orders over $100.',
+   'Authentic sneakers and shoes. Nike, Adidas, Jordan, all verified original. Free delivery in Harare for orders over $100.',
    'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=150',
    'https://images.unsplash.com/photo-1554203713-aa56c626d2fa?w=800&h=300&fit=crop',
    '+263774567890', 'Eastlea, Harare', 'Harare', 4.6, 156, 950, false, 'approved',
@@ -79,7 +79,7 @@ VALUES
   ('aaaaaaaa-0000-0000-0000-000000000006',
    '00000000-0000-0000-0000-000000000000',
    'ZimCrafts Studio', 'Art & Crafts',
-   'Handmade Zimbabwean crafts — stone sculptures, woven baskets, and beaded jewelry. Each piece tells a story.',
+   'Handmade Zimbabwean crafts: stone sculptures, woven baskets, and beaded jewelry. Each piece tells a story.',
    'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150',
    'https://images.unsplash.com/photo-1771971882340-990a6cd89760?w=800&h=300&fit=crop',
    '+263776789012', 'Chitungwiza', 'Chitungwiza', 4.7, 98, 720, true, 'approved',

@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
 import type { Product } from '../../app/data/mockData';
+import { withAutoFlags } from '../productBadge';
 
 export async function fetchProducts(filters?: {
   category?: string;
@@ -81,7 +82,8 @@ export async function updateProduct(id: string, updates: Partial<Product>) {
       name: updates.name,
       description: updates.description,
       price: updates.price,
-      original_price: updates.originalPrice,
+      // null clears the old price, which ends the discount; undefined leaves it alone
+      original_price: 'originalPrice' in updates ? updates.originalPrice ?? null : undefined,
       category: updates.category,
       image: updates.image,
       images: updates.images,
@@ -146,7 +148,7 @@ export async function submitReview(
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function dbRowToProduct(row: Record<string, unknown>): Product {
-  return {
+  return withAutoFlags({
     id: row.id as string,
     name: row.name as string,
     description: (row.description as string) || '',
@@ -167,5 +169,5 @@ function dbRowToProduct(row: Record<string, unknown>): Product {
     deliveryBadge: (row.delivery_badge as string) || 'Standard Delivery',
     paymentMethods: (row.payment_methods as string[]) || [],
     createdAt: row.created_at as string | undefined,
-  };
+  });
 }

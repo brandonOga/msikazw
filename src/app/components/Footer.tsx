@@ -2,74 +2,70 @@ import React from 'react';
 import { Link } from 'react-router';
 import { useStore } from '../context/StoreContext';
 import { MsikaLogo } from './MsikaLogo';
+import { useCategories } from '../../lib/categories';
+import '../../styles/site-footer.css';
+
+// Shown only while the category exists and isn't hidden (admins manage them).
+const SHOP_CATEGORIES = [
+  'Fashion & Clothing', 'Beauty & Personal Care', 'Food & Groceries', 'Phones & Computers', 'Thrift / Second Hand',
+];
+
+const PAYMENT_METHODS = ['EcoCash', 'Innbucks', 'OneMoney', 'Cash on Delivery', 'Bank Transfer'];
 
 export const Footer = () => {
+  const { user } = useStore();
+  const live = new Set(useCategories().map(c => c.name));
+
   return (
-    <footer className="bg-white border-t border-gray-100 pt-16 pb-8 mt-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-          <div className="col-span-1 md:col-span-1">
-            <Link to="/" className="flex items-center mb-4">
-              <MsikaLogo size="md" color="dark" />
-            </Link>
-            <p className="text-gray-500 text-sm leading-relaxed mb-6">
-              Empowering Zimbabwe's youth entrepreneurs to sell online — powered by mobile money & local delivery.
-            </p>
-            <div className="flex gap-2">
-              <div className="w-8 h-4 bg-green-600 rounded"></div>
-              <div className="w-8 h-4 bg-yellow-400 rounded"></div>
-              <div className="w-8 h-4 bg-red-600 rounded"></div>
-            </div>
-          </div>
+    <footer className="sf">
+      <div className="sf-flag" aria-hidden="true"><span /><span /><span /></div>
 
-          <div>
-            <h3 className="text-gray-900 mb-4" style={{ fontWeight: 600 }}>Shop</h3>
-            <ul className="space-y-3">
-              <li><Link to="/categories?cat=Electronics" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">Electronics</Link></li>
-              <li><Link to="/categories?cat=Thrift+Clothes" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">Thrift Clothes</Link></li>
-              <li><Link to="/categories?cat=Cosmetics+%26+Beauty" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">Cosmetics & Beauty</Link></li>
-              <li><Link to="/categories?cat=Food+%26+Snacks" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">Food & Snacks</Link></li>
-              <li><Link to="/all-categories" className="text-[#009739] text-sm transition-colors" style={{ fontWeight: 500 }}>All Categories</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-gray-900 mb-4" style={{ fontWeight: 600 }}>Support</h3>
-            <ul className="space-y-3">
-              <li><Link to="/orders" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">Track Order</Link></li>
-              <li><Link to="/profile" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">My Account</Link></li>
-              <li><Link to="/cart" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">Shopping Cart</Link></li>
-              <li><Link to="/trust-center" className="text-gray-500 hover:text-[#009739] text-sm transition-colors">Trust & Safety</Link></li>
-              <li><Link to="/seller-onboarding" className="text-[#009739] text-sm transition-colors" style={{ fontWeight: 500 }}>Become a Seller</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-gray-900 mb-4" style={{ fontWeight: 600 }}>Payment Methods</h3>
-            <div className="flex flex-wrap gap-2">
-              <span className="px-3 py-1 bg-green-50 text-green-700 text-xs rounded-full" style={{ fontWeight: 500 }}>EcoCash</span>
-              <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs rounded-full" style={{ fontWeight: 500 }}>Innbucks</span>
-              <span className="px-3 py-1 bg-yellow-50 text-yellow-700 text-xs rounded-full" style={{ fontWeight: 500 }}>OneMoney</span>
-              <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full" style={{ fontWeight: 500 }}>Cash on Delivery</span>
-              <span className="px-3 py-1 bg-purple-50 text-purple-700 text-xs rounded-full" style={{ fontWeight: 500 }}>Bank Transfer</span>
-            </div>
-          </div>
+      <div className="sf-main">
+        <div className="sf-about">
+          <Link to="/" aria-label="Msika home"><MsikaLogo size="lg" color="light" /></Link>
+          <p>Empowering Zimbabwe's youth entrepreneurs to sell online, powered by mobile money and local delivery.</p>
+          <h2>Ways to pay</h2>
+          <ul className="sf-pay">
+            {PAYMENT_METHODS.map(m => <li key={m}>{m}</li>)}
+          </ul>
         </div>
 
-        <div className="pt-8 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-400 text-xs">
-            &copy; 2026 Msika Zimbabwe. Built for young hustlers.
-          </p>
-          <div className="flex items-center gap-4 text-xs text-gray-400">
-            <Link to="/trust-center" className="hover:text-[#009739] transition-colors">Trust & Safety</Link>
-            <span>&middot;</span>
-            <Link to="/terms" className="hover:text-[#009739] transition-colors">Terms</Link>
-            <span>&middot;</span>
-            <Link to="/privacy" className="hover:text-[#009739] transition-colors">Privacy</Link>
-            <span>&middot;</span>
-            <span>Made in Zimbabwe</span>
-          </div>
-        </div>
+        <nav aria-label="Shop">
+          <h2>Shop</h2>
+          <ul>
+            {SHOP_CATEGORIES.filter(c => live.has(c)).map(c => (
+              <li key={c}><Link to={`/categories?cat=${encodeURIComponent(c)}`}>{c}</Link></li>
+            ))}
+            <li><Link to="/all-categories">All categories</Link></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Sell">
+          <h2>Sell</h2>
+          <ul>
+            <li><Link to={user ? '/seller-onboarding' : '/signup?role=seller'}>Become a seller</Link></li>
+            <li><Link to="/shops">Browse shops</Link></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Support">
+          <h2>Support</h2>
+          <ul>
+            <li><Link to="/orders">Track an order</Link></li>
+            <li><Link to="/dashboard">My account</Link></li>
+            <li><Link to="/cart">Shopping cart</Link></li>
+            <li><Link to="/trust-center">Trust and safety</Link></li>
+            <li><Link to="/contact">Contact us</Link></li>
+          </ul>
+        </nav>
+      </div>
+
+      <p className="sf-made">Made in Zimbabwe</p>
+
+      <div className="sf-legal">
+        <p>&copy; {new Date().getFullYear()} Msika Zimbabwe</p>
+        <Link to="/terms">Terms</Link>
+        <Link to="/privacy">Privacy</Link>
       </div>
     </footer>
   );
