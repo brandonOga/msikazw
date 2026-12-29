@@ -92,7 +92,8 @@ const HOME: Record<string, string> = { admin: '/admin-dashboard', seller: '/sell
 /** The site's address: SITE_URL, or the address this request came in on. */
 export function siteUrl(req: { headers?: Record<string, unknown> }) {
   const set = process.env.SITE_URL?.trim()
-  if (set) return set.replace(/\/$/, '')
+  // Forgives a missing or doubled https://, which would break every link in the emails
+  if (set) return `https://${set.replace(/^(https?:\/\/)+/i, '').replace(/\/+$/, '')}`
   const host = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '').split(',')[0].trim()
   return host ? `https://${host}` : ''
 }
@@ -108,6 +109,7 @@ export function notificationEmail(
 ) {
   const path = n.link?.startsWith('/') ? n.link : HOME[person?.role ?? ''] ?? '/dashboard'
   const href = site + path
+  const button = path.startsWith('/admin-dashboard') ? 'Open the admin dashboard' : path.startsWith('/seller-dashboard') ? 'Open your seller dashboard' : 'Open your dashboard'
   const first = String(person?.name ?? '').trim().split(/\s+/)[0]
   const hi = first ? `Hi ${first},` : 'Hi,'
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;font-family:Inter,Arial,sans-serif;color:#0a0a0a">
@@ -118,11 +120,11 @@ export function notificationEmail(
 <p style="margin:0 0 16px;font-size:15px;color:#525252">${esc(hi)}</p>
 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.2;font-weight:900;color:#0a0a0a">${esc(n.title)}</h1>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#262626">${esc(n.body)}</p>
-<a href="${esc(href)}" style="display:inline-block;background:#0a0a0a;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px">Open Msika</a>
+<a href="${esc(href)}" style="display:inline-block;background:#0a0a0a;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px">${button}</a>
 </td></tr>
 <tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.5;color:#737373">You're getting this because you have a Msika account. You'll also find this in your notifications on Msika.</td></tr>
 </table></td></tr></table></body></html>`
-  const text = `${hi}\n\n${n.title}\n\n${n.body}\n\nOpen Msika: ${href}\n\nMsika`
+  const text = `${hi}\n\n${n.title}\n\n${n.body}\n\n${button}: ${href}\n\nMsika`
   return { subject: n.title, html, text }
 }
 
